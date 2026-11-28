@@ -114,8 +114,8 @@ describe('refreshFactTable', () => {
     // per tenant is the service's design.
     //
     // Our OWN tenant can lose that race too, which is what used to make this file flake (~1 run in
-    // 20): `scheduled-facts.test.ts` dispatches the `15 * * * *` cron, which is a second full walk,
-    // and two concurrent rebuilds of one tenant collide — the later DELETE runs on a snapshot taken
+    // 20): any second full walk running at once (`scheduled-facts.test.ts` used to dispatch the
+    // `15 * * * *` cron for real) makes two concurrent rebuilds of one tenant collide — the later DELETE runs on a snapshot taken
     // before the earlier INSERT committed, so it leaves those rows behind and its own INSERT hits
     // the grain unique index. That hazard is real in production as well (the cron overlapping a
     // manual `db:refresh-facts`) and is recorded in `services/fact-tables/CLAUDE.md`; it is not what

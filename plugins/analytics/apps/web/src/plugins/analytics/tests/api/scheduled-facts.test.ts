@@ -30,7 +30,7 @@ import {
 } from '@testkit/integration'
 import { makeCronCtx } from '@testkit/unit'
 import { and, eq } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { activityEvents } from '@/db/schema/kit'
 import { analyticsServer } from '../..'
 import { refreshFactTables, refreshFactTablesTask } from '../../api/scheduled'
@@ -53,12 +53,22 @@ describe('scheduled: fact-table refresh', () => {
   })
 
   it('is actually dispatched by the host when that expression fires', async () => {
-    const ctx = createExecutionContext()
-    const reports = await dispatchScheduled(manifest.crons[0] ?? '', createTestEnv(), ctx)
-    await waitOnExecutionContext(ctx)
-    expect(reports).toContainEqual(
-      expect.objectContaining({ task: 'analytics.refreshFactTables', status: 'ok' })
-    )
+    // The task's own `run` is stubbed: a real dispatch walks EVERY tenant the whole suite has made
+    // (a per-organisation task, kit 0.48.0), several seconds of writes that starve other files'
+    // hooks in a copy's shared test database. What this proves is the handshake, the host calling
+    // this task under this expression; the rebuild itself is the next test's.
+    const run = vi.spyOn(refreshFactTablesTask, 'run').mockResolvedValue(undefined)
+    try {
+      const ctx = createExecutionContext()
+      const reports = await dispatchScheduled(manifest.crons[0] ?? '', createTestEnv(), ctx)
+      await waitOnExecutionContext(ctx)
+      expect(reports).toContainEqual(
+        expect.objectContaining({ task: 'analytics.refreshFactTables', status: 'ok' })
+      )
+      expect(run).toHaveBeenCalledOnce()
+    } finally {
+      run.mockRestore()
+    }
   })
 
   it('rebuilds the fact table for seeded activity when the task runs', async () => {
@@ -86,8 +96,7 @@ describe('scheduled: fact-table refresh', () => {
 
   it('runs once per organisation, so the kit never runs it where analytics is turned off', () => {
     // `perTenantTask` (kit 0.48.0): the host's dispatcher calls it per organisation and leaves out
-    // every one where an admin turned the plugin off. The kit's own suite proves the skipping; a
-    // dispatch here would rebuild every tenant the whole suite has made.
+    // every one where an admin turned the plugin off. The kit's own suite proves the skipping.
     expect(refreshFactTablesTask.perTenant).toBe(true)
   })
 })
