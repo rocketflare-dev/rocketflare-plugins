@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 3.17.0 — 2026-11-29
+
+Needs kit 0.50.0: the `@nivo/heatmap` alias moves from `coreEdits` into the manifest's `dev` block, and `/cubejs-api` is proxied in dev from `apiPrefixes`; `plugin upgrade` removes the lines older releases wrote into `vite.config.ts`.
+[Porting note](plugins/analytics/docs/upgrades/3.17.0.md).
+
 ## analytics 3.16.1 — 2026-11-28
 
 A test-only fix: the hourly fact-table cron test no longer rebuilds every tenant in a copy's shared test database, which had pushed other suites' setup hooks past their time limit.
