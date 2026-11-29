@@ -88,11 +88,11 @@ or `rocketflare …` if the CLI is installed globally.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `/cubejs-api/...` returns the app's HTML | the paths aren't in `[assets] run_worker_first`, or aren't proxied by Vite in dev | `pnpm plugin add` printed these host edits: add `/cubejs-api` and `/cubejs-api/*` to `run_worker_first` in both wrangler tomls (or run `pnpm provision cloudflare <env>`), and add the prefix to the dev proxy in `apps/web/vite.config.ts`. The config tests fail until you do |
+| `/cubejs-api/...` returns the app's HTML | the paths aren't in `[assets] run_worker_first`, or aren't proxied by Vite in dev | `pnpm plugin add` printed these host edits: add `/cubejs-api` and `/cubejs-api/*` to `run_worker_first` in both wrangler tomls (or run `pnpm provision cloudflare <env>`),. In dev the kit (0.50.0 and later) proxies every `apiPrefixes` entry itself; restart `pnpm dev`. The config tests fail until the tomls are right |
 | facts never refresh when deployed | the `15 * * * *` cron isn't in `[triggers]` of both tomls | add it, or run `pnpm provision cloudflare <env>` |
 | 401 on every cube call | not signed in, or the API key is wrong or revoked | `pnpm cli whoami`; create a new key |
 | 403 `no_tenant` | the session has no organisation selected | pick one at `/select-tenant` |
-| the build fails on `@nivo/heatmap` | the Vite alias to `ui/lib/nivo-heatmap.tsx` is missing | re-add the alias from the install plan |
+| the build fails on `@nivo/heatmap` | the kit predates the `dev` block (below 0.50.0), or `dev.aliases` is missing from `apps/web/src/plugins/analytics/plugin.json` | upgrade the kit to 0.50.0 or later; restore the manifest with `pnpm plugin upgrade analytics --apply` |
 
 ## Optional complement: the upstream drizzle-cube Claude Code plugin
 

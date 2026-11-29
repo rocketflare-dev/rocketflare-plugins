@@ -2,9 +2,9 @@
   "id": "analytics",
   "label": "Analytics",
   "description": "Dashboards, a tenant-scoped semantic layer and MCP tools for your app, built on drizzle-cube.",
-  "version": "3.16.1",
+  "version": "3.17.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.48.0",
+  "minKit": "0.50.0",
   "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
   "anchor": "apps/web/src/plugins/analytics/plugin.json",
   "paths": [
@@ -154,20 +154,9 @@
   "bindings": [],
   "crons": ["15 * * * *"],
   "apiPrefixes": ["/cubejs-api"],
-  "coreEdits": [
-    {
-      "file": "apps/web/vite.config.ts",
-      "after": "'/ws': proxyTo(",
-      "lines": ["'/cubejs-api': proxyTo(),"]
-    },
-    {
-      "file": "apps/web/vite.config.ts",
-      "after": "'@': path.resolve(",
-      "lines": [
-        "'@nivo/heatmap': path.resolve(import.meta.dirname, './src/plugins/analytics/ui/lib/nivo-heatmap.tsx'),"
-      ]
-    }
-  ],
+  "dev": {
+    "aliases": { "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx" }
+  },
   "vars": [],
   "workerExports": [],
   "schema": {

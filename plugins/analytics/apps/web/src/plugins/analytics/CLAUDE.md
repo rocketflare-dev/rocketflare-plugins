@@ -93,9 +93,11 @@ the list:
 - `[triggers].crons` in BOTH wrangler tomls gains `"15 * * * *"`, and `[assets].run_worker_first`
   gains `/cubejs-api`, `/cubejs-api/*` (the parity test reads `API_PREFIXES`, so a forgotten one
   fails the gate rather than silently serving the app shell). `/mcp` is the kit's own.
-- `apps/web/vite.config.ts`: `/cubejs-api` in the dev proxy, `'@nivo/heatmap'` aliased to
-  `./src/plugins/analytics/ui/lib/nivo-heatmap.tsx` (drizzle-cube's heat-map chunk names that
-  optional peer and Rollup fails without it), and `'recharts'` in `dedupe`.
+- Nothing in `apps/web/vite.config.ts`. The kit (0.50.0 and later) reads `plugin.json`: `/cubejs-api`
+  is proxied in dev because it is in `apiPrefixes`, and `dev.aliases` points `'@nivo/heatmap'` at
+  `ui/lib/nivo-heatmap.tsx` (drizzle-cube's heat-map chunk names that optional peer and the build
+  fails without it). Upgrading from 3.16.1 or earlier, `pnpm plugin upgrade` removes the two lines
+  the old `coreEdits` wrote there.
 - `pnpm db:generate --name plugin-analytics-<version>`, then `pnpm db:migrate`.
 
 ## The cube tools over MCP (and agent runs)
