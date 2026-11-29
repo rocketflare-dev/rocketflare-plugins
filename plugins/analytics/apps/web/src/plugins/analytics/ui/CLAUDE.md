@@ -44,8 +44,8 @@ Paths below are relative to `apps/web/src/plugins/analytics/`.
   explore chunks — Vite emits a `DashboardLoader-*.js` shared by both, plus per-chart chunks; it is
   the largest thing the UI ships, which is exactly why it is lazy). `grep recharts
   dist/ui/assets/index-*.js` must stay at 0 — that check, not a byte count, is the guardrail.
-  `vite.config.ts` dedupes `recharts` and aliases `@nivo/heatmap` (an OPTIONAL peer the heat-map chunk names an export of —
-  Rollup fails without it) to `ui/lib/nivo-heatmap.tsx`, which renders a notice; install the
+  The `dev.aliases` entry in `plugin.json` points `@nivo/heatmap` (an OPTIONAL peer the heat-map chunk names an export of —
+  the build fails without it) at `ui/lib/nivo-heatmap.tsx`, which renders a notice; install the
   package and drop the alias to enable heat maps.
 - **Theme**: drizzle-cube styles itself from `--dc-*` variables; `index.css` re-points every one at
   a kit token under `:root[data-theme="rocketflare-light"], :root[data-theme="rocketflare-dark"]` (specificity

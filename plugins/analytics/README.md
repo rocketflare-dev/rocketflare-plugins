@@ -44,12 +44,10 @@ pnpm db:generate --name plugin-analytics-3.9.0 && pnpm db:migrate
 ```
 
 The plan lists the steps a plugin cannot make in your files, and `pnpm provision cloudflare <env>`
-writes the toml half of them:
-
-- both wrangler tomls: the `15 * * * *` cron, and `/cubejs-api`, `/cubejs-api/*` in
-  `[assets] run_worker_first`;
-- `apps/web/vite.config.ts`: `/cubejs-api` in the dev proxy, the `@nivo/heatmap` alias and
-  `recharts` in `dedupe`.
+writes them: both wrangler tomls gain the `15 * * * *` cron, and `/cubejs-api`, `/cubejs-api/*` in
+`[assets] run_worker_first`. Nothing goes into `apps/web/vite.config.ts` (kit 0.50.0 and later):
+the dev server proxies `/cubejs-api` because it is one of the plugin's `apiPrefixes`, and the
+`@nivo/heatmap` alias is the `dev` block in `plugin.json`.
 
 ## First run
 

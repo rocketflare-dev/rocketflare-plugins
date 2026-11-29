@@ -80,9 +80,39 @@ same host path, and it is how 3.6.0 shipped two of them.
 
 A plugin's compatibility with a kit is **observed, not declared**. `pnpm plugin export` derives the
 manifest's `uses` block from the plugin's actual imports, and `pnpm plugin add` checks it against
-the kit's surface ledger (`docs/plugin-api.md` in the kit) before copying anything. The one
-declared number is the top-level `minKit`, the oldest kit release the plugin may be installed into.
-`requires.kit` and `requires.pluginApi` are gone and are refused by name.
+the kit's surface ledger (`docs/plugin-surface.json` in the kit; `docs/plugin-api.md` is its
+readable page) before copying anything. The one declared number is the top-level `minKit`, the
+oldest kit release the plugin may be installed into. `requires.kit` and `requires.pluginApi` are
+gone and are refused by name.
+
+## Dev wiring: the `dev` block
+
+A plugin never edits a kit file. What it needs from the dev server and the build goes in a `dev`
+block in its manifest (both `rocketflare-plugin.json` and the anchor `plugin.json`), which kit
+0.50.0 and later read at start-up (`docs/CONCEPTS.md` §16 in the kit):
+
+```json
+"dev": {
+  "proxy": ["/site-assets"],
+  "aliases": { "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx" },
+  "siteHosts": true,
+  "processes": [{ "name": "site", "color": "magenta",
+    "dev": ["vite", "build", "--watch", "-c", "<pluginDir>/vite.site.config.ts"],
+    "build": ["vite", "build", "-c", "<pluginDir>/vite.site.config.ts"] }]
+}
+```
+
+`proxy` adds Vite dev-proxy prefixes; every `apiPrefixes` entry is proxied already, so do not list
+it twice. `aliases` point a module name at a file inside the plugin, relative to its directory.
+`siteHosts` routes `*.localhost` hosts to `wrangler dev`. `processes` run from `apps/web`, with
+`<pluginDir>` standing for `src/plugins/<id>`: `dev` beside `pnpm dev`, `build` at the end of
+`build:ui`. Rows for `/rf-preflight` go in `apps/web/src/plugins/<id>/preflight.md`.
+
+`coreEdits` (lines the host wrote into its own files, through kit 0.49) is refused by `plugin check`,
+`add` and `upgrade` on kit 0.50.0 and later; `[]` or no field is fine. A plugin moving to the `dev`
+block raises `minKit` to 0.50.0, and `pnpm plugin upgrade` removes the lines its older release
+wrote. When a plugin needs something the kit does not offer, the kit gains it in an ordinary
+release: a plugin never carries a change to the kit's core.
 
 ## One plugin, one version, one tag
 
@@ -96,7 +126,9 @@ tags stay valid, and each plugin's own version line continues from there. The ki
 (0.47.0 and later) reads both forms and takes the newer release of each plugin; a copy on an older
 kit keeps resolving `3.14.0`, which is stale but not broken.
 
-`minKit` is information: the kit the plugin was proven on when it set that floor.
+`minKit` gates the install: `pnpm plugin add` and `plugin upgrade` refuse a host whose kit is
+older. It is the kit the plugin was proven on when it set that floor; CI proves each plugin against
+the newest kit release only, so there is no separate floor job.
 
 ## The shared tooling
 
