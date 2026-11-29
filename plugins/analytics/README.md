@@ -25,7 +25,8 @@ one is malformed.
 
 ## Requirements
 
-- Rocketflare kit **0.48.0** or later (`minKit`; earlier plugin releases support older kits). The
+- Rocketflare kit **0.50.0** or later (`minKit`; earlier plugin releases support older kits).
+  0.50.0 reads the manifest's `dev` block, which carries the `@nivo/heatmap` alias. The
   hourly rebuild is a `perTenantTask`, which 0.48.0 added, so it skips an organisation that turned
   analytics off; the cube tools answer `egress` (0.47.0); kit 0.41.0 owns `/mcp`, so an app
   upgrading past it upgrades this plugin in the same sitting.
