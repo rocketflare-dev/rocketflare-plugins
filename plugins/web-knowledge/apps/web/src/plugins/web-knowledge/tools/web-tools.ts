@@ -6,23 +6,21 @@
 import type { Tool, ToolCtx } from '@/plugins/api'
 import type { EnabledSearch } from '../api/settings'
 import { fetchPageTool } from './fetch-page'
-import { reachableUrls } from './reachable-urls'
 import { type WebToolDeps, webSearchTool } from './web-search'
 
 /** Unbound `fetch` throws "Illegal invocation" on Workers once it is called as a method. */
 const boundFetch: WebToolDeps['fetch'] = (input, init) => fetch(input, init)
 
 /**
- * The two tools for one `tools` call, sharing one `ReachableUrls`: what `web_search` returns
- * to them, plus the URLs the person typed themselves (`ctx.requesterUrls` — their own chat turns or
- * the run input they submitted), so a pasted link can be read without a search first. Nothing the
- * model, a page or a document supplies is in either.
+ * The two tools for one `tools` call. Which URLs `fetch_page` may read is not decided here: its
+ * source rule (`egressGuard`) names the person's own URLs and `web_search`'s results, and the kit
+ * judges every call against the run's or the chat's own transcript.
  */
 export function webTools(
   ctx: ToolCtx,
   search: EnabledSearch,
   fetch: WebToolDeps['fetch'] = boundFetch
 ): Tool[] {
-  const deps: WebToolDeps = { fetch, reachable: reachableUrls([...ctx.requesterUrls]) }
+  const deps: WebToolDeps = { fetch }
   return [webSearchTool(ctx, search, deps) as Tool, fetchPageTool(ctx, search, deps) as Tool]
 }
