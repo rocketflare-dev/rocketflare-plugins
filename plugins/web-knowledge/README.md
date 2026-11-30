@@ -20,7 +20,7 @@ on that organisation's chat turns and agent runs carry two more tools, `web_sear
 
 ## Requirements
 
-- Rocketflare kit **0.48.0** or later (tools answer `egress`, and the server entry exports only what the kill switch can gate).
+- Rocketflare kit **0.51.0** or later (the kit judges `fetch_page`'s source rule, and refuses the trifecta).
 - `OAUTH_ENCRYPTION_KEY` set in the app (the kit's key for sealing credentials). Without it, saving a
   key answers 503 `encryption_key_missing`.
 - An API key from one of the supported providers, per organisation. No other plugin, binding or
@@ -57,8 +57,12 @@ provider, ask your agent — the plugin's `CLAUDE.md` lists the three steps it t
 - Routes only ever answer `hasCredential`, never the key; the activity log records that a key was
   set, kept or cleared, never its value.
 - The key is decrypted only at the moment of the outbound call, inside the tool or the test route.
-- `fetch_page` reads only URLs `web_search` returned in the same chat turn or agent-run attempt; a
-  URL pasted into the conversation is refused, so search for the page first.
+- `fetch_page` carries a source rule the kit judges on every call: a URL the person wrote or
+  `web_search` returned in the same run or chat runs; any other asks a person in an agent run and
+  is refused in chat and through a connected (MCP) app. A link inside a page it read never counts,
+  and a URL carrying a credential or a long opaque value is always refused.
+- `web_search` records why its egress is acceptable: the query goes to the provider the
+  organisation configured, under its own key. The agent inventory shows the reason.
 - `fetch_page` refuses non-http(s) URLs, non-default ports, IP literals and local or private host
   names, re-checks every redirect, caps pages at 2 MB, and marks page text as untrusted for the
   model.

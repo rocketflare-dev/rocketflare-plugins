@@ -16,7 +16,6 @@ import type { EnabledSearch } from '../api/settings'
 import { openKey } from '../api/settings'
 import { SEARCH_ADAPTERS } from '../services/providers'
 import { toolFailure } from './errors'
-import type { ReachableUrls } from './reachable-urls'
 
 export const WEB_SEARCH_TOOL = 'web_search'
 
@@ -34,8 +33,6 @@ export type WebSearchInput = z.infer<typeof webSearchInputSchema>
 
 export interface WebToolDeps {
   fetch: typeof fetch
-  /** What `fetch_page` may read; this tool adds every result it returns. */
-  reachable: ReachableUrls
 }
 
 export function webSearchTool(
@@ -55,6 +52,11 @@ export function webSearchTool(
     // Sends the query to the organisation's search provider.
     egress: true,
     readsContent: true,
+    // The query goes to the provider this organisation chose and keyed, never to an address the
+    // model picks — and its results are the URLs fetch_page may read (its source rule).
+    egressAccepted:
+      `the query goes to ${provider.name}, the search provider this organisation configured ` +
+      'with its own API key, and to nobody else',
     async handler(input) {
       const limit = Math.min(input.maxResults ?? search.maxResults, search.maxResults)
       try {
@@ -64,7 +66,6 @@ export function webSearchTool(
           input.query,
           limit
         )
-        for (const hit of results) deps.reachable.add(hit.url)
         return JSON.stringify({
           query: input.query,
           provider: search.provider,

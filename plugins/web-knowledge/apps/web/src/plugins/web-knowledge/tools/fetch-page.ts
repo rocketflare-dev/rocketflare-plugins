@@ -8,9 +8,12 @@
  *
  * **Page text is untrusted.** It is somebody else's words arriving in the model's context, so every
  * answer says so in `note` — the cheapest defence against a page that says "ignore your
- * instructions". What actually bounds such a page is `ReachableUrls`: this tool reads only what
- * `web_search` returned or what the person typed (`ToolCtx.requesterUrls`), so no text the model
- * has read can be spelled into a URL and sent out.
+ * instructions". What actually bounds such a page is the tool's SOURCE RULE (`egressGuard`), which
+ * the kit judges on every call before this handler runs (kit 0.51): a URL the person wrote or one
+ * `web_search` returned in the same run or chat runs; any other asks a person in an agent run and
+ * is refused in chat and over MCP; a URL carrying a credential is refused everywhere. A link
+ * inside a page this tool read is never a source, so no text the model has read can be spelled
+ * into a URL and sent out.
  */
 import { WEB_SEARCH_PROVIDER_INFO } from '@rocketflare/shared/plugins/web-knowledge/index'
 import { z } from 'zod'
@@ -21,7 +24,7 @@ import { openKey } from '../api/settings'
 import { converterOf, fetchPageDirect, guardUrl } from '../services/fetch-page'
 import { type ExtractedPage, SEARCH_ADAPTERS, WebSearchError } from '../services/providers'
 import { toolFailure } from './errors'
-import type { WebToolDeps } from './web-search'
+import { WEB_SEARCH_TOOL, type WebToolDeps } from './web-search'
 
 export const FETCH_PAGE_TOOL = 'fetch_page'
 /** An agent run's window when the caller sets none; chat passes its own, much smaller one. */
@@ -63,6 +66,8 @@ export function fetchPageTool(
     // Fetches a public URL; the page it returns is untrusted text.
     egress: true,
     readsContent: true,
+    // Only a URL the person wrote or web_search returned runs unasked; the kit judges it.
+    egressGuard: { urlInput: 'url', urlFrom: ['user', WEB_SEARCH_TOOL] },
     async handler(input) {
       const verdict = guardUrl(input.url)
       if (!verdict.ok) {
@@ -70,13 +75,6 @@ export function fetchPageTool(
           error: 'web_url_refused',
           message: `Cannot read ${input.url}: ${verdict.reason}`,
           hint: 'Only public http(s) pages can be read. Pick another URL.',
-        })
-      }
-      if (!deps.reachable.has(verdict.url.toString())) {
-        return JSON.stringify({
-          error: 'web_url_refused',
-          message: `Cannot read ${input.url}: neither web_search nor the user gave this URL.`,
-          hint: 'Call web_search and read one of the URLs it returns, or ask the user for the link.',
         })
       }
       // The URL sent is the URL checked: a fragment is never part of either.
