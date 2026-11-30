@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## web-knowledge 3.17.0 — 2026-11-30
+
+`fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.
+[Porting note](plugins/web-knowledge/docs/upgrades/3.17.0.md).
+
 ## analytics 3.17.0 — 2026-11-29
 
 Needs kit 0.50.0: the `@nivo/heatmap` alias moves from `coreEdits` into the manifest's `dev` block, and `/cubejs-api` is proxied in dev from `apiPrefixes`; `plugin upgrade` removes the lines older releases wrote into `vite.config.ts`.
