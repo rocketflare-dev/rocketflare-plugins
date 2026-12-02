@@ -19,7 +19,7 @@ import {
 import { makeToolCtx } from '@testkit/unit'
 import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { loadRow, nextSettings } from '../../api/settings'
+import { loadRow, nextSettings } from '../../services/settings'
 import { webSearchSettings } from '../../db/schema'
 import { webKnowledgeServer } from '../../index'
 import { FETCH_PAGE_TOOL, fetchPageTool } from '../../tools/fetch-page'

@@ -4,7 +4,7 @@
  * there for `definePublic`).
  */
 import type { Tool, ToolCtx } from '@/plugins/api'
-import type { EnabledSearch } from '../api/settings'
+import type { EnabledSearch } from '../services/settings'
 import { fetchPageTool } from './fetch-page'
 import { type WebToolDeps, webSearchTool } from './web-search'
 
