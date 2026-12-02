@@ -15,11 +15,11 @@ import {
 } from '@rocketflare/shared/plugins/freeagent/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { toolCtx } from '@/plugins/api'
-import { freeagentHooksRouter } from './api/hooks'
-import { freeagentRouter } from './api/routes'
-import { enqueueSyncsTask, FREEAGENT_CRON } from './api/scheduled'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { freeagentHooksRouter, freeagentRouter } from './api/mount'
 import { FREEAGENT_ANALYTICS_EXTENSIONS } from './cubes'
 import { handleFreeagentSync } from './jobs/sync'
+import { enqueueSyncsTask, FREEAGENT_CRON } from './services/scheduled'
 import { freeagentAgentTools } from './tools/freeagent-tools'
 
 export type { FreeAgentErrorCode } from '@rocketflare/shared/plugins/freeagent/errors'

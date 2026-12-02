@@ -31,8 +31,8 @@ import { and, eq, sql } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { tenantUsers } from '@/db/schema/kit'
 import { openSecret, signState } from '@/plugins/api'
-import { CONNECT_STATE_PURPOSE } from '../../api/hooks'
-import { enqueueSyncs, FREEAGENT_CRON } from '../../api/scheduled'
+import { CONNECT_STATE_PURPOSE } from '../../services/oauth-callback'
+import { enqueueSyncs, FREEAGENT_CRON } from '../../services/scheduled'
 import {
   freeagentBankTransactions,
   freeagentBills,

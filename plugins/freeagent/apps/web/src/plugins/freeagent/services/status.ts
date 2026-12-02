@@ -15,8 +15,8 @@ import {
   freeagentBills,
   freeagentInvoices,
 } from '../db/schema'
-import { loadConnection } from '../services/connection'
-import { appCredentials, freeagentConfig } from '../services/env'
+import { loadConnection } from './connection'
+import { appCredentials, freeagentConfig } from './env'
 
 export async function loadStatus(
   db: Database,
