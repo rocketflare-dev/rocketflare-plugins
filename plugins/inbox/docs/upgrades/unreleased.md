@@ -24,7 +24,16 @@ The plugin takes the shape it needs before plugins move into packages: thin rout
 ## How to apply
 
 1. Run `pnpm plugin upgrade inbox --apply`. No migration and no toml change.
-2. If you never edited the plugin, that is all.
+2. Delete the 4 files this release moved or deleted (one you edited: carry the edit to its new place first, see "Conflicts to expect"). `plugin upgrade` on kit 0.52 or earlier leaves them in place. A kit whose `plugin upgrade` removes the files a release no longer ships (the 1.0 line) has already deleted the ones you never edited, and lists the others; the same command then records the deletion:
+
+   ```bash
+   git rm \
+     apps/web/src/plugins/inbox/api/settings.ts \
+     apps/web/src/plugins/inbox/tests/api/forwarded.test.ts \
+     apps/web/src/plugins/inbox/tests/api/inbox.test.ts \
+     apps/web/src/plugins/inbox/tests/api/sender-trust.test.ts
+   ```
+3. If you never edited the plugin, that is all.
 
 ## Conflicts to expect
 
@@ -38,3 +47,4 @@ The plugin takes the shape it needs before plugins move into packages: thin rout
 1. `pnpm plugin check` prints no `inbox:shape:` warning but `role-name` for `services/knowledge.ts` (the owner fallback, unchanged).
 2. `pnpm test api apps/web/src/plugins/inbox` passes, including `routes/inbox-order.test.ts`.
 3. `pnpm db:generate` prints "No schema changes".
+4. None of the 4 files step 2 names exists.
