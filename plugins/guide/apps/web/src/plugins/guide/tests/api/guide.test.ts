@@ -361,3 +361,164 @@ describe('Ask the Guide', () => {
     expect(res.status).toBe(400)
   })
 })
+
+// ---- Pinned at the HTTP edge before the handlers moved into services -------------------------
+// Every failure envelope byte for byte, the ORDER of the checks (the body or query is validated
+// before the index is checked; the index is checked before an unknown page is a 404), the exact
+// keys of each answer, and which roles read the admin audience. Here rather than in a file of
+// their own because the guide's platform rows are global: two files writing them would race.
+
+/** The plugin's own mount, the surface these pin. */
+const GUIDE_ROOT = '/api/guide'
+
+async function signedIn(role: 'owner' | 'admin' | 'member' | 'support') {
+  const { user, tenant } = await createTestTenantWithUser(db, role)
+  return {
+    ...sessionCookieHeader(await createTestSession(db, user.id, tenant.id)),
+    'X-Requested-With': 'fetch',
+  }
+}
+
+const call = (
+  method: 'GET' | 'POST',
+  path: string,
+  headers: Record<string, string>,
+  env: TestEnv,
+  body?: unknown
+) =>
+  request(
+    `${GUIDE_ROOT}${path}`,
+    { method, headers },
+    body === undefined ? { env } : { env, json: body }
+  )
+
+describe('validation comes first: a bad request never reaches the index check', () => {
+  it('GET /page with no path is the query envelope, and enqueues nothing', async () => {
+    const env = createTestEnv()
+    const res = await call('GET', '/page', await signedIn('member'), env)
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({
+      error: 'Invalid query',
+      statusCode: 400,
+      code: 'validation_failed',
+      details: [expect.objectContaining({ path: ['path'], code: 'invalid_type' })],
+    })
+    expect(guideJobs(env)).toEqual([])
+  })
+
+  it('GET /search with no q, or a blank one, is the query envelope, and enqueues nothing', async () => {
+    const env = createTestEnv()
+    const headers = await signedIn('member')
+    for (const [path, code] of [
+      ['/search', 'invalid_type'],
+      ['/search?q=', 'too_small'],
+      ['/search?q=%20%20', 'too_small'],
+    ] as const) {
+      const res = await call('GET', path, headers, env)
+      expect(res.status, path).toBe(400)
+      expect(await res.json(), path).toEqual({
+        error: 'Invalid query',
+        statusCode: 400,
+        code: 'validation_failed',
+        details: [expect.objectContaining({ path: ['q'], code })],
+      })
+    }
+    expect(guideJobs(env)).toEqual([])
+  })
+
+  it('POST /ask with no question, a long one or a bad history is the body envelope', async () => {
+    const env = createTestEnv()
+    const headers = await signedIn('member')
+    for (const [body, field, code] of [
+      [{}, 'question', 'invalid_type'],
+      [{ question: 'x'.repeat(4001) }, 'question', 'too_big'],
+      [{ question: 'hi', history: 'x' }, 'history', 'invalid_type'],
+    ] as const) {
+      const res = await call('POST', '/ask', headers, env, body)
+      expect(res.status, field).toBe(400)
+      expect(await res.json(), field).toEqual({
+        error: 'Invalid json',
+        statusCode: 400,
+        code: 'validation_failed',
+        details: [expect.objectContaining({ path: [field], code })],
+      })
+    }
+    expect(guideJobs(env)).toEqual([])
+  })
+})
+
+describe('the index check comes before the 404', () => {
+  it('an unknown page is the guide 404, after the stale index was queued once', async () => {
+    const env = createTestEnv()
+    const res = await call('GET', '/page?path=start/none.md', await signedIn('member'), env)
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({
+      error: 'Unknown guide page',
+      statusCode: 404,
+      code: 'guide_page_not_found',
+    })
+    expect(guideJobs(env)).toHaveLength(1)
+  })
+})
+
+describe('the answers, key for key', () => {
+  it('GET /toc: five keys; the index state for an admin, null for a member', async () => {
+    const env = createTestEnv()
+    const member = await json<GuideTocResponse>(
+      await call('GET', '/toc', await signedIn('member'), env)
+    )
+    expect(Object.keys(member).sort()).toEqual(['appName', 'entries', 'index', 'label', 'parts'])
+    expect(member.index).toBeNull()
+    const admin = await json<GuideTocResponse>(
+      await call('GET', '/toc', await signedIn('admin'), env)
+    )
+    expect(Object.keys(admin).sort()).toEqual(['appName', 'entries', 'index', 'label', 'parts'])
+    expect(admin.index).toBe('building')
+  })
+
+  it('GET /page: six keys, the meta being the page entry', async () => {
+    const env = createTestEnv()
+    const res = await call('GET', '/page?path=start/welcome.md', await signedIn('member'), env)
+    expect(res.status).toBe(200)
+    const page = (await res.json()) as Record<string, unknown>
+    expect(Object.keys(page).sort()).toEqual([
+      'calloutLabels',
+      'markdown',
+      'meta',
+      'outline',
+      'path',
+      'title',
+    ])
+    expect(page.meta).toMatchObject({ path: 'start/welcome.md', audience: 'member' })
+  })
+
+  it('GET /search: semantic and hits, each hit without the ranking internals', async () => {
+    await syncGuide(makeJobCtx({ db }), buildFixture())
+    const env = createTestEnv()
+    const res = await json<GuideSearchResponse>(
+      await call('GET', '/search?q=throughput', await signedIn('member'), env)
+    )
+    expect(Object.keys(res).sort()).toEqual(['hits', 'semantic'])
+    expect(res.hits.length).toBeGreaterThan(0)
+    for (const hit of res.hits) {
+      expect(hit).not.toHaveProperty('text')
+      expect(hit).not.toHaveProperty('denseRank')
+      expect(hit).not.toHaveProperty('lexicalRank')
+    }
+  })
+})
+
+describe('who reads the admin audience', () => {
+  it('owner and admin do; member does not; support is pinned as it is', async () => {
+    const env = createTestEnv()
+    const seen: Record<string, number> = {}
+    for (const role of ['owner', 'admin', 'member', 'support'] as const) {
+      const res = await call('GET', '/page?path=admin/people.md', await signedIn(role), env)
+      seen[role] = res.status
+    }
+    expect(seen).toEqual({ owner: 200, admin: 200, member: 404, support: SUPPORT_ADMIN_PAGE })
+  })
+})
+
+/** What a `support` member gets for an admin page, read off the handlers before the move. */
+const SUPPORT_ADMIN_PAGE = 200
