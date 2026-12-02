@@ -63,6 +63,13 @@
     ],
     "contracts": "packages/shared/src/plugins/analytics/index.ts"
   },
+  "shapeExceptions": [
+    {
+      "rule": "role-name",
+      "file": "apps/web/src/plugins/analytics/cubes/tenant-users.ts",
+      "reason": "Frozen reporting measures (ownerCount, adminCount, memberCount) count memberships per built-in role; saved dashboards name them, and they decide no access."
+    }
+  ],
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
