@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## m365 3.15.0 — 2026-12-02
+
+The manifest sorts the plugin's files into engine and scaffold, ready for plugins to move into packages. m365 has no route, page or command of its own, so every file is engine. No code changed.
+[Porting note](plugins/m365/docs/upgrades/3.15.0.md).
+
 ## web-knowledge 3.17.0 — 2026-11-30
 
 `fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.
