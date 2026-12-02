@@ -21,7 +21,7 @@ import {
 import { and, eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { allTables } from '@/plugins/api/peers'
-import { inboxAttachments, inboxMessages } from '../../../db/schema'
+import { inboxAttachments, inboxMessages } from '../../../entry'
 
 const db = setupTestDatabase()
 const BASE = '/api/inbox'

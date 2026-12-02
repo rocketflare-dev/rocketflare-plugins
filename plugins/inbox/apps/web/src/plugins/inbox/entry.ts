@@ -13,8 +13,21 @@
  * edge.
  *
  * So this file lists what the example is allowed to call: the services a route calls with its
- * context whole, and what the route tests read.
+ * context whole, and what the route tests read. Those tests drive the whole pipeline (receive,
+ * parse, the consumers, the tools) and set the inbox up through `PUT /api/inbox/settings`, so they
+ * are scaffold, and the receive and parse services, the tables they check, the tools and the gated
+ * readers (as `inboxPublic`) are listed here for them.
  */
+export {
+  inboxAttachments,
+  inboxLocalPartHolds,
+  inboxMessages,
+  inboxSettings,
+} from './db/schema'
+export * as inboxPublic from './public'
+export type { InboxConsumer, InboxParsedMessage } from './services/parse'
+export { parseMessage, readInboxAttachment } from './services/parse'
+export { receiveMessage } from './services/receive'
 export {
   deleteInboxMessageAs,
   inboxAttachmentAs,
@@ -26,3 +39,8 @@ export {
   reprocessInboxMessageAs,
   updateInboxSettingsAs,
 } from './services/requests'
+export {
+  GET_INBOX_MESSAGE_TOOL,
+  getInboxMessageTool,
+  listInboxMessagesTool,
+} from './tools/inbox-tools'

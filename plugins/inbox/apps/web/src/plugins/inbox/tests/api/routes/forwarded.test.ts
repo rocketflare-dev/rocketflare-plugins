@@ -28,10 +28,14 @@ import {
 import { makeEmailCtx, makeJobCtx } from '@testkit/unit'
 import { and, eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { inboxAttachments, inboxMessages } from '../../db/schema'
-import type { InboxConsumer, InboxParsedMessage } from '../../index'
-import { parseMessage } from '../../services/parse'
-import { receiveMessage } from '../../services/receive'
+import {
+  type InboxConsumer,
+  type InboxParsedMessage,
+  inboxAttachments,
+  inboxMessages,
+  parseMessage,
+  receiveMessage,
+} from '../../../entry'
 
 const db = setupTestDatabase()
 const BASE = '/api/inbox'
