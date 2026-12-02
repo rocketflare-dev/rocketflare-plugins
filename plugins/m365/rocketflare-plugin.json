@@ -6,10 +6,7 @@
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.29.0",
   "anchor": "apps/web/src/plugins/m365/plugin.json",
-  "paths": [
-    "apps/web/src/plugins/m365/**",
-    "packages/shared/src/plugins/m365/**"
-  ],
+  "paths": ["apps/web/src/plugins/m365/**", "packages/shared/src/plugins/m365/**"],
   "scaffold": {
     "files": [],
     "tests": [],
@@ -19,20 +16,13 @@
   "entries": {
     "contracts": "packages/shared/src/plugins/m365/index.ts"
   },
-  "registries": [
-    "apps/web/src/plugins/server.ts",
-    "packages/shared/src/plugins/index.ts"
-  ],
+  "registries": ["apps/web/src/plugins/server.ts", "packages/shared/src/plugins/index.ts"],
   "requires": {
     "surfaces": [],
-    "plugins": [
-      "connectors"
-    ]
+    "plugins": ["connectors"]
   },
   "uses": {
-    "@/plugins/api": [
-      "ServerPlugin"
-    ],
+    "@/plugins/api": ["ServerPlugin"],
     "@testkit/integration": [
       "createTestEnv",
       "createTestSession",
@@ -44,9 +34,7 @@
       "sessionCookieHeader",
       "setupTestDatabase"
     ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {
