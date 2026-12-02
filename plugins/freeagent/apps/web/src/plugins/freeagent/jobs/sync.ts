@@ -4,7 +4,7 @@
  * the kit's backoff, which is safe because the sync is incremental and idempotent; a connection
  * that needs reconnecting returns normally, because no retry can fix it.
  */
-import type { JobOf } from '@rocketflare/shared/jobs'
+import type { JobOf } from '@rocketflare/shared/plugins/api'
 import type { FREEAGENT_SYNC_JOB } from '@rocketflare/shared/plugins/freeagent/index'
 import type { JobHandler } from '@/plugins/api'
 import { jobCtx } from '@/plugins/api'
