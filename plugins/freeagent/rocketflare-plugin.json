@@ -19,9 +19,7 @@
       "apps/web/src/plugins/freeagent/ui/routes.ts",
       "apps/cli/src/plugins/freeagent/**"
     ],
-    "tests": [
-      "apps/web/src/plugins/freeagent/tests/api/routes/**"
-    ],
+    "tests": ["apps/web/src/plugins/freeagent/tests/api/routes/**"],
     "mounts": {
       "server": "apps/web/src/plugins/freeagent/api/mount.ts",
       "ui": "apps/web/src/plugins/freeagent/ui/routes.ts"
@@ -82,14 +80,8 @@
       "validate",
       "verifyState"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "NavGuard",
-      "UiPlugin"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions"],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
     "@/plugins/api/ui": [
       "api",
       "ApiError",
@@ -114,9 +106,7 @@
       "timestamps",
       "users"
     ],
-    "@rocketflare/shared/plugins/api": [
-      "JobOf"
-    ],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliPlugin",
       "CommandContext",
@@ -140,18 +130,9 @@
       "TestEnv",
       "waitOnExecutionContext"
     ],
-    "@testkit/unit": [
-      "makeCronCtx",
-      "makeJobCtx",
-      "makeToolCtx"
-    ],
-    "@rocketflare/shared/pagination": [
-      "paginatedResponse",
-      "paginationQuerySchema"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"],
+    "@rocketflare/shared/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {},
@@ -159,9 +140,7 @@
     "apps/cli": {}
   },
   "bindings": [],
-  "crons": [
-    "18 * * * *"
-  ],
+  "crons": ["18 * * * *"],
   "apiPrefixes": [],
   "coreEdits": [],
   "vars": [
@@ -180,9 +159,7 @@
     }
   ],
   "workerExports": [],
-  "skills": [
-    "freeagent"
-  ],
+  "skills": ["freeagent"],
   "schema": {
     "tables": [
       "freeagent_connections",
