@@ -4,6 +4,11 @@ Inbound email for an organisation: Cloudflare Email Routing → the kit's `email
 `emailHandlers` (this plugin claims `*`) → `services/receive.ts` → R2 + `inbox_messages` →
 `inbox.parse` → `services/parse.ts` → every `inbox:consumers` extension.
 
+- **Routes and pages are scaffold, the rest engine** (`plugin.json` `scaffold`/`entries`). A route
+  in `api/` calls ONE service in `services/requests.ts` with the context whole and the raw path id,
+  and imports it through `./entry.ts`; a page imports its hooks through `ui/public.ts`. The engine
+  reaches them only through `api/mount.ts` and `ui/routes.ts`. The api tests set the inbox up
+  through `PUT /api/inbox/settings`, so all of them are route tests (`tests/api/routes/`).
 - **`email()` stays cheap.** `receiveMessage` decides (address → organisation, allow-list,
   authentication), stores the raw bytes, writes ONE row and enqueues. No MIME parsing there —
   that is `inbox.parse`, which has the queue's retries and its own CPU budget.

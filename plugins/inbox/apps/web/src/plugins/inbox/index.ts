@@ -16,7 +16,8 @@ import {
 } from '@rocketflare/shared/plugins/inbox/index'
 import type { ServerPlugin, Tool } from '@/plugins/api'
 import { EMAIL_CATCH_ALL, emailCtx, toolCtx } from '@/plugins/api'
-import { inboxRouter } from './api/routes'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { inboxRouter } from './api/mount'
 import { handleInboxParse } from './jobs/parse'
 import { receiveMessage } from './services/receive'
 import { getInboxMessageTool, listInboxMessagesTool } from './tools/inbox-tools'

@@ -26,18 +26,16 @@ import { and, eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { tenants } from '@/db/schema/kit'
 import {
+  GET_INBOX_MESSAGE_TOOL,
+  getInboxMessageTool,
   inboxAttachments,
   inboxLocalPartHolds,
   inboxMessages,
   inboxSettings,
-} from '../../db/schema'
-import { parseMessage } from '../../services/parse'
-import { receiveMessage } from '../../services/receive'
-import {
-  GET_INBOX_MESSAGE_TOOL,
-  getInboxMessageTool,
   listInboxMessagesTool,
-} from '../../tools/inbox-tools'
+  parseMessage,
+  receiveMessage,
+} from '../../../entry'
 
 const db = setupTestDatabase()
 const BASE = '/api/inbox'

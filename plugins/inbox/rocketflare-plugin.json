@@ -2,7 +2,7 @@
   "id": "inbox",
   "label": "Inbox",
   "description": "Inbound email for your app: receipts, invoices and notices forwarded to an address on your domain arrive parsed, with their attachments.",
-  "version": "3.16.0",
+  "version": "3.17.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.48.0",
   "anchor": "apps/web/src/plugins/inbox/plugin.json",
@@ -12,6 +12,38 @@
     "apps/cli/src/plugins/inbox/**",
     "docs/plugins/inbox/**"
   ],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/inbox/api/**",
+      "apps/web/src/plugins/inbox/ui/pages/**",
+      "apps/web/src/plugins/inbox/ui/routes.ts",
+      "apps/cli/src/plugins/inbox/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/inbox/tests/api/routes/**"
+    ],
+    "mounts": {
+      "server": "apps/web/src/plugins/inbox/api/mount.ts",
+      "ui": "apps/web/src/plugins/inbox/ui/routes.ts"
+    },
+    "hashes": {
+      "apps/cli/src/plugins/inbox/index.ts": "3febbaf1b932f95a0c59eaa0ab22b6088a2979c02972fff9dc1e9c59532ed991",
+      "apps/web/src/plugins/inbox/api/mount.ts": "9fb84d3d850984ca42ddc3dcd25d237d01cd8d4a5bfd5bad8993fdc508843497",
+      "apps/web/src/plugins/inbox/api/routes.ts": "86a67ca99dfa0fe4e94c2d701f4130b1c30b22e7214b8f6d34b2044f70c9e2f4",
+      "apps/web/src/plugins/inbox/tests/api/routes/forwarded.test.ts": "44bbe0eddf53b1c85d3f9784bd5e1e83ea5dcc4667b884bfe0890266aa6ea757",
+      "apps/web/src/plugins/inbox/tests/api/routes/inbox-order.test.ts": "95af1977694aadb9b6578e5f64fa207a7361a76f3a6ab21557536e13abfb68bf",
+      "apps/web/src/plugins/inbox/tests/api/routes/inbox.test.ts": "243d6e4a8f7da1313d4bf07a49719d4d75b8220790a358f8fa81f693781b17e2",
+      "apps/web/src/plugins/inbox/tests/api/routes/sender-trust.test.ts": "a69b34c731293c119a91037cf74f042a4ae08865532b1a02a7e70fade24d99b0",
+      "apps/web/src/plugins/inbox/ui/pages/InboxPage.tsx": "9039aa976f3d79d202032c35e461283518561642f694d8c6d9830de880a52835",
+      "apps/web/src/plugins/inbox/ui/pages/InboxSettings.tsx": "38424ec60e3fc5f0432e9df0ceafc5c9ec0989dc6a2a68adcea3d537e8f9d26c",
+      "apps/web/src/plugins/inbox/ui/routes.ts": "38bf54d4cb3078d45e8f417f236ea4200d46544322ce0048c938bb1c4cb9859e"
+    }
+  },
+  "entries": {
+    "server": "apps/web/src/plugins/inbox/entry.ts",
+    "ui": "apps/web/src/plugins/inbox/ui/public.ts",
+    "contracts": "packages/shared/src/plugins/inbox/index.ts"
+  },
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
@@ -88,6 +120,9 @@
       "timestamps",
       "users"
     ],
+    "@rocketflare/shared/plugins/api": [
+      "JobOf"
+    ],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliPlugin",
       "CommandContext",
@@ -112,9 +147,6 @@
       "makeEmailCtx",
       "makeJobCtx",
       "makeToolCtx"
-    ],
-    "@rocketflare/shared/jobs": [
-      "JobOf"
     ],
     "@rocketflare/shared/pagination": [
       "paginatedResponse",
