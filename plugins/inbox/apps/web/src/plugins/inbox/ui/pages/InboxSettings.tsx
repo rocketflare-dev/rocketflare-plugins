@@ -23,7 +23,7 @@ import {
   showToast,
   usePermissions,
 } from '@/plugins/api/ui'
-import { useInboxSettings, useUpdateInboxSettings } from '../hooks/useInbox'
+import { useInboxSettings, useUpdateInboxSettings } from '../public'
 
 export default function InboxSettingsPage() {
   const settings = useInboxSettings()
