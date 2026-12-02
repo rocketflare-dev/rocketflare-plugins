@@ -17,7 +17,8 @@ import {
 } from '@rocketflare/shared/plugins/guide/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { toolCtx } from '@/plugins/api'
-import { guideRouter } from './api/routes'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { guideRouter } from './api/mount'
 import { guideBundle } from './content'
 import { guidePrompt } from './prompts'
 import { guideGlobalSearchProvider } from './services/global-search'

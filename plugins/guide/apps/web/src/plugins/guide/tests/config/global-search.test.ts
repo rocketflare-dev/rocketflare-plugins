@@ -1,7 +1,7 @@
 /**
  * The `global-search.providers` contribution, as the global-search plugin will call it: the fixed
  * id and kinds, the kind filter, an aborted signal, and the hit shape (`/guide?path=…#heading`).
- * `searchGuide` is replaced — its retrieval is proven on Postgres in `tests/api/guide.test.ts`.
+ * `searchGuide` is replaced — its retrieval is proven on Postgres in `tests/api/routes/guide.test.ts`.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

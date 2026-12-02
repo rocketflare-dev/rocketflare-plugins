@@ -12,14 +12,18 @@ import {
   type GuideTocResponse,
   guideHref,
 } from '@rocketflare/shared/plugins/guide/index'
-import { useQuery } from '@tanstack/react-query'
-import { type RefObject, useEffect, useMemo, useRef } from 'react'
+import { type RefObject, useMemo, useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError, EmptyState, LoadingIndicator } from '@/plugins/api/ui'
-import GuideChat from '../components/GuideChat'
-import { guideConversation } from '../lib/conversation'
-import { guidePageQuery, guideTocQuery } from '../lib/queries'
-import { GuideMarkdown } from './GuideMarkdown'
+import {
+  GuideChat,
+  GuideMarkdown,
+  useGuideAskPane,
+  useGuidePage,
+  useGuideToc,
+  useOpenFirstGuidePage,
+  useScrollToGuideHeading,
+} from '../public'
 import { GuideSearch } from './GuideSearch'
 import { GuideToc } from './GuideToc'
 import { ReaderLayout } from './ReaderLayout'
@@ -51,19 +55,12 @@ export default function GuideReader() {
   const askRef = useRef<HTMLTextAreaElement>(null)
 
   // The header's `?` focuses THIS pane while the reader is open, instead of opening the slide-over.
-  useEffect(() => {
-    guideConversation.registerAskPane(() => askRef.current?.focus())
-    return () => guideConversation.registerAskPane(null)
-  }, [])
+  useGuideAskPane(askRef)
 
-  const tocQuery = useQuery(guideTocQuery())
+  const tocQuery = useGuideToc()
   const toc = tocQuery.data
   const entries = useMemo(() => toc?.entries ?? [], [toc])
-  const first = entries[0]
-
-  useEffect(() => {
-    if (!selectedPath && first) setSearchParams({ path: first.path }, { replace: true })
-  }, [selectedPath, first, setSearchParams])
+  useOpenFirstGuidePage(selectedPath, entries[0], setSearchParams)
 
   const openPage = (path: string) => navigate(guideHref(path))
 
@@ -146,7 +143,7 @@ function GuidePageView({
   onSearch: (href: string) => void
 }) {
   const bodyRef = useRef<HTMLDivElement>(null)
-  const query = useQuery(guidePageQuery(path))
+  const query = useGuidePage(path)
   const idx = entries.findIndex(e => e.path === path)
   const prev = idx > 0 ? entries[idx - 1] : null
   const next = idx >= 0 && idx < entries.length - 1 ? entries[idx + 1] : null
@@ -154,17 +151,7 @@ function GuidePageView({
 
   const data = query.data
   // Once the page is in the DOM, scroll to the cited heading (if any), else to the top.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: data/heading are the triggers; refs are stable
-  useEffect(() => {
-    if (!data) return
-    const target = heading ? bodyRef.current?.querySelector(`#${CSS.escape(heading)}`) : null
-    if (target) {
-      target.scrollIntoView?.({ block: 'start' })
-      return
-    }
-    const el = scrollRef.current
-    if (el) el.scrollTop = 0
-  }, [data, heading])
+  useScrollToGuideHeading(data, heading, bodyRef, scrollRef)
 
   if (!path || query.isLoading) return <LoadingIndicator size="xl" centered />
   if (query.isError || !data) {
