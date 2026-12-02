@@ -14,7 +14,7 @@ import {
   stubFetch,
 } from '@testkit/integration'
 import { describe, expect, it } from 'vitest'
-import WebSearchSettingsPage from '../../ui/pages/WebSearchSettings'
+import WebSearchSettingsPage from '../../../ui/pages/WebSearchSettings'
 
 const SAVED = {
   enabled: false,

@@ -1,137 +1,45 @@
 /**
- * The plugin's server behaviour, on real Postgres: the settings routes (auth, roles, the key never
- * leaving the server, the update rules, tenant isolation) and the per-tenant tool gate — a tenant
- * that has not turned web search on is offered no web tools at all.
+ * The plugin's engine on real Postgres: the update rules as a pure function, and the per-tenant
+ * tool gate — a tenant that has not turned web search on is offered no web tools at all. Its rows
+ * are written through the settings service; what the routes do with them is
+ * `routes/web-knowledge.test.ts`.
  *
  * Outbound calls go through an injected `fetch`, so nothing here reaches a provider and no global
  * is stubbed.
  */
-import {
-  createTestSession,
-  createTestTenant,
-  createTestUser,
-  json,
-  linkUserToTenant,
-  request,
-  sessionCookieHeader,
-  setupTestDatabase,
-} from '@testkit/integration'
+import type { UpdateWebSearchSettings } from '@rocketflare/shared/plugins/web-knowledge/index'
+import { createTestTenant, setupTestDatabase } from '@testkit/integration'
 import { makeToolCtx } from '@testkit/unit'
-import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { loadRow, nextSettings } from '../../services/settings'
-import { webSearchSettings } from '../../db/schema'
 import { webKnowledgeServer } from '../../index'
+import { loadRow, nextSettings, saveSettings } from '../../services/settings'
 import { FETCH_PAGE_TOOL, fetchPageTool } from '../../tools/fetch-page'
 import { WEB_SEARCH_TOOL, webSearchTool } from '../../tools/web-search'
 import { webTools } from '../../tools/web-tools'
 
 const db = setupTestDatabase()
-const BASE = '/api/web-knowledge/settings'
 
 let tenantId: string
 let otherTenantId: string
-let ownerCookie: Record<string, string>
-let memberCookie: Record<string, string>
-let otherCookie: Record<string, string>
 
-async function put(headers: Record<string, string>, body: unknown) {
-  return request(BASE, { method: 'PUT', headers }, { json: body })
+/** What a PUT of `body` saves, through the same rules and the same sealing. */
+async function put(tenant: string, body: UpdateWebSearchSettings) {
+  const { config } = makeToolCtx({ db, tenantId: tenant })
+  return saveSettings(db, config, tenant, null, nextSettings(await loadRow(db, tenant), body))
 }
 
 beforeAll(async () => {
   tenantId = (await createTestTenant(db)).id
   otherTenantId = (await createTestTenant(db)).id
-
-  const owner = await createTestUser(db)
-  await linkUserToTenant(db, owner.id, tenantId, 'owner')
-  ownerCookie = sessionCookieHeader(await createTestSession(db, owner.id, tenantId))
-
-  const member = await createTestUser(db)
-  await linkUserToTenant(db, member.id, tenantId, 'member')
-  memberCookie = sessionCookieHeader(await createTestSession(db, member.id, tenantId))
-
-  const outsider = await createTestUser(db)
-  await linkUserToTenant(db, outsider.id, otherTenantId, 'owner')
-  otherCookie = sessionCookieHeader(await createTestSession(db, outsider.id, otherTenantId))
-})
-
-describe('settings routes', () => {
-  it('401 without a session', async () => {
-    const res = await request(BASE)
-    expect(res.status).toBe(401)
+  // The state the settings routes leave behind: one organisation searching on Brave, the other
+  // with an Exa key saved and search deliberately left off.
+  await put(tenantId, {
+    provider: 'brave',
+    apiKey: 'brave-secret-123',
+    enabled: true,
+    maxResults: 3,
   })
-
-  it('answers the defaults for an organisation that never saved anything', async () => {
-    const res = await request(BASE, { headers: memberCookie })
-    expect(res.status).toBe(200)
-    expect(await json(res)).toMatchObject({
-      enabled: false,
-      provider: 'tavily',
-      hasCredential: false,
-      updatedAt: null,
-    })
-  })
-
-  it('403 for a member writing, with the error envelope', async () => {
-    const res = await put(memberCookie, { enabled: false })
-    expect(res.status).toBe(403)
-    expect(await json(res)).toMatchObject({ statusCode: 403, error: expect.any(String) })
-  })
-
-  it('refuses to turn search on without a key', async () => {
-    const res = await put(ownerCookie, { enabled: true })
-    expect(res.status).toBe(400)
-    expect(await json(res)).toMatchObject({ code: 'web_search_key_required' })
-  })
-
-  it('seals the key, never echoes it, and a member can read the result', async () => {
-    const res = await put(ownerCookie, {
-      provider: 'brave',
-      apiKey: 'brave-secret-123',
-      enabled: true,
-      maxResults: 3,
-    })
-    expect(res.status).toBe(200)
-    const text = await res.text()
-    expect(text).not.toContain('brave-secret-123')
-    expect(JSON.parse(text)).toMatchObject({
-      enabled: true,
-      provider: 'brave',
-      hasCredential: true,
-      maxResults: 3,
-    })
-    const row = await loadRow(db, tenantId)
-    expect(row?.apiKeyEnc).toBeTruthy()
-    expect(row?.apiKeyEnc).not.toContain('brave-secret-123')
-
-    const read = await request(BASE, { headers: memberCookie })
-    expect(await read.text()).not.toContain('brave-secret-123')
-  })
-
-  it('is invisible to another organisation, which cannot overwrite it either', async () => {
-    const read = await request(BASE, { headers: otherCookie })
-    expect(await json(read)).toMatchObject({ enabled: false, hasCredential: false })
-
-    await put(otherCookie, { provider: 'exa', apiKey: 'exa-other', enabled: false })
-    const mine = await loadRow(db, tenantId)
-    expect(mine?.provider).toBe('brave')
-    const [theirs] = await db
-      .select()
-      .from(webSearchSettings)
-      .where(eq(webSearchSettings.tenantId, otherTenantId))
-    expect(theirs?.provider).toBe('exa')
-  })
-
-  it('test with no key answers a verdict, not an error', async () => {
-    const res = await request(
-      `${BASE}/test`,
-      { method: 'POST', headers: otherCookie },
-      { json: { provider: 'serper' } }
-    )
-    expect(res.status).toBe(200)
-    expect(await json(res)).toMatchObject({ ok: false, provider: 'serper', code: 'no_key' })
-  })
+  await put(otherTenantId, { provider: 'exa', apiKey: 'exa-other', enabled: false })
 })
 
 describe('nextSettings (the update rules)', () => {
@@ -201,9 +109,9 @@ describe('agent tools', () => {
   })
 
   it('stop being offered once search is turned off', async () => {
-    await put(ownerCookie, { enabled: false })
+    await put(tenantId, { enabled: false })
     expect(await toolsFor(tenantId)).toEqual([])
-    await put(ownerCookie, { enabled: true })
+    await put(tenantId, { enabled: true })
   })
 
   it('web_search opens the key only at call time and answers normalised hits', async () => {
@@ -241,11 +149,7 @@ describe('agent tools', () => {
   it('fetch_page refuses a private URL without making a request', async () => {
     const ctx = makeToolCtx({ db, tenantId })
     const fetch = vi.fn()
-    const tool = fetchPageTool(
-      ctx,
-      { provider: 'brave', maxResults: 3, apiKeyEnc: 'x' },
-      { fetch }
-    )
+    const tool = fetchPageTool(ctx, { provider: 'brave', maxResults: 3, apiKeyEnc: 'x' }, { fetch })
     const out = JSON.parse(
       await (tool.handler as (i: unknown) => Promise<string>)({ url: 'http://localhost:5432/' })
     )
