@@ -33,8 +33,7 @@ import {
 import { and, eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { groupMembers, groups, groupTypes } from '@/db/schema/kit'
-import { analyticsPageGroups } from '../../db/schema/analytics-page-groups'
-import { analyticsPages } from '../../db/schema/analytics-pages'
+import { analyticsPageGroups, analyticsPages } from '../../../public'
 
 const db = setupTestDatabase()
 

@@ -14,7 +14,7 @@
  */
 import type { ScheduledTask, TenantCronCtx } from '@/plugins/api'
 import { perTenantTask } from '@/plugins/api'
-import { refreshAllFactTables } from '../services/fact-tables'
+import { refreshAllFactTables } from './fact-tables'
 
 /** Rebuild every fact table for the organisation this turn of the cron is for. */
 export async function refreshFactTables({ db, logger, tenantId }: TenantCronCtx): Promise<void> {

@@ -23,7 +23,7 @@ import {
 import { and, asc, eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { activityEvents } from '@/db/schema/kit'
-import { analyticsPages } from '../../../db/schema'
+import { analyticsPages } from '../../../public'
 
 const db = setupTestDatabase()
 const ORIGIN = { Origin: 'http://localhost:3001' }

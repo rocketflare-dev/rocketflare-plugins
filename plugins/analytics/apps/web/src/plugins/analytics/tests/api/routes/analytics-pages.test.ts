@@ -1,6 +1,6 @@
 /**
- * `/api/analytics` (D19): template pages appear lazily on first list (and on tenant creation),
- * CRUD is admin+, reset restores a template page, template pages cannot be deleted, cross-tenant
+ * `/api/analytics` (D19): template pages appear lazily on first list (on tenant creation:
+ * `../tenant-seed.test.ts`), CRUD is admin+, reset restores a template page, template pages cannot be deleted, cross-tenant
  * reads are 404, and fact-table status is admin+.
  */
 
@@ -22,7 +22,7 @@ import {
 import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { activityEvents } from '@/db/schema/kit'
-import { analyticsPages } from '../../db/schema'
+import { analyticsPages } from '../../../public'
 
 const db = setupTestDatabase()
 const ORIGIN = { Origin: 'http://localhost:3001' }
@@ -72,23 +72,6 @@ describe('GET /api/analytics/pages', () => {
     expect(res.status).toBe(200)
     expect(analyticsPageSchema.parse(await json(res)).slug).toBe('tenant-overview')
     expect((await request('/api/analytics/pages')).status).toBe(401)
-  })
-})
-
-describe('tenant creation seeds dashboards', () => {
-  it('POST /api/tenants → the new organisation already has its template pages', async () => {
-    const user = await createTestUser(db)
-    const cookie = { ...sessionCookieHeader(await createTestSession(db, user.id, null)), ...ORIGIN }
-    const res = await request(
-      '/api/tenants',
-      { method: 'POST', headers: cookie },
-      { json: { name: `Dash Org ${Date.now()}` } }
-    )
-    expect(res.status).toBe(201)
-    const { id } = await json<{ id: string }>(res)
-    const rows = await db.select().from(analyticsPages).where(eq(analyticsPages.tenantId, id))
-    expect(rows.map(r => r.templateKey)).toEqual(['tenant-overview'])
-    expect(rows[0]?.createdByUserId).toBeNull()
   })
 })
 
