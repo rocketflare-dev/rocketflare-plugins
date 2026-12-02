@@ -13,7 +13,11 @@
  * whole — and what their tests reach. It is not the door OTHER plugins use: they contribute
  * through the `global-search.providers` extension and never import this plugin.
  */
-export { InvalidSearchProviderError, setExtraProvidersForTests } from './services/registry'
+export {
+  InvalidSearchProviderError,
+  installedProviders,
+  setExtraProvidersForTests,
+} from './services/registry'
 export {
   getGlobalSearchSettingsAs,
   listSearchProvidersAs,
