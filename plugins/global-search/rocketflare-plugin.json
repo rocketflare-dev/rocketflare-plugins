@@ -30,15 +30,8 @@
       "traceStep",
       "validate"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions",
-      "extensionSources"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "UiPlugin",
-      "useNavGuard"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions", "extensionSources"],
+    "@/plugins/api/ui-wiring": ["UiPlugin", "useNavGuard"],
     "@/plugins/api/ui": [
       "api",
       "ApiError",
@@ -81,16 +74,9 @@
       "setupTestDatabase",
       "stubFetch"
     ],
-    "@testkit/unit": [
-      "makeJobCtx"
-    ],
-    "@rocketflare/shared/ai/embeddings": [
-      "documentPath",
-      "SEARCH_MAX_LIMIT"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeJobCtx"],
+    "@rocketflare/shared/ai/embeddings": ["documentPath", "SEARCH_MAX_LIMIT"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "paths": [
     "apps/web/src/plugins/global-search/**",
@@ -134,9 +120,7 @@
     "packages/shared/src/plugins/index.ts"
   ],
   "requires": {
-    "surfaces": [
-      "feature-knowledge"
-    ],
+    "surfaces": ["feature-knowledge"],
     "plugins": []
   },
   "dependencies": {
@@ -152,9 +136,7 @@
   "workerExports": [],
   "skills": [],
   "schema": {
-    "tables": [
-      "global_search_settings"
-    ],
+    "tables": ["global_search_settings"],
     "rlsExcluded": []
   },
   "migrations": [
