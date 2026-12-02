@@ -1,8 +1,9 @@
 /**
  * `inbox_settings`: read, shape and upsert one organisation's row. The local part is unique across
- * tenants (it is how a message finds its organisation), so a taken one is a 409 at the route rather
- * than a raw unique violation — and it stays with its organisation for a holding period after it
- * is given up, because mail keeps arriving at an address for a while (`inbox_local_part_holds`).
+ * tenants (it is how a message finds its organisation), so a taken one is a 409
+ * (`updateInboxSettingsAs`) rather than a raw unique violation — and it stays with its
+ * organisation for a holding period after it is given up, because mail keeps arriving at an
+ * address for a while (`inbox_local_part_holds`).
  */
 import {
   INBOX_CONFIRMATION_WINDOW_HOURS,
