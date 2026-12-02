@@ -8,7 +8,7 @@ argument-hint: "[add-measure <Cube> | new-cube <table> | fact-table <name> | con
 
 Cubes live in `apps/web/src/plugins/analytics/cubes/`, one file per cube. They are registered in
 `cubes/index.ts` (`ANALYTICS_CUBES`, then `allCubes()`) and served per request by
-`api/routes/cube-api.ts`. **Read `cubes/CLAUDE.md` before you write anything.** `reference.md`
+`services/cube-api.ts`. **Read `cubes/CLAUDE.md` before you write anything.** `reference.md`
 beside this file has the drizzle-cube **0.12.2** API: measure and dimension types, join shapes and
 the event-stream metadata.
 

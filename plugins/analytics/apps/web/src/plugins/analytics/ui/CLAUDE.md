@@ -4,16 +4,20 @@ This was `apps/web/src/ui/CLAUDE.md`'s "Analytics dashboards" section while anal
 the kit. Nothing about the UI changed when it moved — what changed is where it lives and what it
 may import. Two rules the host enforces and this file assumes:
 
-- **`ui/index.ts` ships in the MAIN bundle**, so every page below arrives as
-  `lazy(() => import(...))` and the only host module it may import is `@/plugins/api/ui-wiring` —
-  the WIRING half of the UI kit (types, one helper, one hook). `tests/config/plugins.test.ts` reads
-  its source.
+- **`ui/index.ts` and its mount `ui/routes.ts` ship in the MAIN bundle**, so every page below
+  arrives as `lazy(() => import(...))` (in `ui/routes.ts`) and the only host module either may
+  import is `@/plugins/api/ui-wiring` — the WIRING half of the UI kit (types, one helper, one hook).
+  `tests/config/plugins.test.ts` reads their source.
+- **Pages are scaffold, hooks and components engine** (`plugin.json` `scaffold` / `entries`): a
+  page imports them through `ui/public.ts`. `DashboardListPage` is the one exception: that entry
+  also carries drizzle-cube, which the list page must not load, so it imports its hook module and
+  form modal directly.
 - **Pages and their components import `@/plugins/api/ui`**, the COMPONENTS half: the whole
   `components/shared` barrel, `LoadingIndicator`, `api`/`ApiError`, the formatters, `useAuth`,
   `usePermissions`, `useGroups`, `showToast`. A page is lazy, so it ships in its own chunk.
-- **The browser may import `../dashboards/registry`, never `../dashboards`** — the second composes
-  other plugins' templates and so reads the SERVER plugin barrel, which drags `postgres` into the
-  UI bundle. Measured; the build says so.
+- **The browser may import `../dashboards/registry`, never the engine's template registry
+  (`../services/dashboard-templates`)** — that one composes every plugin's templates and so reads
+  the SERVER plugin barrel, which drags `postgres` into the UI bundle. Measured; the build says so.
 
 Paths below are relative to `apps/web/src/plugins/analytics/`.
 
@@ -81,7 +85,7 @@ Paths below are relative to `apps/web/src/plugins/analytics/`.
 - **Explore → Save to dashboard** (admin+): `ref.getAnalysisConfig()` becomes a portlet
   (`analysisConfig`, the canonical format) appended as a full-width `rows` entry with mirrored
   x/y/w/h (`appendPortlet`, pure) and saved with `PATCH /pages/:id`.
-- Tests: `analytics-pages` (no library needed), `dashboard-view` (mocks `drizzle-cube/client`,
+- Tests: `routes/analytics-pages` (no library needed), `routes/dashboard-view` (mocks `drizzle-cube/client`,
   `drizzle-cube/client/providers` and the stylesheet with stand-ins that fire the same callbacks;
   the debounce is asserted with real timers, `waitFor` timeout 4 s), `date-filter` (pure + hook
   URL sync via `renderHook` in a `MemoryRouter`), `cube-client-provider` (mounts the REAL

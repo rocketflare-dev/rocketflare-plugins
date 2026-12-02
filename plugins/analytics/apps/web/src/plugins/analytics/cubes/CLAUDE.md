@@ -1,15 +1,15 @@
 # Cubes (drizzle-cube semantic layer) — D19
 
 One file per cube, `defineCube('Name', …)` from `drizzle-cube/server`, registered in `index.ts`
-(`allCubes`). Served per request by `routes/cube-api.ts` (`createCubeApp` from
-`drizzle-cube/adapters/hono`) at `/cubejs-api/v1/{load,meta,sql,batch,dry-run}`, mounted behind
+(`allCubes`). Served per request by `../services/cube-api.ts` (its thin router is `api.ts`;
+`createCubeApp` from `drizzle-cube/adapters/hono`) at `/cubejs-api/v1/{load,meta,sql,batch,dry-run}`, mounted behind
 the kit's auth middleware + `ctx.guard('read', 'Analytics')`, and by `tools/cube-tools.ts` to MCP
 clients and agent runs as `analytics_discover|validate|load` — both over the ONE semantic layer in
 `services/semantic-layer.ts`, so a cube added here reaches both.
 
-**The security context is built in the ROUTE and passed down.** `createCubeApp` calls
+**The security context is built per REQUEST and passed down.** `createCubeApp` calls
 `extractSecurityContext` per query, from inside drizzle-cube, where no Hono context exists — so the
-route builds it from `ctx.detached()` (`buildSecurityContext`) and hands it over as a closure.
+request's service builds it from `ctx.detached()` (`buildSecurityContext`) and hands it over as a closure.
 `RequestCtx` is deliberately not widened to work outside a handler; half of it is about a request.
 
 ## The invariant — every cube MUST scope its base query to the active tenant

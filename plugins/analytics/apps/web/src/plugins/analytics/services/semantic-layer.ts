@@ -1,5 +1,5 @@
 /**
- * The one semantic layer both doors use: `/cubejs-api` (`api/routes/cube-api.ts`) and the cube
+ * The one semantic layer both doors use: `/cubejs-api` (`../cubes/api.ts` → `./cube-api.ts`) and the cube
  * tools offered to MCP clients and agent runs (`tools/cube-tools.ts`). Building it in one place is
  * what keeps the two from drifting — the same cubes, the same schema, the same feature filter.
  *

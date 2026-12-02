@@ -14,12 +14,35 @@ the import rule below rather than merely warning about it.
 | Entry | What it declares |
 |---|---|
 | `index.ts` | `mounts` (`/api/analytics`, `/cubejs-api`), `apiPrefixes`, `tools` (drizzle-cube's MCP tools — below), the refresh `jobHandlers`, `scheduledTasks['15 * * * *']`, `grants` for `Dashboard` / `Analytics`, `visibilityResources`, `hooks` — plus the extension helpers another plugin imports |
-| `ui/index.ts` | three lazy routes, one nav item, one Home quick link, the query-key family |
+| `ui/index.ts` | the `UiPlugin`: three lazy routes, one nav item and one Home quick link (from its mount, `ui/routes.ts`), the query-key family |
 | `@rocketflare/shared/plugins/analytics/index` | the contracts, the two CASL subjects, the `analytics.refresh-facts` job, the realtime root |
 | `apps/cli/src/plugins/analytics/index.ts` | `rocketflare analytics pages list \| check-facts \| refresh-facts` |
 
 Everything else here is private. Core reaching past those four, or another plugin doing it, is a
 `tests/config/plugins.test.ts` failure rather than a convention.
+
+## Engine and scaffold
+
+`plugin.json` sorts every file (`scaffold`, `entries`), ahead of plugins moving into packages:
+
+- **Scaffold** — the example an app is handed to rewrite: the dashboard routes (`api/**`), the
+  pages (`ui/pages/**`), the UI mount (`ui/routes.ts`), the example dashboard templates
+  (`dashboards/**`), the CLI commands, and the tests that drive them (`tests/{api,ui}/routes/**`).
+- **Engine** — everything else: the cubes and their `/cubejs-api` router (`cubes/api.ts`, the
+  plugin's own query surface, proven by `tests/api/cube-isolation.test.ts`, so not an example),
+  the fact tables, the job, the cron, the tools, the services, the hooks and the components.
+- **Two mounts** are the only files the engine reaches the scaffold through: `api/mount.ts` (the
+  dashboard router, and the example templates the plugin contributes to its OWN
+  `analytics:dashboardTemplates` extension key) and `ui/routes.ts` (the lazy pages, nav, Home link).
+- **Two entries** are the scaffold's door into the engine: `public.ts` (the services each route
+  calls, the template type, the tables the route tests read) and `ui/public.ts` (the hooks and
+  components a page is built from). `DashboardListPage` imports its two light modules past
+  `ui/public.ts`, which also carries drizzle-cube — the one edge `pnpm plugin check` reports.
+
+**Routes are thin.** Each handler validates, calls ONE `…As(ctx, …)` service in
+`services/pages.ts` (or `serveCubeApiAs` in `services/cube-api.ts`) with the request context whole
+and the raw path id, and answers. The service guards, checks the id, finds the row, applies the
+template rule and records the activity, in that order, so a rewritten route cannot drop a check.
 
 ## Where this plugin reaches the host
 
@@ -28,18 +51,18 @@ everything else as injected context* (`docs/plugin-api.md`). In practice:
 
 | Layer | Entry |
 |---|---|
-| routes | `const ctx: RequestCtx = requestCtx(c)` — **the annotation is required**, or `ctx.notFound(...)` does not narrow |
-| the cron task | `TenantCronCtx` from `perTenantTask`, one organisation per call, in `api/scheduled.ts` |
+| routes → services | `requestCtx(c)`, handed whole to one service whose parameter is `ctx: RequestCtx` — **the annotation is required**, or `ctx.notFound(...)` does not narrow |
+| the cron task | `TenantCronCtx` from `perTenantTask`, one organisation per call, in `services/scheduled.ts` |
 | the refresh job | `JobCtx` via `jobCtx(raw)`, adapted once in `jobs/refresh-facts.ts` |
 | hooks | `HookCtx` / `SeedCtx` |
 | table files | `@/db/schema/kit`, **by relative path** — drizzle-kit bundles them and resolves no alias |
-| `ui/index.ts` | `@/plugins/api/ui-wiring` only (it ships in the MAIN bundle) |
+| `ui/index.ts`, `ui/routes.ts` | `@/plugins/api/ui-wiring` only (they ship in the MAIN bundle) |
 | pages and their components | `@/plugins/api/ui` |
 | tests | `@testkit/integration` (the harness) and `@testkit/unit` (the context builders) |
 | the CLI half | `../api` |
 
 Three escapes, each deliberate and each in one file: `extensions()` / `extensionSources()` and
-`allTables()` from `@/plugins/api/peers` (`extensions.ts`, `cube-api.ts`), and `ctx.detached()` for
+`allTables()` from `@/plugins/api/peers` (`extensions.ts`, `services/semantic-layer.ts`), and `ctx.detached()` for
 the cube security context, which drizzle-cube calls where no request exists.
 
 Every kit table this plugin names — `tenants`, `users`, `groups`, `group_types`, `activity_events`,
@@ -77,9 +100,10 @@ at call time, live bindings are always resolved; each memoises. The same rule pu
 
 ## Bundle boundaries
 
-`dashboards/registry.ts` is pure data the BROWSER may import; `dashboards/index.ts` composes in
-other plugins' templates and therefore drags the whole Worker — keep the UI on `registry`.
-`ui/index.ts` ships in the main bundle, so every page is `lazy(() => import(...))` and
+`dashboards/` is pure data the BROWSER may import; the engine's registry
+(`services/dashboard-templates.ts`) composes in every plugin's templates and therefore drags the
+whole Worker — keep the UI on `dashboards/registry`. `ui/index.ts` and `ui/routes.ts` ship in the
+main bundle, so every page is `lazy(() => import(...))` and
 drizzle-cube, recharts, d3 and react-grid-layout stay inside the analytics chunk
 (`grep -c recharts apps/web/dist/ui/assets/index-*.js` must be 0).
 `drizzle-cube-theme.css` sits beside the library's own stylesheet in `CubeClientProvider`, so a

@@ -12,6 +12,49 @@
     "packages/shared/src/plugins/analytics/**",
     "apps/cli/src/plugins/analytics/**"
   ],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/analytics/api/**",
+      "apps/web/src/plugins/analytics/ui/pages/**",
+      "apps/web/src/plugins/analytics/ui/routes.ts",
+      "apps/web/src/plugins/analytics/dashboards/**",
+      "apps/cli/src/plugins/analytics/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/analytics/tests/api/routes/**",
+      "apps/web/src/plugins/analytics/tests/ui/routes/**"
+    ],
+    "mounts": {
+      "server": "apps/web/src/plugins/analytics/api/mount.ts",
+      "ui": "apps/web/src/plugins/analytics/ui/routes.ts"
+    },
+    "hashes": {
+      "apps/cli/src/plugins/analytics/index.ts": "6b2e199bf544d66735c016cca2b7958eaaff121c906bf5a5f112b2807db6c185",
+      "apps/web/src/plugins/analytics/api/mount.ts": "1a74b00adb169adcaf5dddcdb4676aabe81ac176a2729524ff69177754ecc53d",
+      "apps/web/src/plugins/analytics/api/routes/analytics-pages.ts": "3ec0032bffb5916a238da92c466d568e4e4de88047c2e3d9547a90871de6ad47",
+      "apps/web/src/plugins/analytics/dashboards/CLAUDE.md": "bbc6a374203716d61f3c6c93e2acc4de775d2b1c4c6518eafcbf60d576cf892a",
+      "apps/web/src/plugins/analytics/dashboards/DASHBOARD_PATTERNS.md": "8342de28bdbc76bc1eb89388236186e253479ac90222034eb1fc731807d8aa37",
+      "apps/web/src/plugins/analytics/dashboards/general-templates/index.ts": "2d86f281e805c6e240e0df8ee37929c94aa31bc21c58425c16c31f7921c9f088",
+      "apps/web/src/plugins/analytics/dashboards/general-templates/tenant-overview.ts": "53d9a77075cddf95dc74d74f862089081bdb1e4cdcde57759ca2a2626a7a9aaf",
+      "apps/web/src/plugins/analytics/dashboards/index.ts": "275bd8b49d8ba2df1dbd3bcce20de7dafc8c847869b084bf7a2291895e5756dd",
+      "apps/web/src/plugins/analytics/dashboards/registry.ts": "ad1f5f75e83a3d5bb4f11cc96155f82aa53775ee1f1fe89b85602ebe84a89283",
+      "apps/web/src/plugins/analytics/dashboards/types.ts": "2ec41438466738af7424ed41c4b586a603d73f60146bc64b7bf0b6e4119a77f3",
+      "apps/web/src/plugins/analytics/tests/api/routes/analytics-pages-order.test.ts": "c2ee4e189370ce42b0624d57ce34c4e7be2d0763cbdcc48fe62a309bff3b13c3",
+      "apps/web/src/plugins/analytics/tests/api/routes/analytics-pages.test.ts": "4d1282fca08ffada446336dfab30c07b119e6c77184efcad04b55a6e79a6ac57",
+      "apps/web/src/plugins/analytics/tests/api/routes/dashboard-visibility.test.ts": "63b5c84e83710b73ad89da93d05121e05d81af46d96199ac6c2e85cfaaaf325b",
+      "apps/web/src/plugins/analytics/tests/ui/routes/analytics-pages.test.tsx": "058f6e8320d47183d4b0c14be0f7ddcd93c43d1b0149cec87d13107f5e9a026c",
+      "apps/web/src/plugins/analytics/tests/ui/routes/dashboard-view.test.tsx": "592f9f899b520e586ecf1e29c7e35d568f34be7473dc96c46c23d92c0aa16a5f",
+      "apps/web/src/plugins/analytics/ui/pages/DashboardListPage.tsx": "9ab5fccfd5a416ff7ed67dbc768057fd5e4e3825049f9816b219c534e2c137c3",
+      "apps/web/src/plugins/analytics/ui/pages/DashboardViewPage.tsx": "3a06efd81787235357b11b41ff2dcb9ece6b5dba555742ad3c9a05eb385568ef",
+      "apps/web/src/plugins/analytics/ui/pages/QueryBuilderPage.tsx": "706b94092f7f79c7662e9f8c8282ee10edeb4aa8667ab30dc7352127b4589dc5",
+      "apps/web/src/plugins/analytics/ui/routes.ts": "45ad18e1b397eeb8b90661de793762b17106352e8a210b074d6fe7aad54c397f"
+    }
+  },
+  "entries": {
+    "server": "apps/web/src/plugins/analytics/public.ts",
+    "ui": "apps/web/src/plugins/analytics/ui/public.ts",
+    "contracts": "packages/shared/src/plugins/analytics/index.ts"
+  },
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
@@ -92,6 +135,7 @@
       "timestamps",
       "users"
     ],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliError",
       "CliPlugin",
@@ -136,7 +180,6 @@
       "SetVisibilityRequest",
       "setVisibilityRequestSchema"
     ],
-    "@rocketflare/shared/jobs": ["JobOf"],
     "@rocketflare/shared/plugins/types": ["SharedPlugin"],
     "@rocketflare/shared/tenants": ["MembershipRole", "slugify"]
   },
@@ -155,7 +198,9 @@
   "crons": ["15 * * * *"],
   "apiPrefixes": ["/cubejs-api"],
   "dev": {
-    "aliases": { "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx" }
+    "aliases": {
+      "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx"
+    }
   },
   "vars": [],
   "workerExports": [],
@@ -164,9 +209,9 @@
     "rlsExcluded": []
   },
   "migrations": [
-    "analytics_pages \u2014 one dashboard per row, tenant-scoped, jsonb config, RLS policy",
-    "analytics_page_groups \u2014 which groups a `visibility: 'groups'` dashboard is shared with",
-    "analytics_tenant_activity_daily_facts \u2014 activity pre-aggregated to (tenant, day, user), UNIQUE NULLS NOT DISTINCT, RLS policy"
+    "analytics_pages — one dashboard per row, tenant-scoped, jsonb config, RLS policy",
+    "analytics_page_groups — which groups a `visibility: 'groups'` dashboard is shared with",
+    "analytics_tenant_activity_daily_facts — activity pre-aggregated to (tenant, day, user), UNIQUE NULLS NOT DISTINCT, RLS policy"
   ],
   "subdir": "plugins/analytics"
 }

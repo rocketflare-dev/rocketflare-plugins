@@ -1,6 +1,6 @@
 /**
  * General dashboard templates (D19): tenant-wide views over the kit's own tables. An app adds a
- * category by creating a sibling folder and spreading it into `DASHBOARD_TEMPLATES` in `../index.ts`.
+ * category by creating a sibling folder and spreading it into `ANALYTICS_TEMPLATES` in `../registry.ts`.
  */
 import type { DashboardTemplate } from '../types'
 import { TENANT_OVERVIEW_TEMPLATE } from './tenant-overview'
