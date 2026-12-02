@@ -10,6 +10,10 @@
  * - two organisations both read the guide through the routes, and no route writes it;
  * - search finds a dense paraphrase that shares no keyword with the page;
  * - "Ask the Guide" streams AG-UI and ends with a resolved `guide.answer` citation.
+ *
+ * Scaffold (`rocketflare-plugin.json` `scaffold.tests`): it drives the plugin's own routes. Its
+ * `guide.sync` cases that need no route stay here too, because the guide's platform rows are
+ * global and a second file writing them would race this one.
  */
 import {
   GUIDE_ANSWER_EVENT,
@@ -41,11 +45,11 @@ import {
 import { makeJobCtx } from '@testkit/unit'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlatformEmbeddingsError, prunePlatformDocuments } from '@/plugins/api'
-import { GUIDE_CRON, resetGuideIndexMemo, syncGuide } from '../../services/sync'
-import { buildFixture, FIXTURE_FILES } from '../fixture'
+import { GUIDE_CRON, resetGuideIndexMemo, syncGuide } from '../../../public'
+import { buildFixture, FIXTURE_FILES } from '../../fixture'
 
 vi.mock('@/host/guide/content.generated', async () => {
-  const { buildFixture: build } = await import('../fixture')
+  const { buildFixture: build } = await import('../../fixture')
   return { GUIDE_BUNDLE: build() }
 })
 
