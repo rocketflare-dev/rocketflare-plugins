@@ -23,11 +23,7 @@ import {
   SkeletonRows,
   timeAgo,
 } from '@/plugins/api/ui'
-import {
-  useIssueReportsStatus,
-  useMyIssueReports,
-  useStartIssueReport,
-} from '../hooks/useIssueReports'
+import { useIssueReportsStatus, useMyIssueReports, useStartIssueReport } from '../public'
 
 function reportTitle(run: AgentRun): string {
   const output = issueReportOutputSchema.safeParse(run.output)

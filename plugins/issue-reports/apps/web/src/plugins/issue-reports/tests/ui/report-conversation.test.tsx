@@ -4,7 +4,8 @@
 import type { AgentRunWithEvents } from '@rocketflare/shared/ai/agents'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { conversationOf, DraftBody, FilingNotice } from '../../ui/pages/ReportConversationPage'
+import { DraftBody, FilingNotice } from '../../ui/components/ReportParts'
+import { conversationOf } from '../../ui/lib/conversation'
 
 const at = new Date('2026-11-09T10:00:00Z')
 

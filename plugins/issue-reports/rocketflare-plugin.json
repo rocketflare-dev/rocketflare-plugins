@@ -2,7 +2,7 @@
   "id": "issue-reports",
   "label": "Issue reports",
   "description": "Anyone on the team talks a bug or an idea through with an agent, which turns it into a GitHub issue a developer can pick up.",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "subdir": "plugins/issue-reports",
   "anchor": "apps/web/src/plugins/issue-reports/plugin.json",
@@ -76,6 +76,34 @@
     "apps/web/src/plugins/issue-reports/**",
     "packages/shared/src/plugins/issue-reports/**"
   ],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/issue-reports/api/**",
+      "apps/web/src/plugins/issue-reports/ui/pages/**",
+      "apps/web/src/plugins/issue-reports/ui/routes.ts"
+    ],
+    "tests": [
+      "apps/web/src/plugins/issue-reports/tests/api/routes/**"
+    ],
+    "mounts": {
+      "server": "apps/web/src/plugins/issue-reports/api/mount.ts",
+      "ui": "apps/web/src/plugins/issue-reports/ui/routes.ts"
+    },
+    "hashes": {
+      "apps/web/src/plugins/issue-reports/api/mount.ts": "3bcfb5a603b41f5a3f6057b2547c617eddbec58f6fb1be2d8bc01fb0907d74f9",
+      "apps/web/src/plugins/issue-reports/api/router.ts": "d5be4433e7b2fd0bce6376fb57d289b1ed8fdd0f2428fc1dedb0fd16d0210e93",
+      "apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "bb7a71e69391ade0f27f404753c9cfba3493ad912d7774810e9e507b584f0dec",
+      "apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "8203b06ee4199f6449fc39334c0037a0924f3eeaed61cc92133bccb7c5742f00",
+      "apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "fa4eb01208ef4e3eaba8ddd31d096621177cf93e283e875dace88c29eec0ff57",
+      "apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "84f850437a98938a5d978cdad48b5c6180d082824db04320714294acdae73ab4",
+      "apps/web/src/plugins/issue-reports/ui/routes.ts": "225831f650a9338b98462ec55b72274b2092f0b264c95d44125959917bf4bc74"
+    }
+  },
+  "entries": {
+    "server": "apps/web/src/plugins/issue-reports/public.ts",
+    "ui": "apps/web/src/plugins/issue-reports/ui/public.ts",
+    "contracts": "packages/shared/src/plugins/issue-reports/index.ts"
+  },
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
