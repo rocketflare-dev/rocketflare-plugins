@@ -9,37 +9,24 @@
  * - `settingsTabs`: Settings → Search, the re-ranker, for whoever may manage it (owners, admins).
  * - `extensions['global-search.commands']`: palette commands for the kit's pages (`./commands.ts`).
  */
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import {
-  GLOBAL_SEARCH_CONFIG_SUBJECT,
-  GLOBAL_SEARCH_PAGE_PATH,
   globalSearchShared,
   SEARCH_COMMANDS_EXTENSION,
 } from '@rocketflare/shared/plugins/global-search/index'
-import { createElement, lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import type { UiPlugin } from '@/plugins/api/ui-wiring'
 import { KIT_COMMANDS } from './commands'
 import { globalSearchQueryKeys } from './query-keys'
+// The two pages are scaffold, reached through their one mount; the header trigger is engine.
+import { globalSearchRoutes, globalSearchSettingsTabs } from './routes'
 
 const GlobalSearchTrigger = lazy(() => import('./header/GlobalSearchTrigger'))
-const SearchPage = lazy(() => import('./pages/SearchPage'))
-const SearchSettingsPage = lazy(() => import('./pages/SearchSettings'))
 
 export const globalSearchUi = {
   shared: globalSearchShared,
-  routes: [{ path: GLOBAL_SEARCH_PAGE_PATH, Component: SearchPage }],
+  routes: globalSearchRoutes,
   header: [{ id: 'search', Component: GlobalSearchTrigger, placement: 'center' }],
-  settingsTabs: ({ can }) =>
-    can('manage', GLOBAL_SEARCH_CONFIG_SUBJECT)
-      ? [
-          {
-            id: 'search',
-            label: 'Search',
-            icon: createElement(MagnifyingGlassIcon, { className: 'w-4 h-4' }),
-            content: createElement(Suspense, { fallback: null }, createElement(SearchSettingsPage)),
-          },
-        ]
-      : [],
+  settingsTabs: globalSearchSettingsTabs,
   queryKeys: globalSearchQueryKeys,
   /** Commands for the kit's own pages, through the key any plugin uses (`./commands.ts`). */
   extensions: { [SEARCH_COMMANDS_EXTENSION]: KIT_COMMANDS },

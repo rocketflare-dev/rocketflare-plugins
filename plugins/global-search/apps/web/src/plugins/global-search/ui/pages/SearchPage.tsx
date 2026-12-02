@@ -14,10 +14,16 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { EmptyState, PageHeader, SectionPanel, SkeletonRows } from '@/plugins/api/ui'
-import { KindBadge } from '../components/KindBadge'
-import { ScoringIndicators } from '../components/ScoringIndicators'
-import { useGlobalSearch, useSearchProviders } from '../hooks/useGlobalSearch'
-import { degradedSummary, hitSnippet, kindIndex, rankingSummary } from '../searchModel'
+import {
+  degradedSummary,
+  hitSnippet,
+  KindBadge,
+  kindIndex,
+  rankingSummary,
+  ScoringIndicators,
+  useGlobalSearch,
+  useSearchProviders,
+} from '../public'
 
 const LIMIT = 50
 
