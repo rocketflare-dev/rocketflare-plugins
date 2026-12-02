@@ -4,7 +4,8 @@
  * Two predicates on every query, always both: the organisation (`tenant_id`) AND the reader. A
  * member reads `owner_user_id = themselves` and nothing else, whatever they asked for; only a
  * `manage Connector` reader (owner, admin) may widen to the organisation or name another person.
- * The route decides `mayReadAll` from the ability and hands it in — this module never sees a role.
+ * `listCalendarEventsAs` decides `mayReadAll` from the ability and hands it in — this module never
+ * sees a role.
  */
 import {
   CALENDAR_EVENTS_MAX,

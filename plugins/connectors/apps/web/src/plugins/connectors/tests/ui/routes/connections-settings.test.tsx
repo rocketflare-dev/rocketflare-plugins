@@ -19,8 +19,8 @@ import {
   stubFetch,
 } from '@testkit/integration'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import ConnectionsSettingsPage from '../../ui/pages/ConnectionsSettings'
-import MyCalendarPage from '../../ui/pages/MyCalendarPage'
+import ConnectionsSettingsPage from '../../../ui/pages/ConnectionsSettings'
+import MyCalendarPage from '../../../ui/pages/MyCalendarPage'
 
 const PROVIDER = {
   id: 'm365',
