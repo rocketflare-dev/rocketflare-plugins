@@ -34,22 +34,10 @@
       "toolCtx",
       "validate"
     ],
-    "@/plugins/api/peers": [
-      "allTables"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "UiPlugin"
-    ],
-    "@/plugins/api/ui": [
-      "api",
-      "ApiError",
-      "EmptyState",
-      "LoadingIndicator",
-      "notifyUnauthorized"
-    ],
-    "@rocketflare/shared/plugins/api": [
-      "JobOf"
-    ],
+    "@/plugins/api/peers": ["allTables"],
+    "@/plugins/api/ui-wiring": ["UiPlugin"],
+    "@/plugins/api/ui": ["api", "ApiError", "EmptyState", "LoadingIndicator", "notifyUnauthorized"],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
     "@testkit/integration": [
       "aguiFrames",
       "aguiTypes",
@@ -67,21 +55,11 @@
       "stubs",
       "TestEnv"
     ],
-    "@testkit/unit": [
-      "makeJobCtx"
-    ],
-    "@rocketflare/shared/ai/config": [
-      "DEFAULT_MODELS"
-    ],
-    "@rocketflare/shared/ai/embeddings": [
-      "SEARCH_MAX_LIMIT"
-    ],
-    "@rocketflare/shared/ai/prompts": [
-      "PromptDefinition"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeJobCtx"],
+    "@rocketflare/shared/ai/config": ["DEFAULT_MODELS"],
+    "@rocketflare/shared/ai/embeddings": ["SEARCH_MAX_LIMIT"],
+    "@rocketflare/shared/ai/prompts": ["PromptDefinition"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "paths": [
     "apps/web/src/plugins/guide/**",
@@ -94,9 +72,7 @@
       "apps/web/src/plugins/guide/ui/pages/**",
       "apps/web/src/plugins/guide/ui/routes.ts"
     ],
-    "tests": [
-      "apps/web/src/plugins/guide/tests/api/routes/**"
-    ],
+    "tests": ["apps/web/src/plugins/guide/tests/api/routes/**"],
     "mounts": {
       "server": "apps/web/src/plugins/guide/api/mount.ts",
       "ui": "apps/web/src/plugins/guide/ui/routes.ts"
@@ -123,9 +99,7 @@
     "packages/shared/src/plugins/index.ts"
   ],
   "requires": {
-    "surfaces": [
-      "feature-knowledge"
-    ],
+    "surfaces": ["feature-knowledge"],
     "plugins": []
   },
   "dependencies": {
@@ -139,15 +113,11 @@
     "apps/cli": {}
   },
   "bindings": [],
-  "crons": [
-    "20 4 * * *"
-  ],
+  "crons": ["20 4 * * *"],
   "apiPrefixes": [],
   "vars": [],
   "workerExports": [],
-  "skills": [
-    "guide"
-  ],
+  "skills": ["guide"],
   "claudeHooks": {
     "Stop": [
       {
