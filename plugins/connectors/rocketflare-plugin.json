@@ -84,15 +84,8 @@
       "validate",
       "verifyState"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions",
-      "extensionSources"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "NavGuard",
-      "UiPlugin"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions", "extensionSources"],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
     "@/plugins/api/ui": [
       "api",
       "ConfirmModal",
@@ -153,13 +146,8 @@
       "stubs",
       "waitOnExecutionContext"
     ],
-    "@testkit/unit": [
-      "makeCronCtx",
-      "makeJobCtx"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeCronCtx", "makeJobCtx"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {},
@@ -167,16 +155,12 @@
     "apps/cli": {}
   },
   "bindings": [],
-  "crons": [
-    "17 * * * *"
-  ],
+  "crons": ["17 * * * *"],
   "apiPrefixes": [],
   "coreEdits": [],
   "vars": [],
   "workerExports": [],
-  "skills": [
-    "connectors"
-  ],
+  "skills": ["connectors"],
   "schema": {
     "tables": [
       "connectors_installations",
