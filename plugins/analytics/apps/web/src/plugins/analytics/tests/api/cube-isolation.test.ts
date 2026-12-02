@@ -19,8 +19,8 @@ import {
 import { describe, expect, it } from 'vitest'
 import { activityEvents } from '@/db/schema/kit'
 import { allCubes } from '../../cubes'
-import { listTemplates } from '../../dashboards'
 import { contributedCubeIsolationCases } from '../../extensions'
+import { listTemplates } from '../../services/dashboard-templates'
 import { refreshFactTable } from '../../services/fact-tables'
 
 const db = setupTestDatabase()

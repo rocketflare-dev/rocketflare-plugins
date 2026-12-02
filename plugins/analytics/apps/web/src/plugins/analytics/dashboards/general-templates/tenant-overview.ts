@@ -8,7 +8,7 @@
  * here are the frozen contract with `src/api/cubes/`.
  *
  * EXAMPLE (surface `example-dashboard-tenant-overview`): the one template the kit ships, to show
- * the rules. Delete it once you have dashboards of your own — `DASHBOARD_TEMPLATES` may be empty.
+ * the rules. Delete it once you have dashboards of your own — `ANALYTICS_TEMPLATES` may be empty.
  */
 import type { DashboardConfig } from 'drizzle-cube/client'
 

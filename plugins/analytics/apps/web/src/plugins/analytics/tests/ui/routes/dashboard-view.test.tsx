@@ -20,8 +20,8 @@ import {
 import { Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useToastStore } from '@/plugins/api/ui'
-import DashboardViewPage from '../../ui/pages/DashboardViewPage'
-import { analyticsPage, customPage, PAGE_IDS } from './helpers/analytics'
+import DashboardViewPage from '../../../ui/pages/DashboardViewPage'
+import { analyticsPage, customPage, PAGE_IDS } from '../helpers/analytics'
 
 type FakeConfig = { portlets: { id: string }[]; [k: string]: unknown }
 type FakeProps = {

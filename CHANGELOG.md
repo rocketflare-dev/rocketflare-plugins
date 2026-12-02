@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 3.18.0 — 2026-12-02
+
+The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration.
+[Porting note](plugins/analytics/docs/upgrades/3.18.0.md).
+
 ## web-knowledge 3.17.0 — 2026-11-30
 
 `fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.

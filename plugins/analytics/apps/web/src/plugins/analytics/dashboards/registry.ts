@@ -1,10 +1,10 @@
 /**
  * This plugin's OWN dashboard templates — pure data, and importable by the browser.
  *
- * The split from `./index.ts` is a bundle boundary, not taste. `index.ts` composes in whatever
- * another installed plugin contributed (D31 decision 6) and to do that it reads the SERVER plugin
- * barrel, which drags the whole Worker — `postgres` included — into anything that imports it. The
- * UI needs a template's name and description and nothing else, so it imports this file.
+ * The browser imports this file, never the engine's registry: that one composes in whatever every
+ * installed plugin contributed (D31 decision 6) and to do that it reads the SERVER plugin barrel,
+ * which drags the whole Worker — `postgres` included — into anything that imports it. The UI needs
+ * a template's name, description and config and nothing else, so it imports this file.
  *
  * Layout rules: ./DASHBOARD_PATTERNS.md.
  */

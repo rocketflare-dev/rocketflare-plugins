@@ -18,7 +18,7 @@ read by the `TenantActivityDaily` cube.
 - Raw `execute` results go through `../sql-result.ts` (`rowsOf`, `affectedRows`), never indexed
   or `.count`-read directly: the kit's driver is postgres.js (a `RowList` array with `.count`) up
   to 0.14.x and the Neon serverless driver (`{ rows, rowCount }`) from 0.15.0, and both must work.
-- Runs from: cron `"15 * * * *"` (the task is `api/scheduled.ts`, written against `CronCtx`; the
+- Runs from: cron `"15 * * * *"` (the task is `services/scheduled.ts`, written against `CronCtx`; the
   EXPRESSION is `plugin.json` `crons`, which `pnpm provision cloudflare <env>` writes into both
   tomls), the `analytics.refresh-facts` job (`rocketflare analytics refresh-facts`, one tenant), and
   `rocketflare analytics check-facts`; status at `GET /api/analytics/facts/status` (admin+).

@@ -12,8 +12,8 @@ import { activityEvents, groups, tenants } from '@/db/schema/kit'
 import type { HookCtx, SeedCtx } from '@/plugins/api'
 import { analyticsPageGroups } from '../db/schema/analytics-page-groups'
 import { analyticsPages } from '../db/schema/analytics-pages'
-import { ensureDefaultDashboards } from '../services/dashboard-templates'
-import { refreshAllFactTables } from '../services/fact-tables'
+import { ensureDefaultDashboards } from './dashboard-templates'
+import { refreshAllFactTables } from './fact-tables'
 
 /**
  * Seed a new organisation's template dashboards (D19). The lazy repair path is what makes a

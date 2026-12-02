@@ -27,15 +27,18 @@ import {
   ANALYTICS_REFRESH_FACTS_JOB,
   ANALYTICS_SUBJECT,
   analyticsShared,
+  analyticsExtensions as contribute,
   DASHBOARD_SUBJECT,
 } from '@rocketflare/shared/plugins/analytics/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { toolCtx } from '@/plugins/api'
-import { onTenantCreated, seedDemo } from './api/hooks'
-import { analyticsPagesRouter } from './api/routes/analytics-pages'
-import { cubeApiRouter } from './api/routes/cube-api'
-import { refreshFactTablesTask } from './api/scheduled'
+// The dashboard routes and the example templates are scaffold, reached through their one mount;
+// everything else here is engine, `/cubejs-api`'s router included.
+import { analyticsDashboardTemplates, analyticsPagesRouter } from './api/mount'
+import { cubeApiRouter } from './cubes/api'
 import { handleAnalyticsRefreshFacts } from './jobs/refresh-facts'
+import { onTenantCreated, seedDemo } from './services/hooks'
+import { refreshFactTablesTask } from './services/scheduled'
 import { analyticsCubeTools } from './tools/cube-tools'
 import { analyticsPageVisibility } from './visibility'
 
@@ -99,6 +102,14 @@ export const analyticsServer = {
   },
   /** Dashboards are restrictable to groups (D29) — see `./visibility.ts`. */
   visibilityResources: [analyticsPageVisibility],
+  /**
+   * The plugin's own dashboard templates, contributed to its own extension key exactly as another
+   * plugin contributes one. They are examples (scaffold, `./dashboards/`), so the engine's
+   * template registry (`./services/dashboard-templates.ts`) never imports them: it reads every
+   * contribution through `extensions()`, this one first. The SHARED builder, a leaf module: the
+   * server one (`./extensions.ts`) reads the barrel, and this file is evaluated inside that read.
+   */
+  extensions: contribute({ dashboardTemplates: analyticsDashboardTemplates }),
   /**
    * Post-commit, idempotent, best-effort — each try/caught by the host, so neither may ever break
    * sign-up. The kit hands them its own shapes; `HookCtx` / `SeedCtx` is what the bodies read.

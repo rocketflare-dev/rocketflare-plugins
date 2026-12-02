@@ -1,49 +1,22 @@
 /**
- * Dashboard template registry (D19, D31). `DASHBOARD_TEMPLATES()` is the ONLY definition of "the
- * dashboards every tenant gets": `ensureDefaultDashboards` (tenant creation + lazy on first list),
- * `resetToTemplate`, `recreateTemplates`, `GET /api/analytics/templates` and
- * `tests/config/all-templates.test.ts` all read it.
+ * This plugin's own dashboard templates (D19), as the engine takes them. They are EXAMPLES — the
+ * scaffold an app rewrites, as it rewrites the routes and pages — so the engine never imports
+ * them: the plugin's `ServerPlugin` contributes this list under its own
+ * `analytics:dashboardTemplates` extension key, through its mount (`../api/mount.ts`), exactly as
+ * another installed plugin contributes one. The registry that composes every contribution, and
+ * seeds, resets and lists templates, is the engine's: `DASHBOARD_TEMPLATES()`, `getTemplate`,
+ * `listTemplates` in `../services/dashboard-templates.ts`.
  *
- * **Server-side only.** It composes in every template another installed plugin contributed through
- * `analyticsExtensions({ dashboardTemplates })`, and reading that means reading the SERVER plugin
- * barrel — which drags the whole Worker into any bundle that imports this file. The UI imports
- * `./registry` instead, which is this plugin's own templates as plain data.
- *
- * A FUNCTION, not a const, for the same reason `allCubes()` is one: evaluated at module scope the
- * barrel read would close a cycle and find `serverPlugins` undefined. `contributedDashboardTemplates`
- * memoises, so the walk is paid once per isolate.
+ * An app with dashboards of its own adds a category as a sibling folder of `./general-templates`
+ * and spreads it into `ANALYTICS_TEMPLATES` in `./registry.ts`; deleting every example leaves
+ * the registry empty, which is allowed. Layout rules: `./DASHBOARD_PATTERNS.md`.
  */
-import { contributedDashboardTemplates } from '../extensions'
-import { ANALYTICS_TEMPLATES, getTemplate as ownTemplate, sortTemplates } from './registry'
+import { ANALYTICS_TEMPLATES } from './registry'
 import type { DashboardTemplate } from './types'
 
-/**
- * A contributed key that collides with an existing one is a mistake with consequences — `key`
- * doubles as the page SLUG, which is unique per tenant — so it throws rather than overwriting.
- */
-export function DASHBOARD_TEMPLATES(): Record<string, DashboardTemplate> {
-  const all: Record<string, DashboardTemplate> = { ...ANALYTICS_TEMPLATES }
-  for (const template of contributedDashboardTemplates()) {
-    if (all[template.key]) {
-      throw new Error(`dashboard template key '${template.key}' is declared twice`)
-    }
-    all[template.key] = template
-  }
-  return all
-}
+/** What this plugin contributes under `analytics:dashboardTemplates`, in nav order of the map. */
+export const analyticsDashboardTemplates: readonly DashboardTemplate[] =
+  Object.values(ANALYTICS_TEMPLATES)
 
-export function getTemplate(key: string): DashboardTemplate | null {
-  return DASHBOARD_TEMPLATES()[key] ?? ownTemplate(key)
-}
-
-/**
- * Every template the caller may see, in nav order. `features` is `AuthContext.features`; a template
- * declaring a `feature` nobody holds is omitted everywhere templates are read — listed, seeded,
- * reset and recreated — because those are the four ways a page reaches a tenant (D30).
- */
-export function listTemplates(features: readonly string[] = []): DashboardTemplate[] {
-  return sortTemplates(DASHBOARD_TEMPLATES(), features)
-}
-
+export { ANALYTICS_TEMPLATES, getTemplate, sortTemplates } from './registry'
 export type { DashboardTemplate }
-export { ANALYTICS_TEMPLATES }

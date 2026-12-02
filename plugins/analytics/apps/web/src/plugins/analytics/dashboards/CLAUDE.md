@@ -1,8 +1,12 @@
 # Dashboard templates — D19
 
 TypeScript `DashboardConfig`s (type from `drizzle-cube/client`) that become per-tenant rows in
-`analytics_pages`. Registry: `index.ts` (`DASHBOARD_TEMPLATES`, `getTemplate`, `listTemplates`);
-categories are folders (`general-templates/`), each exporting `Record<key, DashboardTemplate>`.
+`analytics_pages`. They are EXAMPLES (scaffold in `plugin.json`): the plugin contributes them to its
+own `analytics:dashboardTemplates` extension key from its mount (`../api/mount.ts`), exactly as
+another plugin contributes one, and the engine's registry (`../services/dashboard-templates.ts`:
+`DASHBOARD_TEMPLATES()`, `getTemplate`, `listTemplates`) reads every contribution. This plugin's own:
+`registry.ts` (`ANALYTICS_TEMPLATES`); categories are folders (`general-templates/`), each exporting
+`Record<key, DashboardTemplate>`.
 
 - Read `DASHBOARD_PATTERNS.md` before writing one — the layout gotchas there are silent at runtime.
 - `layoutMode: 'rows'` + explicit `rows` (widths sum to 12); `groups` for KPI strips; one

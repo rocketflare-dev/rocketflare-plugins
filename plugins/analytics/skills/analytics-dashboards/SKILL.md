@@ -75,7 +75,8 @@ the same cubes in Explore or through the API. To hide rows, the cube itself has 
 1. Create `dashboards/general-templates/<key>.ts`, or a new category folder, exporting a
    `DashboardConfig` (a type from `drizzle-cube/client`). Copy `tenant-overview.ts` as a starting
    point. Templates are **pure data**: no drizzle and no schema imports, because the browser imports
-   the registry.
+   the registry. They are the plugin's EXAMPLES (scaffold): they reach the engine only through the
+   `analytics:dashboardTemplates` extension key the plugin contributes to from `api/mount.ts`.
 2. Register it in that folder's `index.ts` as a `DashboardTemplate`:
    `{ key, name, description, order, isDefault?, feature?, config }`.
    - `key` is also the page slug.
