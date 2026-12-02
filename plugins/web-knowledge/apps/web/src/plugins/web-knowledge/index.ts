@@ -16,8 +16,9 @@ import {
 } from '@rocketflare/shared/plugins/web-knowledge/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { toolCtx } from '@/plugins/api'
-import { webKnowledgeRouter } from './api/routes'
-import { loadEnabledSearch } from './api/settings'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { webKnowledgeRouter } from './api/mount'
+import { loadEnabledSearch } from './services/settings'
 import { webTools } from './tools/web-tools'
 
 export const webKnowledgeServer = {

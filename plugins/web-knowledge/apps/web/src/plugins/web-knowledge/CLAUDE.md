@@ -11,12 +11,12 @@ exist.
 | `packages/shared/src/plugins/web-knowledge/index.ts` | Provider list and info (`WEB_SEARCH_PROVIDER_INFO`, which the page reads directly), settings contracts, `webKnowledgeShared` (subject `WebSearchConfig`) |
 | `index.ts` | Server entry. It has one mount and grants (admin-level `manage`; member and support `read`). `tools` reads the tenant's row and returns `[]` unless the row is enabled **and** has a key |
 | `db/schema/web-search-settings.ts` | `web_search_settings`: one row per tenant (unique `tenant_id`), `api_key_enc` = `sealSecret` output, RLS |
-| `api/settings.ts` | The only reader and writer of the row. `nextSettings` holds the update rules as a pure function: an omitted key is kept, `null` clears it, a provider change with no new key clears it, and the FIRST key turns search on unless the body says `enabled: false` |
-| `api/routes.ts` | `GET/PUT /api/web-knowledge/settings` and `POST /settings/test`. The test route always answers 200 with a verdict |
+| `services/settings.ts` | The only reader and writer of the row. `nextSettings` holds the update rules as a pure function: an omitted key is kept, `null` clears it, a provider change with no new key clears it, and the FIRST key turns search on unless the body says `enabled: false` |
+| `api/routes.ts` | `GET/PUT /api/web-knowledge/settings` and `POST /settings/test`, thin: each handler validates, calls one service in `services/requests.ts` (which guards, reads, saves and records) through `public.ts`, and answers. The test route always answers 200 with a verdict. Scaffold, with `api/mount.ts`, the settings page, `ui/routes.ts`, the CLI and the tests under `tests/*/routes/` (`rocketflare-plugin.json` `scaffold`) |
 | `services/providers/` | One adapter per provider (Tavily, Brave, Exa, Serper, Firecrawl), normalised to `SearchHit`. `providerJson` maps 401/403 → `key_rejected`, 429 → `rate_limited`, a timeout → `timeout`, and anything else → `provider_error` |
 | `services/fetch-page.ts` | `guardUrl` (http/https only, default ports, no IP literals, no localhost or private suffixes) and a direct fetch with manual redirects that runs the guard again on every hop, a 2 MB cap, and `AI.toMarkdown` with a tag-strip fallback |
 | `tools/` | `web_search` (a recorded acceptance, `egressAccepted`) and `fetch_page` (a source rule, `egressGuard`), each via `defineTool`. Failures come back as `{ error, message, hint }` (`tools/errors.ts`). `fetch_page` windows by the caller's `maxDocumentChars` and marks page text as untrusted in `note` |
-| `ui/` | One settings tab, lazy page `pages/WebSearchSettings.tsx`, in its own `Suspense` |
+| `ui/` | One settings tab (`routes.ts`, the UI mount), lazy page `pages/WebSearchSettings.tsx` in its own `Suspense`, its hooks reached through `public.ts` |
 | `apps/cli/src/plugins/web-knowledge/` | `rocketflare web-knowledge status [--json]`. Read-only by design: keys don't belong in shell history |
 
 ## Rules

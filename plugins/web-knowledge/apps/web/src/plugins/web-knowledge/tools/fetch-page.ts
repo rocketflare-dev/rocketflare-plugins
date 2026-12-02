@@ -19,10 +19,10 @@ import { WEB_SEARCH_PROVIDER_INFO } from '@rocketflare/shared/plugins/web-knowle
 import { z } from 'zod'
 import type { Tool, ToolCtx } from '@/plugins/api'
 import { defineTool } from '@/plugins/api'
-import type { EnabledSearch } from '../api/settings'
-import { openKey } from '../api/settings'
 import { converterOf, fetchPageDirect, guardUrl } from '../services/fetch-page'
 import { type ExtractedPage, SEARCH_ADAPTERS, WebSearchError } from '../services/providers'
+import type { EnabledSearch } from '../services/settings'
+import { openKey } from '../services/settings'
 import { toolFailure } from './errors'
 import { WEB_SEARCH_TOOL, type WebToolDeps } from './web-search'
 
