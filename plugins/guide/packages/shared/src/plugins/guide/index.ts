@@ -21,10 +21,10 @@ import {
   type GuideConfig,
 } from './content'
 
-/** The whole loader — one implementation for the scripts, the server and the tests. */
-export * from './content'
 /** What of a model's answer a reader sees — the server's parse and the UI's stream agree. */
 export * from './answer'
+/** The whole loader — one implementation for the scripts, the server and the tests. */
+export * from './content'
 
 export const GUIDE_ID = 'guide'
 export const GUIDE_API_ROOT = '/api/guide'
