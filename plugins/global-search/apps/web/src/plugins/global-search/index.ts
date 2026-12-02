@@ -17,7 +17,8 @@ import {
   SEARCH_PROVIDERS_EXTENSION,
 } from '@rocketflare/shared/plugins/global-search/index'
 import type { ServerPlugin } from '@/plugins/api'
-import { globalSearchRouter } from './api/router'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { globalSearchRouter } from './api/mount'
 import { agentsProvider } from './providers/agents'
 import { chatsProvider } from './providers/chats'
 import { documentsProvider } from './providers/documents'

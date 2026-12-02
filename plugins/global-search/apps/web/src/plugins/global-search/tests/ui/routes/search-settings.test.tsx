@@ -13,7 +13,7 @@ import {
   stubFetch,
 } from '@testkit/integration'
 import { describe, expect, it } from 'vitest'
-import SearchSettingsPage from '../../ui/pages/SearchSettings'
+import SearchSettingsPage from '../../../ui/pages/SearchSettings'
 
 const SAVED = {
   rerankEnabled: false,

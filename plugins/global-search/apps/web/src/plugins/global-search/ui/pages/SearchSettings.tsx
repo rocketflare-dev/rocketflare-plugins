@@ -23,11 +23,7 @@ import {
   SettingToggle,
   showToast,
 } from '@/plugins/api/ui'
-import {
-  useGlobalSearchSettings,
-  useTestRerank,
-  useUpdateGlobalSearchSettings,
-} from '../hooks/useGlobalSearch'
+import { useGlobalSearchSettings, useTestRerank, useUpdateGlobalSearchSettings } from '../public'
 
 export default function SearchSettingsPage() {
   const settings = useGlobalSearchSettings()

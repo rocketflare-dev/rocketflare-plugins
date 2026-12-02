@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { makeSession, renderWithProviders, stubFetch } from '@testkit/integration'
 import { Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import SearchPage from '../../ui/pages/SearchPage'
+import SearchPage from '../../../ui/pages/SearchPage'
 
 function LocationProbe() {
   const location = useLocation()

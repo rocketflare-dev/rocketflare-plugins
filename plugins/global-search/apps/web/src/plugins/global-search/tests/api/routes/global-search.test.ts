@@ -34,10 +34,10 @@ import { ingestDocument, listAgents } from '@/plugins/api'
 import { allTables } from '@/plugins/api/peers'
 import {
   InvalidSearchProviderError,
+  loadSettingsRow,
+  type SearchProvider,
   setExtraProvidersForTests,
-} from '../../services/registry'
-import { loadSettingsRow } from '../../services/settings'
-import type { SearchProvider } from '../../types'
+} from '../../../public'
 
 /** What the registry adds on top of the installed plugins' contributions (`setExtraProvidersForTests`). */
 const extra = {
@@ -419,7 +419,7 @@ describe('providers registered through extensions', () => {
   it('fails the route loudly on an invalid registration', async () => {
     extra.sources = ['acme']
     extra.contributions = [{ id: 'acme:bad', label: 'Bad', kinds: [] }]
-    const { installedProviders } = await import('../../services/registry')
+    const { installedProviders } = await import('../../../public')
     expect(() => installedProviders()).toThrow(InvalidSearchProviderError)
     const res = await request('/api/global-search?q=pelican', { headers: memberCookie })
     expect(res.status).toBe(500)

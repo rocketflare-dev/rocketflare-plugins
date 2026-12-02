@@ -34,6 +34,11 @@ The plugin takes the shape it needs before plugins move into packages: thin rout
 The guide's routes and reader pages are thin, and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed the guide and never edited it sees no difference: every route answers what it did, byte for byte, and the reader renders the same.
 [Porting note](plugins/guide/docs/upgrades/3.17.0.md).
 
+## global-search 3.15.0 — 2026-12-02
+
+Global search's routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. Its first release under its own tag, `global-search-v3.15.0`. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, and the pages render the same.
+[Porting note](plugins/global-search/docs/upgrades/3.15.0.md).
+
 ## web-knowledge 3.17.0 — 2026-11-30
 
 `fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.
