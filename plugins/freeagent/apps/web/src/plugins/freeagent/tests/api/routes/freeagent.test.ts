@@ -13,10 +13,13 @@ import { and, eq } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { tenantUsers } from '@/db/schema/kit'
 import { openSecret, signState } from '@/plugins/api'
-import { freeagentBankTransactions, freeagentConnections } from '../../../db/schema'
-import { freeagentHttp } from '../../../services/env'
-import { CONNECT_STATE_PURPOSE } from '../../../services/oauth-callback'
-import { syncTenant } from '../../../services/sync'
+import {
+  CONNECT_STATE_PURPOSE,
+  freeagentBankTransactions,
+  freeagentConnections,
+  freeagentHttp,
+  syncTenant,
+} from '../../../entry'
 import {
   API,
   booksRoutes,
@@ -29,9 +32,23 @@ import {
   reply,
   TX1,
   TX2,
-  tenantWithOwner,
   tokenReply,
 } from '../freeagent-fixtures'
+
+/**
+ * An organisation and its owner, signed in. The same as the engine tests' fixture, kept here so the
+ * tenant-isolation test below visibly creates both of its organisations in this file.
+ */
+async function tenantWithOwner() {
+  const tenantId = (await createTestTenant(db)).id
+  const owner = await createTestUser(db)
+  await linkUserToTenant(db, owner.id, tenantId, 'owner')
+  const cookie = {
+    ...sessionCookieHeader(await createTestSession(db, owner.id, tenantId)),
+    ...ORIGIN,
+  }
+  return { tenantId, userId: owner.id, cookie }
+}
 
 afterEach(() => {
   freeagentHttp.fetch = (input, init) => fetch(input, init)

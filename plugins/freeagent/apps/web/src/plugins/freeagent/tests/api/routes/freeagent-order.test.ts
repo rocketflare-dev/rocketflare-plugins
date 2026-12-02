@@ -30,9 +30,9 @@ import {
   freeagentBankTransactions,
   freeagentConnections,
   freeagentContacts,
+  freeagentHttp,
   freeagentInvoices,
-} from '../../../db/schema'
-import { freeagentHttp } from '../../../services/env'
+} from '../../../entry'
 
 const db = setupTestDatabase()
 const ORIGIN = { Origin: 'http://localhost:3000' }
