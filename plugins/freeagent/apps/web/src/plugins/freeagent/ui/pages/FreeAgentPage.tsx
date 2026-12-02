@@ -13,11 +13,7 @@ import {
   SkeletonRows,
   timeAgo,
 } from '@/plugins/api/ui'
-import {
-  useFreeAgentInvoices,
-  useFreeAgentStatus,
-  useFreeAgentTransactions,
-} from '../hooks/useFreeAgent'
+import { useFreeAgentInvoices, useFreeAgentStatus, useFreeAgentTransactions } from '../public'
 
 function Money({ value, currency }: { value: string | null; currency?: string | null }) {
   if (value === null) return <span className="opacity-50">—</span>

@@ -23,7 +23,6 @@ import { and, asc, desc, eq, gte, ilike, lte, or, type SQL, sql } from 'drizzle-
 import { z } from 'zod'
 import type { Tool, ToolCtx } from '@/plugins/api'
 import { defineTool } from '@/plugins/api'
-import { loadStatus } from '../api/status'
 import {
   freeagentBankAccounts,
   freeagentBankTransactions,
@@ -38,6 +37,7 @@ import { freeagentHttp } from '../services/env'
 import { isFreeAgentError } from '../services/errors'
 import { isOverdue } from '../services/mapping'
 import { overdueSql } from '../services/overdue'
+import { loadStatus } from '../services/status'
 import { createBill, explainTransaction } from '../services/writes'
 
 export const FREEAGENT_TOOL_NAMES = {
