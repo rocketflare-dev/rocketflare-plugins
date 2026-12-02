@@ -1,7 +1,7 @@
 # freeagent plugin — rules for this directory
 
-An organisation's FreeAgent books: OAuth (`api/routes.ts` connect → FreeAgent → `api/hooks.ts`
-callback) → sealed tokens on `freeagent_connections` → `freeagent.sync` (cron `18 * * * *`, "Sync now",
+An organisation's FreeAgent books: OAuth (`services/requests.ts` connect → FreeAgent →
+`services/oauth-callback.ts`) → sealed tokens on `freeagent_connections` → `freeagent.sync` (cron `18 * * * *`, "Sync now",
 the callback) → `services/sync.ts` → the `freeagent_*` mirror → agent tools, the page, cubes, and
 every `freeagent:sync-listeners` extension.
 
@@ -17,8 +17,13 @@ every `freeagent:sync-listeners` extension.
   `Number()` an amount.
 - **Mirror rows are keyed `(tenant_id, url)`** and written only through `services/mirror.ts`
   (`upsertMirror`), by the sync and by every write — a write updates the row it touched.
-- **The cron is a `perTenantTask`** (`api/scheduled.ts`): the kit calls it once per organisation,
+- **The cron is a `perTenantTask`** (`services/scheduled.ts`): the kit calls it once per organisation,
   never where FreeAgent is turned off, and every query in it names that tenant.
+- **Routes and pages are scaffold, the rest engine** (`plugin.json` `scaffold`/`entries`). A route
+  in `api/` calls ONE service in `services/requests.ts` or `services/oauth-callback.ts` with the
+  context whole, and imports it through `./entry.ts`; a page imports its hooks through
+  `ui/public.ts`. The engine reaches them only through `api/mount.ts` and `ui/routes.ts`. Route
+  tests (`tests/api/routes/`) are the ones that call `/api/freeagent` or `/api/hooks/freeagent`.
 - **The service API other plugins import is `./public.ts`**: each function wrapped in
   `definePublic`, same signature, refusing while FreeAgent is off for the organisation. The
   plugin's own code calls the unwrapped `services/`.
