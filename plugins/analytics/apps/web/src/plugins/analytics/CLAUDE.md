@@ -34,10 +34,11 @@ Everything else here is private. Core reaching past those four, or another plugi
 - **Two mounts** are the only files the engine reaches the scaffold through: `api/mount.ts` (the
   dashboard router, and the example templates the plugin contributes to its OWN
   `analytics:dashboardTemplates` extension key) and `ui/routes.ts` (the lazy pages, nav, Home link).
-- **Two entries** are the scaffold's door into the engine: `public.ts` (the services each route
-  calls, the template type, the tables the route tests read) and `ui/public.ts` (the hooks and
-  components a page is built from). `DashboardListPage` imports its two light modules past
-  `ui/public.ts`, which also carries drizzle-cube — the one edge `pnpm plugin check` reports.
+- **Three entries** are the scaffold's door into the engine: `public.ts` (the services each route
+  calls, the template type, the tables the route tests read), `ui/public.ts` (the hooks and
+  components a page is built from) and `ui/public-light.ts` (the hooks and the form modal without
+  the dashboard components, so `DashboardListPage` does not load drizzle-cube). `entries.ui` lists
+  both UI files.
 
 **Routes are thin.** Each handler validates, calls ONE `…As(ctx, …)` service in
 `services/pages.ts` (or `serveCubeApiAs` in `services/cube-api.ts`) with the request context whole

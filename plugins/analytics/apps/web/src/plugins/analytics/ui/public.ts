@@ -7,8 +7,8 @@
  *
  * **It loads drizzle-cube.** `CubeClientProvider` and `DashboardLoader` import the library and its
  * stylesheets at module scope, so every page that imports this file loads them. The dashboard and
- * explore pages need them anyway; the list page must not, and imports its two light modules past
- * this door (see the note there) — the one edge `pnpm plugin check` reports, kept for the bundle.
+ * explore pages need them anyway; the list page must not, and uses the second UI entry,
+ * `./public-light.ts` (the hooks and the form modal only).
  */
 export { CubeClientProvider } from './components/CubeClientProvider'
 export { DashboardFormModal, type DashboardFormValues } from './components/DashboardFormModal'

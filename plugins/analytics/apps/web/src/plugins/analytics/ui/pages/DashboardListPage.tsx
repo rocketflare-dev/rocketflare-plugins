@@ -31,19 +31,18 @@ import {
   usePermissions,
 } from '@/plugins/api/ui'
 import { getTemplate } from '../../dashboards/registry'
-// Past the UI entry on purpose: `../public.ts` also carries the dashboard components, and they
+// The light UI entry, not `../public.ts`: that one also carries the dashboard components, which
 // load drizzle-cube and its stylesheets the moment they are imported. This page must not (the
-// library loads only with the dashboard and explore pages), and the manifest has one UI entry, so
-// the two light engine modules it needs are imported directly. `pnpm plugin check` reports this
-// file as `scaffold-imports-engine`; it is the one such edge, kept for the bundle.
-import { DashboardFormModal, type DashboardFormValues } from '../components/DashboardFormModal'
+// library loads only with the dashboard and explore pages).
 import {
+  DashboardFormModal,
+  type DashboardFormValues,
   useAnalyticsPages,
   useAnalyticsTemplates,
   useCreateAnalyticsPage,
   useFactTableStatus,
   useRecreateTemplates,
-} from '../hooks/useAnalyticsPages'
+} from '../public-light'
 
 export default function DashboardListPage() {
   const { can } = usePermissions()

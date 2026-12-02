@@ -9,9 +9,9 @@ may import. Two rules the host enforces and this file assumes:
   import is `@/plugins/api/ui-wiring` — the WIRING half of the UI kit (types, one helper, one hook).
   `tests/config/plugins.test.ts` reads their source.
 - **Pages are scaffold, hooks and components engine** (`plugin.json` `scaffold` / `entries`): a
-  page imports them through `ui/public.ts`. `DashboardListPage` is the one exception: that entry
-  also carries drizzle-cube, which the list page must not load, so it imports its hook module and
-  form modal directly.
+  page imports them through `ui/public.ts`. `DashboardListPage` imports them through the second UI
+  entry, `ui/public-light.ts`: `ui/public.ts` also carries drizzle-cube, which the list page must
+  not load.
 - **Pages and their components import `@/plugins/api/ui`**, the COMPONENTS half: the whole
   `components/shared` barrel, `LoadingIndicator`, `api`/`ApiError`, the formatters, `useAuth`,
   `usePermissions`, `useGroups`, `showToast`. A page is lazy, so it ships in its own chunk.

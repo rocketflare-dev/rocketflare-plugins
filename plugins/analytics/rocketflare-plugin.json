@@ -5,7 +5,12 @@
   "version": "3.18.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.50.0",
-  "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
+  "skills": [
+    "analytics",
+    "analytics-cubes",
+    "analytics-queries",
+    "analytics-dashboards"
+  ],
   "anchor": "apps/web/src/plugins/analytics/plugin.json",
   "paths": [
     "apps/web/src/plugins/analytics/**",
@@ -44,7 +49,7 @@
       "apps/web/src/plugins/analytics/tests/api/routes/dashboard-visibility.test.ts": "63b5c84e83710b73ad89da93d05121e05d81af46d96199ac6c2e85cfaaaf325b",
       "apps/web/src/plugins/analytics/tests/ui/routes/analytics-pages.test.tsx": "058f6e8320d47183d4b0c14be0f7ddcd93c43d1b0149cec87d13107f5e9a026c",
       "apps/web/src/plugins/analytics/tests/ui/routes/dashboard-view.test.tsx": "592f9f899b520e586ecf1e29c7e35d568f34be7473dc96c46c23d92c0aa16a5f",
-      "apps/web/src/plugins/analytics/ui/pages/DashboardListPage.tsx": "9ab5fccfd5a416ff7ed67dbc768057fd5e4e3825049f9816b219c534e2c137c3",
+      "apps/web/src/plugins/analytics/ui/pages/DashboardListPage.tsx": "761894e38c96a2b66d19f971ae6a2d3cefa38f29a51607ace7a82a81396b2171",
       "apps/web/src/plugins/analytics/ui/pages/DashboardViewPage.tsx": "3a06efd81787235357b11b41ff2dcb9ece6b5dba555742ad3c9a05eb385568ef",
       "apps/web/src/plugins/analytics/ui/pages/QueryBuilderPage.tsx": "706b94092f7f79c7662e9f8c8282ee10edeb4aa8667ab30dc7352127b4589dc5",
       "apps/web/src/plugins/analytics/ui/routes.ts": "45ad18e1b397eeb8b90661de793762b17106352e8a210b074d6fe7aad54c397f"
@@ -52,7 +57,10 @@
   },
   "entries": {
     "server": "apps/web/src/plugins/analytics/public.ts",
-    "ui": "apps/web/src/plugins/analytics/ui/public.ts",
+    "ui": [
+      "apps/web/src/plugins/analytics/ui/public.ts",
+      "apps/web/src/plugins/analytics/ui/public-light.ts"
+    ],
     "contracts": "packages/shared/src/plugins/analytics/index.ts"
   },
   "registries": [
@@ -97,8 +105,15 @@
       "validate",
       "VisibilityResource"
     ],
-    "@/plugins/api/peers": ["allTables", "extensions", "extensionSources"],
-    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
+    "@/plugins/api/peers": [
+      "allTables",
+      "extensions",
+      "extensionSources"
+    ],
+    "@/plugins/api/ui-wiring": [
+      "NavGuard",
+      "UiPlugin"
+    ],
     "@/plugins/api/ui": [
       "AccessBadge",
       "api",
@@ -135,7 +150,9 @@
       "timestamps",
       "users"
     ],
-    "@rocketflare/shared/plugins/api": ["JobOf"],
+    "@rocketflare/shared/plugins/api": [
+      "JobOf"
+    ],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliError",
       "CliPlugin",
@@ -171,8 +188,13 @@
       "unauthorizedResponse",
       "waitOnExecutionContext"
     ],
-    "@testkit/unit": ["makeCronCtx", "makeRequestCtx"],
-    "@rocketflare/shared/errors": ["ERROR_CODES"],
+    "@testkit/unit": [
+      "makeCronCtx",
+      "makeRequestCtx"
+    ],
+    "@rocketflare/shared/errors": [
+      "ERROR_CODES"
+    ],
     "@rocketflare/shared/groups": [
       "GroupRef",
       "groupRefSchema",
@@ -180,8 +202,13 @@
       "SetVisibilityRequest",
       "setVisibilityRequestSchema"
     ],
-    "@rocketflare/shared/plugins/types": ["SharedPlugin"],
-    "@rocketflare/shared/tenants": ["MembershipRole", "slugify"]
+    "@rocketflare/shared/plugins/types": [
+      "SharedPlugin"
+    ],
+    "@rocketflare/shared/tenants": [
+      "MembershipRole",
+      "slugify"
+    ]
   },
   "dependencies": {
     "apps/web": {
@@ -195,8 +222,12 @@
     "apps/cli": {}
   },
   "bindings": [],
-  "crons": ["15 * * * *"],
-  "apiPrefixes": ["/cubejs-api"],
+  "crons": [
+    "15 * * * *"
+  ],
+  "apiPrefixes": [
+    "/cubejs-api"
+  ],
   "dev": {
     "aliases": {
       "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx"
@@ -205,7 +236,11 @@
   "vars": [],
   "workerExports": [],
   "schema": {
-    "tables": ["analytics_pages", "analytics_page_groups", "analytics_tenant_activity_daily_facts"],
+    "tables": [
+      "analytics_pages",
+      "analytics_page_groups",
+      "analytics_tenant_activity_daily_facts"
+    ],
     "rlsExcluded": []
   },
   "migrations": [
