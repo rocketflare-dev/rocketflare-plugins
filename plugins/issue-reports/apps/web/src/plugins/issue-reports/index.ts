@@ -15,7 +15,8 @@ import {
 } from '@rocketflare/shared/plugins/issue-reports/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { issueReportsAgent } from './agent/refine'
-import { issueReportsRouter } from './api/router'
+// The route is scaffold, reached through its one mount; everything else here is engine.
+import { issueReportsRouter } from './api/mount'
 import { issueReportsPrompt } from './prompts'
 
 export const issueReportsServer = {
