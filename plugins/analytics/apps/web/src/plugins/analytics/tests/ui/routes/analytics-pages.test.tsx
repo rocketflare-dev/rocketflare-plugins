@@ -16,9 +16,9 @@ import {
 } from '@testkit/integration'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useToastStore } from '@/plugins/api/ui'
-import { ANALYTICS_TEMPLATES, sortTemplates } from '../../dashboards/registry'
-import DashboardListPage from '../../ui/pages/DashboardListPage'
-import { analyticsPage, customPage, PAGE_IDS } from './helpers/analytics'
+import { ANALYTICS_TEMPLATES, sortTemplates } from '../../../dashboards/registry'
+import DashboardListPage from '../../../ui/pages/DashboardListPage'
+import { analyticsPage, customPage, PAGE_IDS } from '../helpers/analytics'
 
 const FACTS = {
   items: [

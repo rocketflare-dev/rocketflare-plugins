@@ -19,9 +19,12 @@ import {
 import { type FormEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Modal, PageHeader, usePermissions } from '@/plugins/api/ui'
-import { CubeClientProvider } from '../components/CubeClientProvider'
-import { asDashboardConfig } from '../components/DashboardLoader'
-import { useAnalyticsPages, useUpdateAnalyticsPage } from '../hooks/useAnalyticsPages'
+import {
+  asDashboardConfig,
+  CubeClientProvider,
+  useAnalyticsPages,
+  useUpdateAnalyticsPage,
+} from '../public'
 
 const NEW_PORTLET_H = 5
 
