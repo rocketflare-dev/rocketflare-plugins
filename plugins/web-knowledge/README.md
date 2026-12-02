@@ -31,7 +31,7 @@ on that organisation's chat turns and agent runs carry two more tools, `web_sear
 ```bash
 pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v3.18.0 --subdir plugins/web-knowledge
 pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v3.18.0 --subdir plugins/web-knowledge --apply
-pnpm db:generate --name plugin-web-knowledge-3.4.0 && pnpm db:migrate
+pnpm db:generate --name plugin-web-knowledge-3.18.0 && pnpm db:migrate
 ```
 
 The first command prints the plan and stops; `--apply` installs.

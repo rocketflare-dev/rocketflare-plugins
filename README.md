@@ -15,8 +15,8 @@ sees what and its known gaps. They are also published at
 
 | Plugin | What it adds | Needs |
 |---|---|---|
-| [**analytics**](plugins/analytics/README.md) | Dashboards, tenant-scoped drizzle-cube cubes at `/cubejs-api` and `/mcp`, an hourly fact table, CLI, and four `analytics-*` agent skills. Installed by the kit's bootstrap | kit 0.48.0 |
-| [**web-knowledge**](plugins/web-knowledge/README.md) | `web_search` and `fetch_page` tools for agents and chat on each organisation's own key (Tavily, Brave, Exa, Serper, Firecrawl), Settings → Web search | kit 0.48.0 |
+| [**analytics**](plugins/analytics/README.md) | Dashboards, tenant-scoped drizzle-cube cubes at `/cubejs-api` and `/mcp`, an hourly fact table, CLI, and four `analytics-*` agent skills. Opt-in: a fresh copy does not have it | kit 0.50.0 |
+| [**web-knowledge**](plugins/web-knowledge/README.md) | `web_search` and `fetch_page` tools for agents and chat on each organisation's own key (Tavily, Brave, Exa, Serper, Firecrawl), Settings → Web search | kit 0.51.0 |
 | [**connectors**](plugins/connectors/README.md) | Organisation connections: admin consent once, then hourly directory and calendar sync; Settings → Connections, My calendar, CLI and the `connectors` setup skill | kit 0.48.0 and a provider |
 | [**m365**](plugins/m365/README.md) | Microsoft 365 as a `connectors` provider: Entra admin consent, app-only Graph delta sync of users, groups and calendars | kit 0.29.0 and `connectors` |
 | [**issue-reports**](plugins/issue-reports/README.md) | Ideas & issues: anyone talks a bug or an idea through with an agent that asks until it is clear, checks for a duplicate, and logs it as a GitHub issue (or a comment) once they approve the draft | kit 0.29.0 and a GitHub token |
@@ -36,9 +36,10 @@ pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@analy
 pnpm db:generate --name plugin-analytics-<version> && pnpm db:migrate
 ```
 
-Each plugin has its own tag, `<id>-vX.Y.Z`; its README names its newest one. A plugin with no
-release of its own yet installs from the last shared tag, `3.14.0`. `pnpm plugin list --available`
-(kit 0.47.0 or later) lists each plugin at its newest release, either tag form.
+Each plugin has its own tag, `<id>-vX.Y.Z`; its README names its newest one. Every plugin has
+released under its own tag since the last shared one, `3.14.0`, which still installs what it
+shipped. `pnpm plugin list --available` (kit 0.47.0 or later) lists each plugin at its newest
+release, either tag form.
 
 `--subdir` is what tells `pnpm plugin add` which plugin in this repository you mean; each plugin
 also records its own subdirectory in its `rocketflare-plugin.json`, so `pnpm plugin upgrade

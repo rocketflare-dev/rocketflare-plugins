@@ -39,7 +39,7 @@ Google Workspace is next. **Install a provider too** — on its own, this plugin
 ```bash
 pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@connectors-v3.17.0 --subdir plugins/connectors --apply
 pnpm db:generate --name plugin-connectors-3.17.0
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@3.14.0 --subdir plugins/m365 --apply
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@m365-v3.15.0 --subdir plugins/m365 --apply
 pnpm db:migrate
 ```
 
