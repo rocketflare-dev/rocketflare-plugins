@@ -19,9 +19,7 @@
       "apps/web/src/plugins/inbox/ui/routes.ts",
       "apps/cli/src/plugins/inbox/**"
     ],
-    "tests": [
-      "apps/web/src/plugins/inbox/tests/api/routes/**"
-    ],
+    "tests": ["apps/web/src/plugins/inbox/tests/api/routes/**"],
     "mounts": {
       "server": "apps/web/src/plugins/inbox/api/mount.ts",
       "ui": "apps/web/src/plugins/inbox/ui/routes.ts"
@@ -52,9 +50,7 @@
     "apps/cli/src/plugins/index.ts"
   ],
   "requires": {
-    "surfaces": [
-      "feature-knowledge"
-    ],
+    "surfaces": ["feature-knowledge"],
     "plugins": []
   },
   "uses": {
@@ -85,14 +81,8 @@
       "ToolCtx",
       "validate"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "NavGuard",
-      "UiPlugin"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions"],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
     "@/plugins/api/ui": [
       "api",
       "ApiError",
@@ -120,9 +110,7 @@
       "timestamps",
       "users"
     ],
-    "@rocketflare/shared/plugins/api": [
-      "JobOf"
-    ],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliPlugin",
       "CommandContext",
@@ -143,18 +131,9 @@
       "setupTestDatabase",
       "stubs"
     ],
-    "@testkit/unit": [
-      "makeEmailCtx",
-      "makeJobCtx",
-      "makeToolCtx"
-    ],
-    "@rocketflare/shared/pagination": [
-      "paginatedResponse",
-      "paginationQuerySchema"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeEmailCtx", "makeJobCtx", "makeToolCtx"],
+    "@rocketflare/shared/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {
@@ -169,19 +148,10 @@
   "coreEdits": [],
   "vars": [],
   "workerExports": [],
-  "skills": [
-    "inbox"
-  ],
+  "skills": ["inbox"],
   "schema": {
-    "tables": [
-      "inbox_settings",
-      "inbox_messages",
-      "inbox_attachments",
-      "inbox_local_part_holds"
-    ],
-    "rlsExcluded": [
-      "inbox_local_part_holds"
-    ]
+    "tables": ["inbox_settings", "inbox_messages", "inbox_attachments", "inbox_local_part_holds"],
+    "rlsExcluded": ["inbox_local_part_holds"]
   },
   "migrations": [
     "inbox_settings — one row per tenant (unique tenant_id) plus a GLOBALLY unique local_part, the sender allow-list, require_authentication and confirmation_window_until; RLS policy",
