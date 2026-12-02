@@ -5,12 +5,7 @@
   "version": "3.18.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.50.0",
-  "skills": [
-    "analytics",
-    "analytics-cubes",
-    "analytics-queries",
-    "analytics-dashboards"
-  ],
+  "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
   "anchor": "apps/web/src/plugins/analytics/plugin.json",
   "paths": [
     "apps/web/src/plugins/analytics/**",
@@ -112,15 +107,8 @@
       "validate",
       "VisibilityResource"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions",
-      "extensionSources"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "NavGuard",
-      "UiPlugin"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions", "extensionSources"],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
     "@/plugins/api/ui": [
       "AccessBadge",
       "api",
@@ -157,9 +145,7 @@
       "timestamps",
       "users"
     ],
-    "@rocketflare/shared/plugins/api": [
-      "JobOf"
-    ],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
     "'../api' (apps/cli/src/plugins/api.ts)": [
       "CliError",
       "CliPlugin",
@@ -195,13 +181,8 @@
       "unauthorizedResponse",
       "waitOnExecutionContext"
     ],
-    "@testkit/unit": [
-      "makeCronCtx",
-      "makeRequestCtx"
-    ],
-    "@rocketflare/shared/errors": [
-      "ERROR_CODES"
-    ],
+    "@testkit/unit": ["makeCronCtx", "makeRequestCtx"],
+    "@rocketflare/shared/errors": ["ERROR_CODES"],
     "@rocketflare/shared/groups": [
       "GroupRef",
       "groupRefSchema",
@@ -209,13 +190,8 @@
       "SetVisibilityRequest",
       "setVisibilityRequestSchema"
     ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ],
-    "@rocketflare/shared/tenants": [
-      "MembershipRole",
-      "slugify"
-    ]
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"],
+    "@rocketflare/shared/tenants": ["MembershipRole", "slugify"]
   },
   "dependencies": {
     "apps/web": {
@@ -229,12 +205,8 @@
     "apps/cli": {}
   },
   "bindings": [],
-  "crons": [
-    "15 * * * *"
-  ],
-  "apiPrefixes": [
-    "/cubejs-api"
-  ],
+  "crons": ["15 * * * *"],
+  "apiPrefixes": ["/cubejs-api"],
   "dev": {
     "aliases": {
       "@nivo/heatmap": "ui/lib/nivo-heatmap.tsx"
@@ -243,11 +215,7 @@
   "vars": [],
   "workerExports": [],
   "schema": {
-    "tables": [
-      "analytics_pages",
-      "analytics_page_groups",
-      "analytics_tenant_activity_daily_facts"
-    ],
+    "tables": ["analytics_pages", "analytics_page_groups", "analytics_tenant_activity_daily_facts"],
     "rlsExcluded": []
   },
   "migrations": [
