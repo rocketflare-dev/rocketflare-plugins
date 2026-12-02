@@ -3,9 +3,8 @@
  * one result per page section, each opening the reader at its heading. Debounced; Escape clears.
  */
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
-import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
-import { guideSearchQuery } from '../lib/queries'
+import { useGuideSearch } from '../public'
 
 const DEBOUNCE_MS = 250
 
@@ -19,7 +18,7 @@ export function GuideSearch({ onOpen }: { onOpen: (href: string) => void }) {
     return () => window.clearTimeout(id)
   }, [input])
 
-  const search = useQuery(guideSearchQuery(query))
+  const search = useGuideSearch(query)
   const hits = query ? (search.data?.hits ?? []) : []
 
   const open = (href: string) => {

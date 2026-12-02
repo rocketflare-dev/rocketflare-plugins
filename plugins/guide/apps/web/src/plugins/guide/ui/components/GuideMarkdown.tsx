@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import remarkGfm from 'remark-gfm'
-import { remarkGuide } from './remarkGuide'
+import { remarkGuide } from '../lib/remarkGuide'
 
 /**
  * GitHub's allow-list, plus: heading ids kept as the outline wrote them (no `user-content-`
