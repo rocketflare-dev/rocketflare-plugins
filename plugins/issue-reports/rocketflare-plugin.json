@@ -21,10 +21,7 @@
       "RequestCtx",
       "ServerPlugin"
     ],
-    "@/plugins/api/ui-wiring": [
-      "NavGuard",
-      "UiPlugin"
-    ],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
     "@/plugins/api/ui": [
       "api",
       "EmptyState",
@@ -36,12 +33,8 @@
       "SkeletonRows",
       "timeAgo"
     ],
-    "@/db/schema/kit": [
-      "users"
-    ],
-    "@rocketflare/shared/plugins/api": [
-      "paginatedResponse"
-    ],
+    "@/db/schema/kit": ["users"],
+    "@rocketflare/shared/plugins/api": ["paginatedResponse"],
     "@testkit/integration": [
       "createTestEnv",
       "createTestSession",
@@ -61,16 +54,9 @@
       "createAgentRunResponseSchema",
       "isRunActive"
     ],
-    "@rocketflare/shared/ai/interrupts": [
-      "AgentRunInterrupt",
-      "choicePayloadSchema"
-    ],
-    "@rocketflare/shared/ai/prompts": [
-      "PromptDefinition"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@rocketflare/shared/ai/interrupts": ["AgentRunInterrupt", "choicePayloadSchema"],
+    "@rocketflare/shared/ai/prompts": ["PromptDefinition"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "paths": [
     "apps/web/src/plugins/issue-reports/**",
@@ -82,9 +68,7 @@
       "apps/web/src/plugins/issue-reports/ui/pages/**",
       "apps/web/src/plugins/issue-reports/ui/routes.ts"
     ],
-    "tests": [
-      "apps/web/src/plugins/issue-reports/tests/api/routes/**"
-    ],
+    "tests": ["apps/web/src/plugins/issue-reports/tests/api/routes/**"],
     "mounts": {
       "server": "apps/web/src/plugins/issue-reports/api/mount.ts",
       "ui": "apps/web/src/plugins/issue-reports/ui/routes.ts"
@@ -110,9 +94,7 @@
     "packages/shared/src/plugins/index.ts"
   ],
   "requires": {
-    "surfaces": [
-      "feature-agents"
-    ],
+    "surfaces": ["feature-agents"],
     "plugins": []
   },
   "dependencies": {
