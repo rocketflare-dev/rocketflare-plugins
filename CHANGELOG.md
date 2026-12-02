@@ -12,6 +12,7 @@ shipped at one version under a plain `X.Y.Z` tag; those sections below cover eve
 ## analytics 3.18.0 — 2026-12-02
 
 The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration.
+Check its hourly cron once: on kits 0.6.0 to 0.52.0 `plugin add` reported `15 * * * *` written to the tomls and never wrote it; the porting note gives the check and the repair.
 [Porting note](plugins/analytics/docs/upgrades/3.18.0.md).
 
 ## web-knowledge 3.17.0 — 2026-11-30
