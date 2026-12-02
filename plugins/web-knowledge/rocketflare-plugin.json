@@ -70,9 +70,7 @@
       "ToolCtx",
       "validate"
     ],
-    "@/plugins/api/ui-wiring": [
-      "UiPlugin"
-    ],
+    "@/plugins/api/ui-wiring": ["UiPlugin"],
     "@/plugins/api/ui": [
       "api",
       "ApiError",
@@ -116,12 +114,8 @@
       "setupTestDatabase",
       "stubFetch"
     ],
-    "@testkit/unit": [
-      "makeToolCtx"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeToolCtx"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {},
@@ -135,9 +129,7 @@
   "vars": [],
   "workerExports": [],
   "schema": {
-    "tables": [
-      "web_search_settings"
-    ],
+    "tables": ["web_search_settings"],
     "rlsExcluded": []
   },
   "migrations": [
