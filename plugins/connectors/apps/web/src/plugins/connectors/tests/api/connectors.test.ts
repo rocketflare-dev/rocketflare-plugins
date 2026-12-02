@@ -2,17 +2,19 @@
  * Swaps the provider registry for a fixture (`setConnectorProvidersForTests`) and puts it back in
  * `afterAll`, so the file shares the host's `api` registry.
  *
- * The connectors plugin on real Postgres, against a FAKE vendor: the routes (roles, no secrets
- * out), the public consent callback (signed state or nothing), the sync engine (paging, cursors,
- * claims, full passes and their sweeps, throttling, revoked consent), member matching, the
- * per-person visibility of calendar events, disconnect, the cron — and tenant isolation.
+ * The connectors plugin's ENGINE on real Postgres, against a FAKE vendor (`./connectors-fixtures.ts`):
+ * the sync engine (paging, cursors, claims, full passes and their sweeps, throttling, revoked
+ * consent), member matching, the reconcile when a member leaves, the cron — and a job that names
+ * another tenant. It drives no route: the installation is activated through the services the consent
+ * callback calls. What the routes and the public consent callback answer is
+ * `./routes/connectors.test.ts`.
  *
  * The provider registry is replaced with `fakeProvider` for this file, so the suite proves the
  * engine whether or not any real provider plugin is installed beside it.
  */
 
 import { readFileSync } from 'node:fs'
-import { CONNECTORS_FLAG, CONNECTORS_SYNC_JOB } from '@rocketflare/shared/plugins/connectors/index'
+import { CONNECTORS_FLAG } from '@rocketflare/shared/plugins/connectors/index'
 import {
   createExecutionContext,
   createTestEnv,
@@ -20,9 +22,7 @@ import {
   createTestTenant,
   createTestUser,
   dispatchScheduled,
-  json,
   linkUserToTenant,
-  request,
   sessionCookieHeader,
   setupTestDatabase,
   stubs,
@@ -31,11 +31,7 @@ import {
 import { makeCronCtx, makeJobCtx } from '@testkit/unit'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { tenantUsers } from '@/db/schema/kit'
-import { signState } from '@/plugins/api'
 import { allTables } from '@/plugins/api/peers'
-import { CONSENT_STATE_PURPOSE } from '../../services/consent'
-import { CONNECTORS_CRON, enqueueDueSyncs, SYNC_INTERVAL_MS } from '../../services/scheduled'
 import {
   connectorsCalendarEvents,
   connectorsConnections,
@@ -45,134 +41,13 @@ import {
   connectorsInstallations,
   connectorsSyncCursors,
 } from '../../db/schema'
-import {
-  type CalendarEventItem,
-  ConnectorAuthError,
-  type ConnectorProvider,
-  ConsentError,
-  CursorExpiredError,
-  type DirectoryUserItem,
-  RetryLaterError,
-  type SyncPage,
-  setConnectorProvidersForTests,
-} from '../../providers'
+import { CursorExpiredError, RetryLaterError, setConnectorProvidersForTests } from '../../providers'
+import { activateInstallation, upsertPendingInstallation } from '../../services/installations'
+import { CONNECTORS_CRON, enqueueDueSyncs, SYNC_INTERVAL_MS } from '../../services/scheduled'
 import { runSync } from '../../services/sync'
+import { empty, event, fakeProvider, resetScript, script } from './connectors-fixtures'
 
 const db = setupTestDatabase()
-const BASE = '/api/connectors'
-const EXTERNAL_TENANT = '11111111-2222-4333-8444-555555555555'
-
-// ---- The fake vendor ------------------------------------------------------------------------------
-
-/** What the fake answers next. Tests mutate it; `beforeEach` resets it. */
-const script = {
-  mints: 0,
-  /** Thrown by the NEXT source call, then cleared. */
-  failNext: null as Error | null,
-  users: new Map<string | null, SyncPage<DirectoryUserItem>>(),
-  events: new Map<string, (cursor: string | null) => SyncPage<CalendarEventItem>>(),
-}
-
-function empty<T>(final: string): SyncPage<T> {
-  return { items: [], removed: [], next: null, final }
-}
-
-function takeFailure() {
-  const err = script.failNext
-  script.failNext = null
-  if (err) throw err
-}
-
-function event(id: string, title: string, day = 1): CalendarEventItem {
-  const startsAt = new Date(Date.now() + day * 86_400_000)
-  return {
-    externalId: id,
-    title,
-    startsAt,
-    endsAt: new Date(startsAt.getTime() + 3_600_000),
-    isAllDay: false,
-    location: null,
-    organizerEmail: null,
-    organizerName: null,
-    attendees: [],
-    webLink: null,
-    isCancelled: false,
-  }
-}
-
-const fakeProvider: ConnectorProvider = {
-  id: 'fake',
-  label: 'Fake Suite',
-  description: 'A vendor that exists only in this test file.',
-  docsUrl: null,
-  adminSteps: ['Press connect.'],
-  operatorSteps: ['None.'],
-  permissions: [{ scope: 'Everything.Read', reason: 'tests' }],
-  supportsByo: true,
-  tokenPerSubject: false,
-  operatorCredentials: () => ({ clientId: 'operator-client', clientSecret: 'operator-secret' }),
-  consentUrl: ({ credentials, redirectUri, state }) =>
-    `https://consent.example.test/?client_id=${credentials.clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`,
-  completeConsent: ({ query, continuation }) => {
-    if (query.get('ok') !== '1') throw new ConsentError('Cancelled', 'consent_not_granted')
-    if (query.get('twoStep') === '1' && !continuation) {
-      return {
-        continueAt: state => `https://signin.example.test/?state=${state}`,
-        continuation: { claimed: query.get('tenant') ?? EXTERNAL_TENANT },
-      }
-    }
-    return {
-      externalTenantId: continuation?.claimed ?? query.get('tenant') ?? EXTERNAL_TENANT,
-      displayName: 'Contoso',
-    }
-  },
-  mintToken: async () => {
-    script.mints++
-    return {
-      accessToken: `token-${script.mints}`,
-      expiresAt: new Date(Date.now() + 3_600_000),
-      scopes: ['Everything.Read'],
-    }
-  },
-  directory: {
-    users: async (ctx, cursor) => {
-      await ctx.token()
-      takeFailure()
-      return script.users.get(cursor) ?? empty('users-delta-idle')
-    },
-    groups: async (ctx, cursor) => {
-      await ctx.token()
-      takeFailure()
-      if (cursor === null) {
-        return {
-          items: [
-            {
-              externalId: 'g-eng',
-              displayName: 'Engineering',
-              email: 'ENG@contoso.test',
-              description: null,
-              members: { mode: 'delta', added: ['u-alice', 'u-bob'], removed: [] },
-            },
-          ],
-          removed: [],
-          next: null,
-          final: 'groups-delta-1',
-        }
-      }
-      return empty('groups-delta-1')
-    },
-  },
-  calendar: {
-    windowDays: { past: 30, future: 90 },
-    maxChainDays: 7,
-    events: async (ctx, cursor) => {
-      await ctx.token()
-      takeFailure()
-      const answer = script.events.get(ctx.subject.externalId)
-      return answer ? answer(cursor) : empty(`events-${ctx.subject.externalId}`)
-    },
-  },
-}
 
 // ---- Fixtures -------------------------------------------------------------------------------------
 
@@ -181,10 +56,6 @@ let otherTenantId: string
 let ownerId: string
 let aliceId: string
 let bobId: string
-let ownerCookie: Record<string, string>
-let aliceCookie: Record<string, string>
-let bobCookie: Record<string, string>
-let otherCookie: Record<string, string>
 
 const suffix = crypto.randomUUID().slice(0, 8)
 const aliceEmail = `alice-${suffix}@contoso.test`
@@ -199,37 +70,6 @@ async function member(email: string, role: 'owner' | 'member', tenant: string) {
 function jobCtx() {
   const env = createTestEnv()
   return { env, ctx: makeJobCtx({ db, env }) }
-}
-
-/** Connect the fake provider for `tenant` the way a browser would: start, then the callback. */
-async function connect(cookie: Record<string, string>, tenant: string, env = createTestEnv()) {
-  const started = await request(
-    `${BASE}/installations`,
-    { method: 'POST', headers: cookie },
-    { json: { provider: 'fake' }, env }
-  )
-  expect(started.status).toBe(201)
-  const { installationId, consentUrl } = await json<{ installationId: string; consentUrl: string }>(
-    started
-  )
-  const state = new URL(consentUrl).searchParams.get('state') ?? ''
-  const back = await request(
-    `/api/hooks/connectors/fake/callback?ok=1&tenant=${EXTERNAL_TENANT}&state=${state}`,
-    {},
-    { env }
-  )
-  expect(back.status).toBe(302)
-  expect(back.headers.get('location')).toContain('connected=fake')
-  const [row] = await db
-    .select()
-    .from(connectorsInstallations)
-    .where(
-      and(
-        eq(connectorsInstallations.id, installationId),
-        eq(connectorsInstallations.tenantId, tenant)
-      )
-    )
-  return row
 }
 
 async function cursorsOf(tenant: string, resource: string) {
@@ -257,18 +97,36 @@ beforeAll(async () => {
   otherTenantId = (await createTestTenant(db)).id
   const owner = await member(`owner-${suffix}@example.test`, 'owner', tenantId)
   ownerId = owner.id
-  ownerCookie = owner.cookie
   const alice = await member(aliceEmail, 'member', tenantId)
   aliceId = alice.id
-  aliceCookie = alice.cookie
   const bob = await member(bobEmail, 'member', tenantId)
   bobId = bob.id
-  bobCookie = bob.cookie
-  otherCookie = (await member(`outsider-${suffix}@example.test`, 'owner', otherTenantId)).cookie
+  await member(`outsider-${suffix}@example.test`, 'owner', otherTenantId)
+  // Connected as the consent callback connects it (`completeConsentAs`): a pending installation
+  // the admin started, then activated with the organisation the provider proved.
+  const { config } = jobCtx().ctx
+  const pending = await upsertPendingInstallation(db, config, {
+    tenantId,
+    userId: ownerId,
+    provider: 'fake',
+    appMode: 'operator',
+  })
+  await activateInstallation(
+    db,
+    tenantId,
+    pending.id,
+    'fake',
+    // Its own external organisation: one is bound to one workspace, and the routes' file binds
+    // `EXTERNAL_TENANT`.
+    { externalTenantId: crypto.randomUUID(), displayName: 'Contoso' },
+    'app_only'
+  )
 })
 
 afterAll(async () => {
   setConnectorProvidersForTests(null)
+  // Disconnected, as the routes' file ends: the installation and everything synced through it.
+  await db.delete(connectorsInstallations).where(eq(connectorsInstallations.tenantId, tenantId))
   const { tenantFeatureOverrides } = allTables()
   await db
     .delete(tenantFeatureOverrides)
@@ -280,354 +138,9 @@ afterAll(async () => {
     )
 })
 
-beforeEach(() => {
-  script.failNext = null
-  script.users = new Map<string | null, SyncPage<DirectoryUserItem>>([
-    [
-      null,
-      {
-        items: [
-          {
-            externalId: 'u-alice',
-            email: aliceEmail.toUpperCase(),
-            displayName: 'Alice',
-            jobTitle: null,
-            accountEnabled: true,
-          },
-          {
-            externalId: 'u-bob',
-            email: bobEmail,
-            displayName: 'Bob',
-            jobTitle: null,
-            accountEnabled: true,
-          },
-        ],
-        removed: [],
-        next: 'users-page-2',
-        final: null,
-      },
-    ],
-    [
-      'users-page-2',
-      {
-        items: [
-          // In the customer's directory but not a member here: synced, never calendared.
-          {
-            externalId: 'u-carol',
-            email: `carol-${suffix}@contoso.test`,
-            displayName: 'Carol',
-            jobTitle: null,
-            accountEnabled: true,
-          },
-        ],
-        removed: [],
-        next: null,
-        final: 'users-delta-1',
-      },
-    ],
-  ])
-  script.events = new Map([
-    [
-      'u-alice',
-      () => ({ items: [event('e-a1', 'Alice standup')], removed: [], next: null, final: 'ev-a-1' }),
-    ],
-    [
-      'u-bob',
-      () => ({ items: [event('e-b1', 'Bob 1:1')], removed: [], next: null, final: 'ev-b-1' }),
-    ],
-  ])
-})
-
-// ---- Routes ----------------------------------------------------------------------------------------
-
-describe('routes', () => {
-  it('401 without a session, 403 for a member on the admin surface', async () => {
-    expect((await request(`${BASE}/installations`)).status).toBe(401)
-    expect((await request(`${BASE}/installations`, { headers: aliceCookie })).status).toBe(403)
-    const start = await request(
-      `${BASE}/installations`,
-      { method: 'POST', headers: aliceCookie },
-      { json: { provider: 'fake' } }
-    )
-    expect(start.status).toBe(403)
-  })
-
-  it('lists the contributed providers for an admin, without the operator’s steps', async () => {
-    const res = await request(`${BASE}/providers`, { headers: ownerCookie })
-    expect(res.status).toBe(200)
-    const text = await res.text()
-    expect(JSON.parse(text)).toMatchObject({
-      items: [
-        {
-          id: 'fake',
-          operatorConfigured: true,
-          resources: ['users', 'groups', 'calendar'],
-          adminSteps: ['Press connect.'],
-          // A tenant admin cannot act on the deployment's setup, so it is not sent at all.
-          operatorSteps: [],
-          redirectUri: expect.stringMatching(/\/api\/hooks\/connectors\/fake\/callback$/),
-        },
-      ],
-      viewer: { isOperator: false },
-    })
-    // Configured is a boolean; the credential behind it never travels.
-    expect(text).not.toContain('operator-client')
-    expect(text).not.toContain('operator-secret')
-  })
-
-  it('sends the operator’s steps to a platform operator (global admin) only', async () => {
-    const operator = await createTestUser(db, {
-      email: `operator-${suffix}@example.test`,
-      isGlobalAdmin: true,
-    })
-    await linkUserToTenant(db, operator.id, tenantId, 'member')
-    const cookie = sessionCookieHeader(await createTestSession(db, operator.id, tenantId))
-    const res = await request(`${BASE}/providers`, { headers: cookie })
-    expect(res.status).toBe(200)
-    const text = await res.text()
-    expect(JSON.parse(text)).toMatchObject({
-      items: [{ id: 'fake', operatorSteps: ['None.'] }],
-      viewer: { isOperator: true },
-    })
-    expect(text).not.toContain('operator-secret')
-  })
-
-  it('404s an unknown provider, and seals a BYO secret without ever returning it', async () => {
-    const unknown = await request(
-      `${BASE}/installations`,
-      { method: 'POST', headers: otherCookie },
-      { json: { provider: 'nope' } }
-    )
-    expect(unknown.status).toBe(404)
-
-    const byo = await request(
-      `${BASE}/installations`,
-      { method: 'POST', headers: otherCookie },
-      {
-        json: {
-          provider: 'fake',
-          appMode: 'byo',
-          clientId: 'their-app',
-          clientSecret: 'their-secret-xyz',
-        },
-      }
-    )
-    expect(byo.status).toBe(201)
-    const { consentUrl } = await json<{ consentUrl: string }>(byo)
-    expect(consentUrl).toContain('client_id=their-app')
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(eq(connectorsInstallations.tenantId, otherTenantId))
-    expect(row?.byoSecretEnc).toBeTruthy()
-    expect(row?.byoSecretEnc).not.toContain('their-secret-xyz')
-    const list = await request(`${BASE}/installations`, { headers: otherCookie })
-    const text = await list.text()
-    expect(text).not.toContain('their-secret-xyz')
-    expect(JSON.parse(text)).toMatchObject({
-      items: [{ status: 'pending', appMode: 'byo', hasCredential: true }],
-    })
-    await db
-      .delete(connectorsInstallations)
-      .where(eq(connectorsInstallations.tenantId, otherTenantId))
-  })
-})
-
-describe('the consent callback', () => {
-  /** Start a consent as `cookie` and answer the signed state it handed out. */
-  async function startConsent(cookie: Record<string, string>, env = createTestEnv()) {
-    const started = await request(
-      `${BASE}/installations`,
-      { method: 'POST', headers: cookie },
-      { json: { provider: 'fake' }, env }
-    )
-    expect(started.status).toBe(201)
-    const { consentUrl, installationId } = await json<{
-      consentUrl: string
-      installationId: string
-    }>(started)
-    return { state: new URL(consentUrl).searchParams.get('state') ?? '', installationId, env }
-  }
-
-  it('completes nothing once the admin who started it can no longer manage connectors', async () => {
-    const tenant = (await createTestTenant(db)).id
-    const admin = await member(`admin-${crypto.randomUUID()}@example.test`, 'owner', tenant)
-    const { state, installationId, env } = await startConsent(admin.cookie)
-    await db
-      .update(tenantUsers)
-      .set({ role: 'member' })
-      .where(and(eq(tenantUsers.tenantId, tenant), eq(tenantUsers.userId, admin.id)))
-
-    const res = await request(
-      `/api/hooks/connectors/fake/callback?ok=1&tenant=${crypto.randomUUID()}&state=${state}`,
-      {},
-      { env }
-    )
-
-    expect(res.headers.get('location')).toContain('connectError=invalid_state')
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(
-        and(
-          eq(connectorsInstallations.id, installationId),
-          eq(connectorsInstallations.tenantId, tenant)
-        )
-      )
-    expect(row).toMatchObject({ status: 'pending', externalTenantId: null })
-  })
-
-  it('binds one external organisation to one workspace', async () => {
-    const shared = crypto.randomUUID()
-    const first = (await createTestTenant(db)).id
-    const second = (await createTestTenant(db)).id
-    const firstAdmin = await member(`a-${crypto.randomUUID()}@example.test`, 'owner', first)
-    const secondAdmin = await member(`b-${crypto.randomUUID()}@example.test`, 'owner', second)
-
-    const a = await startConsent(firstAdmin.cookie)
-    const accepted = await request(
-      `/api/hooks/connectors/fake/callback?ok=1&tenant=${shared}&state=${a.state}`,
-      {},
-      { env: a.env }
-    )
-    expect(accepted.headers.get('location')).toContain('connected=fake')
-
-    const b = await startConsent(secondAdmin.cookie)
-    const refused = await request(
-      `/api/hooks/connectors/fake/callback?ok=1&tenant=${shared}&state=${b.state}`,
-      {},
-      { env: b.env }
-    )
-    expect(refused.headers.get('location')).toContain('connectError=external_tenant_in_use')
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(
-        and(
-          eq(connectorsInstallations.id, b.installationId),
-          eq(connectorsInstallations.tenantId, second)
-        )
-      )
-    expect(row).toMatchObject({ status: 'pending', externalTenantId: null })
-  })
-
-  it('carries a second consent step through a fresh signed state', async () => {
-    const tenant = (await createTestTenant(db)).id
-    const admin = await member(`c-${crypto.randomUUID()}@example.test`, 'owner', tenant)
-    const claimed = crypto.randomUUID()
-    const { state, installationId, env } = await startConsent(admin.cookie)
-
-    const first = await request(
-      `/api/hooks/connectors/fake/callback?ok=1&twoStep=1&tenant=${claimed}&state=${state}`,
-      {},
-      { env }
-    )
-    const onward = new URL(first.headers.get('location') ?? '')
-    expect(onward.host).toBe('signin.example.test')
-    const load = () =>
-      db
-        .select()
-        .from(connectorsInstallations)
-        .where(
-          and(
-            eq(connectorsInstallations.id, installationId),
-            eq(connectorsInstallations.tenantId, tenant)
-          )
-        )
-    expect((await load())[0]).toMatchObject({ status: 'pending', externalTenantId: null })
-
-    const done = await request(
-      `/api/hooks/connectors/fake/callback?ok=1&state=${onward.searchParams.get('state')}`,
-      {},
-      { env }
-    )
-    expect(done.headers.get('location')).toContain('connected=fake')
-    expect((await load())[0]).toMatchObject({ status: 'active', externalTenantId: claimed })
-  })
-
-  it('refuses a tampered, foreign-purpose or cross-provider state', async () => {
-    const env = createTestEnv()
-    const config = makeJobCtx({ db, env }).config
-    const forged = await signState(config, 'something.else', {
-      tenantId,
-      userId: ownerId,
-      provider: 'fake',
-      installationId: crypto.randomUUID(),
-    })
-    for (const state of ['garbage', `${forged}x`, forged]) {
-      const res = await request(
-        `/api/hooks/connectors/fake/callback?ok=1&state=${state}`,
-        {},
-        { env }
-      )
-      expect(res.status).toBe(302)
-      expect(res.headers.get('location')).toContain('connectError=invalid_state')
-    }
-    const right = await signState(config, CONSENT_STATE_PURPOSE, {
-      tenantId,
-      userId: ownerId,
-      provider: 'fake',
-      installationId: crypto.randomUUID(),
-    })
-    const other = await request(
-      `/api/hooks/connectors/m365/callback?ok=1&state=${right}`,
-      {},
-      { env }
-    )
-    expect(other.headers.get('location')).toContain('connectError=invalid_state')
-  })
-
-  it('reports a refused consent and leaves the installation pending', async () => {
-    const started = await request(
-      `${BASE}/installations`,
-      { method: 'POST', headers: ownerCookie },
-      { json: { provider: 'fake' } }
-    )
-    const { consentUrl, installationId } = await json<{
-      consentUrl: string
-      installationId: string
-    }>(started)
-    const state = new URL(consentUrl).searchParams.get('state')
-    const res = await request(`/api/hooks/connectors/fake/callback?state=${state}`)
-    expect(res.headers.get('location')).toContain('connectError=consent_not_granted')
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(
-        and(
-          eq(connectorsInstallations.id, installationId),
-          eq(connectorsInstallations.tenantId, tenantId)
-        )
-      )
-    expect(row?.status).toBe('pending')
-  })
-
-  it('activates the installation, creates the organisation cursors and enqueues them', async () => {
-    const env = createTestEnv()
-    const row = await connect(ownerCookie, tenantId, env)
-    expect(row).toMatchObject({
-      status: 'active',
-      externalTenantId: EXTERNAL_TENANT,
-      displayName: 'Contoso',
-    })
-    const users = await cursorsOf(tenantId, 'users')
-    const groups = await cursorsOf(tenantId, 'groups')
-    expect(users).toHaveLength(1)
-    expect(groups).toHaveLength(1)
-    const sent = stubs(env).queue.messages.map(
-      m => m.body as { type: string; payload: { cursorId: string } }
-    )
-    expect(
-      sent
-        .filter(m => m.type === CONNECTORS_SYNC_JOB)
-        .map(m => m.payload.cursorId)
-        .sort()
-    ).toEqual([users[0]?.id, groups[0]?.id].sort())
-  })
-})
+beforeEach(() => resetScript(suffix, aliceEmail, bobEmail))
 
 // ---- The engine --------------------------------------------------------------------------------------
-
 describe('sync engine', () => {
   it('pages the directory, stores the delta token, matches members and queues their calendars', async () => {
     const [users] = await cursorsOf(tenantId, 'users')
@@ -806,49 +319,9 @@ describe('sync engine', () => {
     expect(after?.claimedUntil).toBeNull()
   })
 })
-
 // ---- Visibility ---------------------------------------------------------------------------------------
 
 describe('calendar visibility', () => {
-  const window = () => {
-    const from = new Date(Date.now() - 86_400_000).toISOString()
-    const to = new Date(Date.now() + 10 * 86_400_000).toISOString()
-    return `from=${from}&to=${to}`
-  }
-
-  it('a member reads only their own events, whatever they ask for', async () => {
-    for (const q of ['', '&scope=all', `&userId=${aliceId}`]) {
-      const res = await request(`${BASE}/events?${window()}${q}`, { headers: bobCookie })
-      expect(res.status).toBe(200)
-      const body = await json<{ items: { ownerUserId: string; title: string }[] }>(res)
-      expect(body.items.map(e => e.title)).toEqual(['Bob 1:1'])
-    }
-  })
-
-  it('an admin may widen to the organisation, or narrow to one person', async () => {
-    const all = await json<{ items: { title: string }[] }>(
-      await request(`${BASE}/events?${window()}&scope=all`, { headers: ownerCookie })
-    )
-    expect(all.items.map(e => e.title).sort()).toEqual(['Alice planning', 'Bob 1:1'])
-    const one = await json<{ items: { title: string }[] }>(
-      await request(`${BASE}/events?${window()}&userId=${aliceId}`, { headers: ownerCookie })
-    )
-    expect(one.items.map(e => e.title)).toEqual(['Alice planning'])
-    // The owner has no mailbox of their own, so "mine" is empty for them.
-    const mine = await json<{ items: unknown[] }>(
-      await request(`${BASE}/events?${window()}`, { headers: ownerCookie })
-    )
-    expect(mine.items).toEqual([])
-  })
-
-  it('refuses a window longer than the contract allows', async () => {
-    const from = new Date().toISOString()
-    const to = new Date(Date.now() + 100 * 86_400_000).toISOString()
-    expect(
-      (await request(`${BASE}/events?from=${from}&to=${to}`, { headers: aliceCookie })).status
-    ).toBe(400)
-  })
-
   it('a member who leaves the organisation loses their mailbox and its events on the next reconcile', async () => {
     const { tenantUsers } = allTables()
     await db
@@ -975,50 +448,9 @@ describe('the hourly cron', () => {
   })
 })
 
-// ---- Isolation, revocation, disconnect -----------------------------------------------------------------
+// ---- Isolation ----------------------------------------------------------------------------------------
 
 describe('tenant isolation', () => {
-  it('never lets another organisation see, sync or disconnect this one’s connection', async () => {
-    const [mine] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(eq(connectorsInstallations.tenantId, tenantId))
-    if (!mine) throw new Error('no installation')
-
-    const list = await json<{ items: unknown[] }>(
-      await request(`${BASE}/installations`, { headers: otherCookie })
-    )
-    expect(list.items).toEqual([])
-    // Even as an admin of THEIR organisation, `scope=all` is their organisation, never ours.
-    const narrow = await json<{ items: unknown[] }>(
-      await request(
-        `${BASE}/events?from=${new Date().toISOString()}&to=${new Date(Date.now() + 30 * 86_400_000).toISOString()}&scope=all`,
-        { headers: otherCookie }
-      )
-    )
-    expect(narrow.items).toEqual([])
-    const directory = await json<{ items: unknown[] }>(
-      await request(`${BASE}/directory/users?installationId=${mine.id}`, { headers: otherCookie })
-    )
-    expect(directory.items).toEqual([])
-    const sync = await request(
-      `${BASE}/installations/${mine.id}/sync`,
-      { method: 'POST', headers: otherCookie },
-      { json: {} }
-    )
-    expect(sync.status).toBe(404)
-    const del = await request(`${BASE}/installations/${mine.id}`, {
-      method: 'DELETE',
-      headers: otherCookie,
-    })
-    expect(del.status).toBe(404)
-    const [still] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(eq(connectorsInstallations.id, mine.id))
-    expect(still).toBeDefined()
-  })
-
   it('a job carrying another tenant’s id finds nothing', async () => {
     const [users] = await cursorsOf(tenantId, 'users')
     if (!users) throw new Error('no users cursor')
@@ -1026,54 +458,5 @@ describe('tenant isolation', () => {
     expect(await runSync(ctx, { tenantId: otherTenantId, cursorId: users.id })).toMatchObject({
       kind: 'skipped',
     })
-  })
-})
-
-describe('revoked consent and disconnect', () => {
-  it('a refused app puts the installation in error, and "Sync now" retries it', async () => {
-    const [users] = await cursorsOf(tenantId, 'users')
-    if (!users) throw new Error('no users cursor')
-    script.failNext = new ConnectorAuthError('consent revoked')
-    const { ctx } = jobCtx()
-    expect(await runSync(ctx, { tenantId, cursorId: users.id })).toMatchObject({
-      kind: 'auth_failed',
-    })
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(eq(connectorsInstallations.tenantId, tenantId))
-    expect(row).toMatchObject({ status: 'error', lastError: 'consent revoked' })
-    // An `error` installation is not synced by a job enqueued meanwhile…
-    expect(await runSync(ctx, { tenantId, cursorId: users.id })).toMatchObject({ kind: 'skipped' })
-    // …until an admin presses Sync now.
-    const res = await request(
-      `${BASE}/installations/${row?.id}/sync`,
-      { method: 'POST', headers: ownerCookie },
-      { json: { resource: 'users' } }
-    )
-    expect(res.status).toBe(202)
-    expect(await json(res)).toEqual({ queued: 1 })
-  })
-
-  it('disconnect purges every synced row', async () => {
-    const [row] = await db
-      .select()
-      .from(connectorsInstallations)
-      .where(eq(connectorsInstallations.tenantId, tenantId))
-    const res = await request(`${BASE}/installations/${row?.id}`, {
-      method: 'DELETE',
-      headers: ownerCookie,
-    })
-    expect(res.status).toBe(204)
-    for (const table of [
-      connectorsConnections,
-      connectorsSyncCursors,
-      connectorsDirectoryUsers,
-      connectorsDirectoryGroups,
-      connectorsGroupMembers,
-      connectorsCalendarEvents,
-    ]) {
-      expect(await db.select().from(table).where(eq(table.tenantId, tenantId))).toEqual([])
-    }
   })
 })
