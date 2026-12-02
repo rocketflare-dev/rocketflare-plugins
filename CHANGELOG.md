@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## freeagent 3.18.0 — 2026-12-02
+
+The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, tools, query keys and pages, and the same service API for other plugins. It installs on kit 0.48.0 and later as before.
+[Porting note](plugins/freeagent/docs/upgrades/3.18.0.md).
+
 ## web-knowledge 3.17.0 — 2026-11-30
 
 `fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.
