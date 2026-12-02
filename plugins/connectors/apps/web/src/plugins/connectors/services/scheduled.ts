@@ -18,7 +18,7 @@ import type { JobInput, TenantCronCtx } from '@/plugins/api'
 import { perTenantTask } from '@/plugins/api'
 import { connectorsConnections, connectorsInstallations, connectorsSyncCursors } from '../db/schema'
 import { connectorProvider } from '../providers'
-import { reconcileInstallation } from '../services/reconcile'
+import { reconcileInstallation } from './reconcile'
 
 /**
  * Hourly, never faster: the tick reads Postgres even when nothing is installed, and a sub-hourly

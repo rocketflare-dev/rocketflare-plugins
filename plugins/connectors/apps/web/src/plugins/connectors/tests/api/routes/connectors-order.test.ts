@@ -27,8 +27,12 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { signState } from '@/plugins/api'
 import { allTables } from '@/plugins/api/peers'
-import { connectorsDirectoryUsers, connectorsInstallations } from '../../../db/schema'
-import { type ConnectorProvider, setConnectorProvidersForTests } from '../../../providers'
+import {
+  type ConnectorProvider,
+  connectorsDirectoryUsers,
+  connectorsInstallations,
+  setConnectorProvidersForTests,
+} from '../../../public'
 
 const db = setupTestDatabase()
 const BASE = '/api/connectors'

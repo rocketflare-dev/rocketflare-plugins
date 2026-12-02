@@ -34,8 +34,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { tenantUsers } from '@/db/schema/kit'
 import { signState } from '@/plugins/api'
 import { allTables } from '@/plugins/api/peers'
-import { CONSENT_STATE_PURPOSE } from '../../api/consent'
-import { CONNECTORS_CRON, enqueueDueSyncs, SYNC_INTERVAL_MS } from '../../api/scheduled'
+import { CONSENT_STATE_PURPOSE } from '../../services/consent'
+import { CONNECTORS_CRON, enqueueDueSyncs, SYNC_INTERVAL_MS } from '../../services/scheduled'
 import {
   connectorsCalendarEvents,
   connectorsConnections,
