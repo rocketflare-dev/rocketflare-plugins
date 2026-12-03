@@ -36,6 +36,7 @@ import {
   dispatchScheduled,
   json,
   request,
+  SCHEDULED_TASKS,
   scriptPlatformChat,
   sessionCookieHeader,
   setupTestDatabase,
@@ -279,7 +280,12 @@ describe('the index (guide.sync)', () => {
 
   it('the cron task enqueues guide.sync and never syncs inline', async () => {
     const env = createTestEnv()
-    const reports = await dispatchScheduled(GUIDE_CRON, env, createExecutionContext())
+    // This plugin's task alone, read from the host's merged registry: whatever else a host runs
+    // under the same expression is not this test's to pay for.
+    const own = (SCHEDULED_TASKS[GUIDE_CRON] ?? []).filter(t => t.name.startsWith('guide.'))
+    const reports = await dispatchScheduled(GUIDE_CRON, env, createExecutionContext(), {
+      [GUIDE_CRON]: own,
+    })
     expect(reports.find(r => r.task === 'guide.sync')).toMatchObject({ status: 'ok' })
     expect(guideJobs(env).map(m => (m.body as { payload: unknown }).payload)).toEqual([
       { reason: 'cron' },
