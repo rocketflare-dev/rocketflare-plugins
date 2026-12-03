@@ -6,8 +6,8 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { GuideMarkdown } from '../../ui/pages/GuideMarkdown'
-import { calloutLabelText } from '../../ui/pages/remarkGuide'
+import { GuideMarkdown } from '../../ui/components/GuideMarkdown'
+import { calloutLabelText } from '../../ui/lib/remarkGuide'
 
 function renderPage(markdown: string, outline = [{ id: 'do-it', text: 'Do it', level: 2 }]) {
   return render(

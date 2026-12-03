@@ -21,7 +21,7 @@
  * the reader shows admins a banner instead.
  */
 import { DEFAULT_MODELS } from '@rocketflare/shared/ai/config'
-import type { JobOf } from '@rocketflare/shared/jobs'
+import type { JobOf } from '@rocketflare/shared/plugins/api'
 import {
   GUIDE_META_EXTERNAL_ID,
   GUIDE_META_SOURCE,

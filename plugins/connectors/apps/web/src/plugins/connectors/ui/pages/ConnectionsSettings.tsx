@@ -20,7 +20,7 @@ import type {
   ConnectorProviderInfo,
   ConnectorProviderListResponse,
 } from '@rocketflare/shared/plugins/connectors/index'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ConfirmModal,
   SectionPanel,
@@ -30,24 +30,13 @@ import {
   usePermissions,
 } from '@/plugins/api/ui'
 import {
+  useCallbackToast,
   useConnectorInstallations,
   useConnectorProviders,
   useDeleteInstallation,
   useStartInstallation,
   useSyncInstallation,
-} from '../hooks/useConnectors'
-
-/** What the callback's error codes mean to the admin who just clicked through consent. */
-const CONNECT_ERRORS: Record<string, string> = {
-  invalid_state: 'The connection link expired or was not ours. Start again from this page.',
-  consent_not_granted: 'Consent was not granted, so nothing was connected.',
-  admin_consent_required: 'An administrator of that organisation has to grant consent.',
-  external_tenant_mismatch:
-    'This organisation is already connected to a different directory. Disconnect it first.',
-  external_tenant_in_use:
-    'That organisation is already connected to another workspace on this app.',
-  feature_disabled: 'Connections are turned off for this organisation.',
-}
+} from '../public'
 
 export default function ConnectionsSettingsPage() {
   const providers = useConnectorProviders()
@@ -84,21 +73,6 @@ export default function ConnectionsSettingsPage() {
       ))}
     </div>
   )
-}
-
-/** The provider's redirect lands here with the outcome in the query; say it once, then drop it. */
-function useCallbackToast() {
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    const connected = url.searchParams.get('connected')
-    const error = url.searchParams.get('connectError')
-    if (!connected && !error) return
-    if (connected) showToast('Connected. The first sync has started.', 'success')
-    if (error) showToast(CONNECT_ERRORS[error] ?? `Connecting failed (${error}).`, 'error')
-    url.searchParams.delete('connected')
-    url.searchParams.delete('connectError')
-    window.history.replaceState(null, '', url.toString())
-  }, [])
 }
 
 function ProviderCard({

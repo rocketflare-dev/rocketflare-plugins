@@ -1,41 +1,18 @@
 /**
  * `freeagent` — the UI entry (D31): one page (`/freeagent`), one nav item, one settings tab. Pages
- * are `lazy()` so none of this rides in the main bundle; the route, the nav item and the tab share
- * one guard, so a link never points at a page its reader cannot open.
+ * are `lazy()` in the UI mount (`./routes.ts`) so none of this rides in the main bundle; the route,
+ * the nav item and the tab share one guard, so a link never points at a page its reader cannot open.
  */
-import { BanknotesIcon } from '@heroicons/react/24/outline'
-import { FREEAGENT_SUBJECT, freeagentShared } from '@rocketflare/shared/plugins/freeagent/index'
-import { createElement, lazy, Suspense } from 'react'
-import type { NavGuard, UiPlugin } from '@/plugins/api/ui-wiring'
+import { freeagentShared } from '@rocketflare/shared/plugins/freeagent/index'
+import type { UiPlugin } from '@/plugins/api/ui-wiring'
 import { freeagentQueryKeys } from './query-keys'
-
-const FreeAgentPage = lazy(() => import('./pages/FreeAgentPage'))
-const FreeAgentSettingsPage = lazy(() => import('./pages/FreeAgentSettings'))
-
-const readFreeAgent: NavGuard = { action: 'read', subject: FREEAGENT_SUBJECT }
+// The pages are scaffold, reached through their one mount; everything else here is engine.
+import { freeagentNav, freeagentRoutes, freeagentSettingsTabs } from './routes'
 
 export const freeagentUi = {
   shared: freeagentShared,
-  routes: [{ path: '/freeagent', Component: FreeAgentPage, guard: readFreeAgent }],
-  nav: [
-    {
-      items: [{ to: '/freeagent', label: 'FreeAgent', icon: BanknotesIcon, guard: readFreeAgent }],
-    },
-  ],
-  settingsTabs: ({ can }) =>
-    can('read', FREEAGENT_SUBJECT)
-      ? [
-          {
-            id: 'freeagent',
-            label: 'FreeAgent',
-            icon: createElement(BanknotesIcon, { className: 'w-4 h-4' }),
-            content: createElement(
-              Suspense,
-              { fallback: null },
-              createElement(FreeAgentSettingsPage)
-            ),
-          },
-        ]
-      : [],
+  routes: freeagentRoutes,
+  nav: freeagentNav,
+  settingsTabs: freeagentSettingsTabs,
   queryKeys: freeagentQueryKeys,
 } satisfies UiPlugin<typeof freeagentShared>

@@ -261,7 +261,14 @@ describe('the audience view, screens and citations', () => {
 
   it('finds the block however the model decorated it, and leaves no empty bullet behind', () => {
     const line = 'page=admin/people.md | heading=do-it | note=sending one'
-    for (const header of ['- CITATIONS:', '**CITATIONS:**', '**CITATIONS**:', '### Citations:', '> CITATIONS:', '`CITATIONS:`']) {
+    for (const header of [
+      '- CITATIONS:',
+      '**CITATIONS:**',
+      '**CITATIONS**:',
+      '### Citations:',
+      '> CITATIONS:',
+      '`CITATIONS:`',
+    ]) {
       const { answer, citations } = splitGuideCitations(`Open People.\n\n${header}\n- ${line}`)
       expect(answer, header).toBe('Open People.')
       expect(citations, header).toEqual([

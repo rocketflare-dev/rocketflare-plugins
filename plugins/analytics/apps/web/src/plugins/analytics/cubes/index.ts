@@ -1,5 +1,5 @@
 /**
- * Cube registry (D19, D31): `allCubes()` is what `api/routes/cube-api.ts` hands to `createCubeApp`
+ * Cube registry (D19, D31): `allCubes()` is what `services/cube-api.ts` hands to `createCubeApp`
  * on every request and what `tests/api/cube-isolation.test.ts` walks. Adding a cube = a file here +
  * an entry below + a case in that test. Another PLUGIN adds one through
  * `analyticsExtensions({ cubes, cubeIsolationCases })` (D31 decision 6). Read ./CLAUDE.md first.
@@ -36,7 +36,7 @@ export function allCubes(): Cube[] {
 
 /**
  * Cubes belonging to a feature that ships dark (D30). `allCubes` stays the FULL registry, so the
- * filtering happens per request in `routes/cube-api.ts` instead.
+ * filtering happens per request in `services/cube-api.ts` instead.
  *
  * The kit ships none. An app gating, say, a CRM adds `crm: [companiesCube, dealsCube]`.
  */

@@ -8,7 +8,7 @@
  * or `?connectError=` — read once, turned into a toast, and dropped from the address bar.
  */
 import type { FreeAgentStatus } from '@rocketflare/shared/plugins/freeagent/index'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   ApiError,
   ConfirmModal,
@@ -21,35 +21,12 @@ import {
   usePermissions,
 } from '@/plugins/api/ui'
 import {
+  useCallbackToast,
   useConnectFreeAgent,
   useDisconnectFreeAgent,
   useFreeAgentStatus,
   useSyncFreeAgent,
-} from '../hooks/useFreeAgent'
-
-const CONNECT_ERRORS: Record<string, string> = {
-  access_denied: 'FreeAgent access was not granted.',
-  approval_failed: 'FreeAgent did not approve the connection.',
-  missing_code: 'FreeAgent sent no approval code. Try again.',
-  not_configured: 'This deployment has no FreeAgent app configured.',
-  code_expired: 'The approval expired before it was used. Try again.',
-  exchange_failed: 'Completing the connection with FreeAgent failed. Try again.',
-}
-
-function useCallbackToast() {
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    const connected = url.searchParams.get('connected')
-    const error = url.searchParams.get('connectError')
-    if (connected !== 'freeagent' && !error) return
-    if (connected === 'freeagent')
-      showToast('FreeAgent connected. The first sync has started.', 'success')
-    if (error) showToast(CONNECT_ERRORS[error] ?? `Connecting failed (${error}).`, 'error')
-    url.searchParams.delete('connected')
-    url.searchParams.delete('connectError')
-    window.history.replaceState(null, '', url.toString())
-  }, [])
-}
+} from '../public'
 
 export default function FreeAgentSettingsPage() {
   useCallbackToast()

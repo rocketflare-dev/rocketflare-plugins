@@ -8,7 +8,7 @@
 import type { CalendarEvent } from '@rocketflare/shared/plugins/connectors/index'
 import { useMemo, useState } from 'react'
 import { EmptyStateCard, formatDateTime, LoadingIndicator, PageHeader } from '@/plugins/api/ui'
-import { useCalendarEvents } from '../hooks/useConnectors'
+import { useCalendarEvents } from '../public'
 
 const WEEK_MS = 7 * 86_400_000
 

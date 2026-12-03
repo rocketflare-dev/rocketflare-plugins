@@ -2,7 +2,7 @@
   "id": "global-search",
   "label": "Global search",
   "description": "One ⌘K palette to go anywhere, run a command or find anything a person may see in your app; any plugin can add results and commands.",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "subdir": "plugins/global-search",
   "anchor": "apps/web/src/plugins/global-search/plugin.json",
@@ -30,15 +30,8 @@
       "traceStep",
       "validate"
     ],
-    "@/plugins/api/peers": [
-      "allTables",
-      "extensions",
-      "extensionSources"
-    ],
-    "@/plugins/api/ui-wiring": [
-      "UiPlugin",
-      "useNavGuard"
-    ],
+    "@/plugins/api/peers": ["allTables", "extensions", "extensionSources"],
+    "@/plugins/api/ui-wiring": ["UiPlugin", "useNavGuard"],
     "@/plugins/api/ui": [
       "api",
       "ApiError",
@@ -55,6 +48,7 @@
       "useNavigationEntries"
     ],
     "@/db/schema/kit": [
+      "activityEvents",
       "tenantIsolation",
       "tenantRef",
       "tenants",
@@ -65,6 +59,7 @@
     "@testkit/integration": [
       "createTestSession",
       "createTestTenant",
+      "createTestTenantWithUser",
       "createTestUser",
       "json",
       "jsonResponse",
@@ -79,21 +74,45 @@
       "setupTestDatabase",
       "stubFetch"
     ],
-    "@testkit/unit": [
-      "makeJobCtx"
-    ],
-    "@rocketflare/shared/ai/embeddings": [
-      "documentPath",
-      "SEARCH_MAX_LIMIT"
-    ],
-    "@rocketflare/shared/plugins/types": [
-      "SharedPlugin"
-    ]
+    "@testkit/unit": ["makeJobCtx"],
+    "@rocketflare/shared/ai/embeddings": ["documentPath", "SEARCH_MAX_LIMIT"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
   },
   "paths": [
     "apps/web/src/plugins/global-search/**",
     "packages/shared/src/plugins/global-search/**"
   ],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/global-search/api/**",
+      "apps/web/src/plugins/global-search/ui/pages/**",
+      "apps/web/src/plugins/global-search/ui/routes.ts"
+    ],
+    "tests": [
+      "apps/web/src/plugins/global-search/tests/api/routes/**",
+      "apps/web/src/plugins/global-search/tests/ui/routes/**"
+    ],
+    "mounts": {
+      "server": "apps/web/src/plugins/global-search/api/mount.ts",
+      "ui": "apps/web/src/plugins/global-search/ui/routes.ts"
+    },
+    "hashes": {
+      "apps/web/src/plugins/global-search/api/mount.ts": "d12eef3da00b2d8530eab69c505b9a2e54111d272668276d87d18cd081af8d73",
+      "apps/web/src/plugins/global-search/api/router.ts": "42b27632d2ee8c1fce01f92a425627d427c746783d72bf44d819998f5ac9c111",
+      "apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts": "4e7a434bb86951261312b5a0b41809d1848f4c806f5a83c1e695deadb3cf8c59",
+      "apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "a45ec74f7f4b457d8000f83b0ab24d08cb5811da8bc45fa56c04059ef2eb33c0",
+      "apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "523db2d565ccd6a0ab4f1e21e2a0bfd3ee5fcc8eaf6f8f7578ab3ba164966f8e",
+      "apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "3115d6c2f7ad0603fd477a3f45e82a20e42673bf007eac9d8ebfa4724080a620",
+      "apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx": "6ba7383a59c7e299ebf34495b44bb25b1f60045d7416b02abf23cd6bc97582c2",
+      "apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "e4a5033e39de05c01a514649484ef7c2a27173ae2b3e9f25484a39b3387c0e31",
+      "apps/web/src/plugins/global-search/ui/routes.ts": "e526828339560fc66ace5923eae4d8e8bf0ffd5cb467d42609766d2f8d02c895"
+    }
+  },
+  "entries": {
+    "server": "apps/web/src/plugins/global-search/public.ts",
+    "ui": "apps/web/src/plugins/global-search/ui/public.ts",
+    "contracts": "packages/shared/src/plugins/global-search/index.ts"
+  },
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
@@ -101,9 +120,7 @@
     "packages/shared/src/plugins/index.ts"
   ],
   "requires": {
-    "surfaces": [
-      "feature-knowledge"
-    ],
+    "surfaces": ["feature-knowledge"],
     "plugins": []
   },
   "dependencies": {
@@ -119,9 +136,7 @@
   "workerExports": [],
   "skills": [],
   "schema": {
-    "tables": [
-      "global_search_settings"
-    ],
+    "tables": ["global_search_settings"],
     "rlsExcluded": []
   },
   "migrations": [

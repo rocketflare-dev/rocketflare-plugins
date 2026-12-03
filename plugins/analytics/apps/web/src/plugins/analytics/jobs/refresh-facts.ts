@@ -16,8 +16,9 @@
  * `JobCtx` has no `defer`, where `RequestCtx` does), a throw is retried with backoff and a return
  * is an `ack`. `jobCtx` adapts the kit's context once, at the registration boundary below.
  */
-import type { JobOf } from '@rocketflare/shared/jobs'
+
 import type { ANALYTICS_REFRESH_FACTS_JOB } from '@rocketflare/shared/plugins/analytics/index'
+import type { JobOf } from '@rocketflare/shared/plugins/api'
 import type { JobCtx, JobHandler } from '@/plugins/api'
 import { jobCtx } from '@/plugins/api'
 import { refreshAllFactTables, refreshFactTable } from '../services/fact-tables'

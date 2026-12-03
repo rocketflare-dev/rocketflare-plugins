@@ -9,6 +9,52 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 3.18.0 — 2026-12-02
+
+The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration.
+Upgrade the kit to 0.52.2 first, then `pnpm plugin upgrade analytics`. Check its hourly cron once: on kits 0.6.0 to 0.52.1 `plugin add` reported `15 * * * *` written to the tomls and never wrote it; kit 0.52.2 writes it, and the porting note gives the check and the repair.
+[Porting note](plugins/analytics/docs/upgrades/3.18.0.md).
+
+## connectors 3.17.0 — 2026-12-02
+
+The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, query keys and pages. It installs on kit 0.48.0 and later as before.
+[Porting note](plugins/connectors/docs/upgrades/3.17.0.md).
+
+## freeagent 3.18.0 — 2026-12-02
+
+The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, tools, query keys and pages, and the same service API for other plugins. It installs on kit 0.48.0 and later as before.
+[Porting note](plugins/freeagent/docs/upgrades/3.18.0.md).
+
+## inbox 3.17.0 — 2026-12-02
+
+The plugin takes the shape it needs before plugins move into packages: thin routes over its own services, pages over its hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, download headers and order of checks, the same tables (no migration), email handler, job, grants, tools, query keys and pages, and the same readers and consumer contract for other plugins. It installs on kit 0.48.0 and later as before.
+[Porting note](plugins/inbox/docs/upgrades/3.17.0.md).
+
+## guide 3.17.0 — 2026-12-02
+
+The guide's routes and reader pages are thin, and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed the guide and never edited it sees no difference: every route answers what it did, byte for byte, and the reader renders the same.
+[Porting note](plugins/guide/docs/upgrades/3.17.0.md).
+
+## global-search 3.15.0 — 2026-12-02
+
+Global search's routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. Its first release under its own tag, `global-search-v3.15.0`. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, and the pages render the same.
+[Porting note](plugins/global-search/docs/upgrades/3.15.0.md).
+
+## web-knowledge 3.18.0 — 2026-12-02
+
+Web knowledge's routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, the tools are offered as before, and the settings page renders the same.
+[Porting note](plugins/web-knowledge/docs/upgrades/3.18.0.md).
+
+## issue-reports 3.15.0 — 2026-12-02
+
+Issue reports' route and pages are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: the status route answers what it did, byte for byte, and both pages render the same.
+[Porting note](plugins/issue-reports/docs/upgrades/3.15.0.md).
+
+## m365 3.15.0 — 2026-12-02
+
+The manifest sorts the plugin's files into engine and scaffold, ready for plugins to move into packages. m365 has no route, page or command of its own, so every file is engine. No code changed.
+[Porting note](plugins/m365/docs/upgrades/3.15.0.md).
+
 ## web-knowledge 3.17.0 — 2026-11-30
 
 `fetch_page` carries a source rule the kit judges and `web_search` records why its egress is acceptable, so the plugin passes kit 0.51.0's trifecta refusal; it now needs kit 0.51.0 or later.

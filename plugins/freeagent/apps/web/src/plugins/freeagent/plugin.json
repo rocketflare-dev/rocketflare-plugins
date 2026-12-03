@@ -2,7 +2,7 @@
   "id": "freeagent",
   "label": "FreeAgent",
   "description": "Connect each organisation's FreeAgent company (UK accounting) and get its books mirrored into your app, for pages, agents and analytics.",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.48.0",
   "anchor": "apps/web/src/plugins/freeagent/plugin.json",
@@ -12,6 +12,35 @@
     "apps/cli/src/plugins/freeagent/**",
     "docs/plugins/freeagent/**"
   ],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/freeagent/api/**",
+      "apps/web/src/plugins/freeagent/ui/pages/**",
+      "apps/web/src/plugins/freeagent/ui/routes.ts",
+      "apps/cli/src/plugins/freeagent/**"
+    ],
+    "tests": ["apps/web/src/plugins/freeagent/tests/api/routes/**"],
+    "mounts": {
+      "server": "apps/web/src/plugins/freeagent/api/mount.ts",
+      "ui": "apps/web/src/plugins/freeagent/ui/routes.ts"
+    },
+    "hashes": {
+      "apps/cli/src/plugins/freeagent/index.ts": "e2948eedd90327c832b8a7972d4814102b063b103cf6f5d620cbdea1929b98da",
+      "apps/web/src/plugins/freeagent/api/hooks.ts": "6f83b907147d07922829355b50e744720c70160361aa3e0a040428d30e393997",
+      "apps/web/src/plugins/freeagent/api/mount.ts": "9a1d89836ac5b2b29df2bd597b8936ad27e6d4a567eb36ecea1b6ac58db9afb2",
+      "apps/web/src/plugins/freeagent/api/routes.ts": "8203b45df8f014f0070b6c8d29a5e47a20e28f72f6b57df9afa06fb700994dba",
+      "apps/web/src/plugins/freeagent/tests/api/routes/freeagent-order.test.ts": "5a534cdcf66ce0ee4a04850d3000521693568a9801da597c2fa7cfa9964cde95",
+      "apps/web/src/plugins/freeagent/tests/api/routes/freeagent.test.ts": "424c63126e540c0d8dfe634596f3a76d21e8290b0d9099f1404b8d66cc5c42b3",
+      "apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "1d25929ea9451ab6c229a155d35f3851fa3385e4800986d708d9eee1442f72d9",
+      "apps/web/src/plugins/freeagent/ui/pages/FreeAgentSettings.tsx": "ccee4e4d95100ea8f975756476472cfdbf3110143fd58bcf70cddc3562ef6e68",
+      "apps/web/src/plugins/freeagent/ui/routes.ts": "da59850601a388eba609ae25f833b96a7defa245fbf0ce74a73f90d74658a032"
+    }
+  },
+  "entries": {
+    "server": "apps/web/src/plugins/freeagent/entry.ts",
+    "ui": "apps/web/src/plugins/freeagent/ui/public.ts",
+    "contracts": "packages/shared/src/plugins/freeagent/index.ts"
+  },
   "registries": [
     "apps/web/src/plugins/server.ts",
     "apps/web/src/plugins/ui.ts",
@@ -23,7 +52,89 @@
     "surfaces": [],
     "plugins": []
   },
-  "uses": {},
+  "uses": {
+    "@/plugins/api": [
+      "createRouter",
+      "Database",
+      "definePublic",
+      "defineTool",
+      "jobCtx",
+      "JobCtx",
+      "JobHandler",
+      "memberCan",
+      "openSecret",
+      "perTenantTask",
+      "PluginConfig",
+      "publicCtx",
+      "PublicCtx",
+      "recordActivity",
+      "requestCtx",
+      "RequestCtx",
+      "sealSecret",
+      "ServerPlugin",
+      "signState",
+      "TenantCronCtx",
+      "Tool",
+      "toolCtx",
+      "ToolCtx",
+      "validate",
+      "verifyState"
+    ],
+    "@/plugins/api/peers": ["allTables", "extensions"],
+    "@/plugins/api/ui-wiring": ["NavGuard", "UiPlugin"],
+    "@/plugins/api/ui": [
+      "api",
+      "ApiError",
+      "ConfirmModal",
+      "EmptyState",
+      "formatDateTime",
+      "PageHeader",
+      "PaginationControls",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "SettingRow",
+      "showToast",
+      "SkeletonRows",
+      "timeAgo",
+      "usePermissions"
+    ],
+    "@/db/schema/kit": [
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/shared/plugins/api": ["JobOf"],
+    "'../api' (apps/cli/src/plugins/api.ts)": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "neutralise",
+      "requireClient"
+    ],
+    "@testkit/integration": [
+      "createExecutionContext",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "dispatchScheduled",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "SCHEDULED_TASKS",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubs",
+      "TestEnv",
+      "waitOnExecutionContext"
+    ],
+    "@testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"],
+    "@rocketflare/shared/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
+  },
   "dependencies": {
     "apps/web": {},
     "packages/shared": {},

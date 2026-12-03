@@ -9,7 +9,7 @@
 import type { DashboardConfig } from 'drizzle-cube/client'
 import { describe, expect, it } from 'vitest'
 import { allCubes } from '../../cubes'
-import { DASHBOARD_TEMPLATES, getTemplate, listTemplates } from '../../dashboards'
+import { DASHBOARD_TEMPLATES, getTemplate, listTemplates } from '../../services/dashboard-templates'
 
 const templates = Object.entries(DASHBOARD_TEMPLATES())
 const CASES = templates.map(([id, t]) => [id, t.config] as const)

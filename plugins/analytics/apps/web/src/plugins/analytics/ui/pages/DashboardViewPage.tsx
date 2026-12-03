@@ -28,18 +28,19 @@ import {
   usePermissions,
   VisibilityModal,
 } from '@/plugins/api/ui'
-import { CubeClientProvider } from '../components/CubeClientProvider'
-import { DashboardFormModal, type DashboardFormValues } from '../components/DashboardFormModal'
-import { DashboardLoader } from '../components/DashboardLoader'
-import { DateRangeControl } from '../components/DateRangeControl'
 import {
+  CubeClientProvider,
+  DashboardFormModal,
+  type DashboardFormValues,
+  DashboardLoader,
+  DateRangeControl,
   useAnalyticsPage,
+  useDashboardDateFilter,
   useDeleteAnalyticsPage,
   useResetAnalyticsPage,
   useSetPageVisibility,
   useUpdateAnalyticsPage,
-} from '../hooks/useAnalyticsPages'
-import { useDashboardDateFilter } from '../hooks/useDashboardDateFilter'
+} from '../public'
 
 export default function DashboardViewPage() {
   const { pageId } = useParams<{ pageId: string }>()

@@ -74,7 +74,7 @@ With this set, the explorer offers **Funnel**, **Flow** and **Retention** modes 
 
 ## The security context this app passes
 
-Built in `api/routes/cube-api.ts` → `buildSecurityContext(ctx.detached())`:
+Built in `services/cube-api.ts` → `buildSecurityContext(ctx.detached())`:
 
 `{ tenantId, userId, role, groupIds, groups (names by type), groupIdsByType, isAdmin }`
 

@@ -34,7 +34,7 @@ import {
 import type { Cube } from 'drizzle-cube/server'
 import { z } from 'zod'
 import { extensionSources, extensions } from '@/plugins/api/peers'
-import type { DashboardTemplate } from './dashboards'
+import type { DashboardTemplate } from './services/dashboard-templates'
 import type { FactTableDefinition } from './services/fact-tables'
 import type { CubeIsolationCase } from './testing'
 

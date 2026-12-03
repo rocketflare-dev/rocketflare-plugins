@@ -31,14 +31,18 @@ import {
   usePermissions,
 } from '@/plugins/api/ui'
 import { getTemplate } from '../../dashboards/registry'
-import { DashboardFormModal, type DashboardFormValues } from '../components/DashboardFormModal'
+// The light UI entry, not `../public.ts`: that one also carries the dashboard components, which
+// load drizzle-cube and its stylesheets the moment they are imported. This page must not (the
+// library loads only with the dashboard and explore pages).
 import {
+  DashboardFormModal,
+  type DashboardFormValues,
   useAnalyticsPages,
   useAnalyticsTemplates,
   useCreateAnalyticsPage,
   useFactTableStatus,
   useRecreateTemplates,
-} from '../hooks/useAnalyticsPages'
+} from '../public-light'
 
 export default function DashboardListPage() {
   const { can } = usePermissions()

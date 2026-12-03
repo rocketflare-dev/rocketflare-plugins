@@ -19,8 +19,11 @@ skills from 0.13.0).
 | `services/reconcile.ts` | Matches directory people to members (lower-cased email); a mailbox connection exists exactly while its person is live, enabled and a member |
 | `services/tokens.ts` | Sealed token cache on the connection row, re-minted 5 min before expiry; records granted scopes |
 | `services/events.ts` | The ONE place calendar visibility is decided: owner, or `manage Connector` |
-| `api/routes.ts` · `api/hooks.ts` · `api/consent.ts` · `api/scheduled.ts` | Authed routes; the public consent callback (trusts only the signed state); state + redirect helpers; the cron |
-| `ui/` | Settings → Connections (`pages/ConnectionsSettings.tsx`), My calendar (`pages/MyCalendarPage.tsx`, route `/calendar`) |
+| `services/connections.ts` · `services/consent-callback.ts` | What the routes call, one `…As(ctx, …)` per handler, each taking the context whole and asserting its own action (role, then id shape, then row, then state); the consent callback's checks, answering the redirect |
+| `services/consent.ts` · `services/scheduled.ts` | The signed state and the redirect helpers; the hourly cron |
+| `api/routes.ts` · `api/hooks.ts` · `api/mount.ts` | SCAFFOLD (the manifest's `scaffold`): thin authed routes and the thin public consent callback, each one service call through `public.ts`; the mount the server entry imports them from |
+| `public.ts` · `ui/public.ts` | The manifest's `entries`: what the scaffold (routes, pages, their tests) may import from the engine |
+| `ui/` | Settings → Connections (`pages/ConnectionsSettings.tsx`), My calendar (`pages/MyCalendarPage.tsx`, route `/calendar`), both lazy in the UI mount `routes.ts` (scaffold); the hooks in `hooks/` |
 | `skills/connectors/` (plugin repo) → `.claude/skills/connectors/` | The `connectors` skill: explain, operator setup (drives `az`), bring-your-own app, connect & verify, troubleshoot (AADSTS table). Provider detail in `providers/<id>.md`; a new provider adds its file there |
 | `apps/cli/src/plugins/connectors/` | `rocketflare connectors status | sync [--provider] [--resource]` |
 

@@ -25,8 +25,20 @@ import {
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
-import { api } from '@/plugins/api/ui'
+import { api, showToast } from '@/plugins/api/ui'
 import { analyticsKeys } from '../query-keys'
+
+/**
+ * The success notice these mutations have always shown, said here rather than through the
+ * deprecated `showSuccessToast` / `successMessage` request options: after the answer has parsed,
+ * exactly where the kit's client showed it, so a reader sees the same notice at the same moment.
+ */
+function announce<T>(message: string, when = true): (value: T) => T {
+  return value => {
+    if (when) showToast(message, 'success')
+    return value
+  }
+}
 
 /**
  * The body `PUT /pages/:id/visibility` takes, plus the id (D29).
@@ -77,11 +89,9 @@ export function useCreateAnalyticsPage() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateAnalyticsPageRequest) =>
-      api.post<AnalyticsPage>('/api/analytics/pages', body, {
-        schema: analyticsPageSchema,
-        showSuccessToast: true,
-        successMessage: 'Dashboard created',
-      }),
+      api
+        .post<AnalyticsPage>('/api/analytics/pages', body, { schema: analyticsPageSchema })
+        .then(announce<AnalyticsPage>('Dashboard created')),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: analyticsKeys.pages.all }),
   })
 }
@@ -96,11 +106,11 @@ export function useUpdateAnalyticsPage(options: { silent?: boolean } = {}) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...patch }: UpdateAnalyticsPageVariables) =>
-      api.patch<AnalyticsPage>(`/api/analytics/pages/${encodeURIComponent(id)}`, patch, {
-        schema: analyticsPageSchema,
-        showSuccessToast: !options.silent,
-        successMessage: 'Dashboard saved',
-      }),
+      api
+        .patch<AnalyticsPage>(`/api/analytics/pages/${encodeURIComponent(id)}`, patch, {
+          schema: analyticsPageSchema,
+        })
+        .then(announce<AnalyticsPage>('Dashboard saved', !options.silent)),
     onSuccess: page => {
       queryClient.setQueryData(analyticsKeys.pages.detail(page.id), page)
       return queryClient.invalidateQueries({ queryKey: analyticsKeys.pages.list })
@@ -112,10 +122,9 @@ export function useDeleteAnalyticsPage() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      api.delete(`/api/analytics/pages/${encodeURIComponent(id)}`, undefined, {
-        showSuccessToast: true,
-        successMessage: 'Dashboard deleted',
-      }),
+      // No notice: the answer is a 204, which the kit's client returned before its success toast,
+      // so the option this call used to pass never showed one.
+      api.delete(`/api/analytics/pages/${encodeURIComponent(id)}`),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: analyticsKeys.pages.detail(id) })
       return queryClient.invalidateQueries({ queryKey: analyticsKeys.pages.all })
@@ -128,11 +137,11 @@ export function useResetAnalyticsPage() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) =>
-      api.post<AnalyticsPage>(`/api/analytics/pages/${encodeURIComponent(id)}/reset`, undefined, {
-        schema: analyticsPageSchema,
-        showSuccessToast: true,
-        successMessage: 'Dashboard reset to its template',
-      }),
+      api
+        .post<AnalyticsPage>(`/api/analytics/pages/${encodeURIComponent(id)}/reset`, undefined, {
+          schema: analyticsPageSchema,
+        })
+        .then(announce<AnalyticsPage>('Dashboard reset to its template')),
     onSuccess: page => {
       queryClient.setQueryData(analyticsKeys.pages.detail(page.id), page)
       return queryClient.invalidateQueries({ queryKey: analyticsKeys.pages.list })

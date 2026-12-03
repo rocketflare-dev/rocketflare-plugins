@@ -7,7 +7,7 @@
  * UNEXPECTED failure throws; throttling, expired cursors and revoked consent are answered, not
  * retried blindly. `jobCtx` adapts the kit's context once, at the registration boundary below.
  */
-import type { JobOf } from '@rocketflare/shared/jobs'
+import type { JobOf } from '@rocketflare/shared/plugins/api'
 import type { CONNECTORS_SYNC_JOB } from '@rocketflare/shared/plugins/connectors/index'
 import type { JobCtx, JobHandler } from '@/plugins/api'
 import { jobCtx } from '@/plugins/api'

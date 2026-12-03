@@ -19,10 +19,10 @@ import {
 } from '@rocketflare/shared/plugins/connectors/index'
 import type { ServerPlugin } from '@/plugins/api'
 import { requireFeature } from '@/plugins/api'
-import { connectorsHooksRouter } from './api/hooks'
-import { connectorsRouter } from './api/routes'
-import { CONNECTORS_CRON, enqueueDueSyncsTask } from './api/scheduled'
+// The routes are scaffold, reached through their one mount; everything else here is engine.
+import { connectorsHooksRouter, connectorsRouter } from './api/mount'
 import { handleConnectorsSync } from './jobs/sync'
+import { CONNECTORS_CRON, enqueueDueSyncsTask } from './services/scheduled'
 
 export const connectorsServer = {
   shared: connectorsShared,

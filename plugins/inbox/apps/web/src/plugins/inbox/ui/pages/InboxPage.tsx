@@ -33,7 +33,7 @@ import {
   useInboxMessage,
   useInboxMessages,
   useReprocessInboxMessage,
-} from '../hooks/useInbox'
+} from '../public'
 
 const STATUS_BADGE: Record<InboxMessageSummary['status'], string> = {
   received: 'badge-ghost',

@@ -24,11 +24,7 @@ import {
   showToast,
   usePermissions,
 } from '@/plugins/api/ui'
-import {
-  useTestWebSearch,
-  useUpdateWebSearchSettings,
-  useWebSearchSettings,
-} from '../hooks/useWebSearchSettings'
+import { useTestWebSearch, useUpdateWebSearchSettings, useWebSearchSettings } from '../public'
 
 export default function WebSearchSettingsPage() {
   const settings = useWebSearchSettings()

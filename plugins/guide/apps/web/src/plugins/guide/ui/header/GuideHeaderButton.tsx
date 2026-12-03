@@ -6,58 +6,21 @@
  */
 import { BookOpenIcon, QuestionMarkCircleIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { GUIDE_PATH } from '@rocketflare/shared/plugins/guide/index'
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { LoadingIndicator } from '@/plugins/api/ui'
+import { useGuidePanelFocus, useGuideShortcut } from '../hooks/useGuideHeaderPanel'
 import { guideConversation, useGuideConversation } from '../lib/conversation'
 
 const GuideChat = lazy(() => import('../components/GuideChat'))
-
-/** Is the keystroke going into something the person is typing in? Then `?` is a character. */
-export function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  const tag = target.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
-  return (
-    target.isContentEditable ||
-    target.closest('[contenteditable]:not([contenteditable="false"])') !== null
-  )
-}
 
 export default function GuideHeaderButton() {
   const { panelOpen } = useGuideConversation()
   const { pathname } = useLocation()
   const composerRef = useRef<HTMLTextAreaElement>(null)
-  const returnFocusRef = useRef<HTMLElement | null>(null)
 
-  // Opening puts the caret in the composer; closing hands focus back to where it was summoned.
-  useEffect(() => {
-    if (panelOpen) {
-      returnFocusRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null
-      const id = window.setTimeout(() => composerRef.current?.focus(), 50)
-      return () => window.clearTimeout(id)
-    }
-    const back = returnFocusRef.current
-    returnFocusRef.current = null
-    if (back?.isConnected) back.focus()
-  }, [panelOpen])
-
-  // `?` opens it from anywhere — never while typing, never with a modifier held. Escape closes.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && guideConversation.getState().panelOpen) {
-        guideConversation.closePanel()
-        return
-      }
-      if (e.key !== '?' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
-      if (isTypingTarget(e.target)) return
-      e.preventDefault()
-      guideConversation.summon(window.location.pathname)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  useGuidePanelFocus(panelOpen, composerRef)
+  useGuideShortcut()
 
   return (
     <>
