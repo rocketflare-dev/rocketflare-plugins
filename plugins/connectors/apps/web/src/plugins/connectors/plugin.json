@@ -140,6 +140,7 @@
       "request",
       "requestBody",
       "rulesFor",
+      "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
       "stubFetch",

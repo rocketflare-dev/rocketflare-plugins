@@ -23,6 +23,7 @@ import {
   createTestUser,
   dispatchScheduled,
   linkUserToTenant,
+  SCHEDULED_TASKS,
   sessionCookieHeader,
   setupTestDatabase,
   stubs,
@@ -30,7 +31,8 @@ import {
 } from '@testkit/integration'
 import { makeCronCtx, makeJobCtx } from '@testkit/unit'
 import { and, eq, inArray, sql } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { tenants } from '@/db/schema/kit'
 import { allTables } from '@/plugins/api/peers'
 import {
   connectorsCalendarEvents,
@@ -430,9 +432,7 @@ describe('the hourly cron', () => {
     )
     try {
       const env = createTestEnv()
-      const execution = createExecutionContext()
-      const reports = await dispatchScheduled(CONNECTORS_CRON, env, execution)
-      await waitOnExecutionContext(execution)
+      const reports = await tick(env, [tenantId])
       expect(reports).toContainEqual(
         expect.objectContaining({ task: 'connectors.enqueueDueSyncs', status: 'ok' })
       )
@@ -447,6 +447,44 @@ describe('the hourly cron', () => {
     }
   })
 })
+
+/**
+ * One tick of the cron through the host's dispatcher, for this plugin's task and the organisations
+ * named only. A real tick also runs every other plugin's task on the same expression, and the
+ * kit's per-organisation loop walks every organisation in the database — in the shared test
+ * database, every tenant the whole suite has made, which took seconds. So the dispatcher is handed
+ * this plugin's task alone, read from the host's merged registry (so the expression and the
+ * registration still meet), and the task sees every organisation outside `tenantIds` as off, which
+ * the loop skips without a query. Where the host turned connectors off stays off.
+ */
+async function tick(env: ReturnType<typeof createTestEnv>, tenantIds: readonly string[]) {
+  const tasks = (SCHEDULED_TASKS[CONNECTORS_CRON] ?? []).filter(task =>
+    task.name.startsWith('connectors.')
+  )
+  const others = new Set(
+    (await db.select({ id: tenants.id }).from(tenants))
+      .map(row => row.id)
+      .filter(id => !tenantIds.includes(id))
+  )
+  const spies = tasks.map(task => {
+    const run = task.run
+    return vi
+      .spyOn(task, 'run')
+      .mockImplementation(ctx =>
+        run({ ...ctx, tenantsOff: new Set([...(ctx.tenantsOff ?? []), ...others]) })
+      )
+  })
+  const execution = createExecutionContext()
+  try {
+    const reports = await dispatchScheduled(CONNECTORS_CRON, env, execution, {
+      [CONNECTORS_CRON]: tasks,
+    })
+    await waitOnExecutionContext(execution)
+    return reports
+  } finally {
+    for (const spy of spies) spy.mockRestore()
+  }
+}
 
 // ---- Isolation ----------------------------------------------------------------------------------------
 
