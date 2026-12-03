@@ -124,6 +124,7 @@
       "json",
       "linkUserToTenant",
       "request",
+      "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
       "stubs",

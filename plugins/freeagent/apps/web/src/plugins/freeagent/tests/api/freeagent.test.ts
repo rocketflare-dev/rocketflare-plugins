@@ -12,12 +12,15 @@ import { FREEAGENT_SUBJECT } from '@rocketflare/shared/plugins/freeagent/index'
 import {
   createExecutionContext,
   dispatchScheduled,
+  SCHEDULED_TASKS,
   stubs,
+  type TestEnv,
   waitOnExecutionContext,
 } from '@testkit/integration'
 import { makeCronCtx, makeJobCtx, makeToolCtx } from '@testkit/unit'
 import { and, eq, sql } from 'drizzle-orm'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { tenants } from '@/db/schema/kit'
 import { openSecret } from '@/plugins/api'
 import {
   freeagentBankTransactions,
@@ -61,6 +64,44 @@ import {
 afterEach(() => {
   freeagentHttp.fetch = (input, init) => fetch(input, init)
 })
+
+/**
+ * One tick of the cron through the host's dispatcher, for this plugin's task and the organisations
+ * named only. A real tick also runs every other plugin's task on the same expression, and the
+ * kit's per-organisation loop walks every organisation in the database — in the shared test
+ * database, every tenant the whole suite has made, which took seconds. So the dispatcher is handed
+ * this plugin's task alone, read from the host's merged registry (so the expression and the
+ * registration still meet), and the task sees every organisation outside `tenantIds` as off, which
+ * the loop skips without a query. Where the host turned freeagent off stays off.
+ */
+async function tick(env: TestEnv, tenantIds: readonly string[]) {
+  const tasks = (SCHEDULED_TASKS[FREEAGENT_CRON] ?? []).filter(task =>
+    task.name.startsWith('freeagent.')
+  )
+  const others = new Set(
+    (await db.select({ id: tenants.id }).from(tenants))
+      .map(row => row.id)
+      .filter(id => !tenantIds.includes(id))
+  )
+  const spies = tasks.map(task => {
+    const run = task.run
+    return vi
+      .spyOn(task, 'run')
+      .mockImplementation(ctx =>
+        run({ ...ctx, tenantsOff: new Set([...(ctx.tenantsOff ?? []), ...others]) })
+      )
+  })
+  const execution = createExecutionContext()
+  try {
+    const reports = await dispatchScheduled(FREEAGENT_CRON, env, execution, {
+      [FREEAGENT_CRON]: tasks,
+    })
+    await waitOnExecutionContext(execution)
+    return reports
+  } finally {
+    for (const spy of spies) spy.mockRestore()
+  }
+}
 
 // ---- Tokens ---------------------------------------------------------------------------------------
 
@@ -310,9 +351,14 @@ describe('sync', () => {
     expect(manifest.crons).toEqual([FREEAGENT_CRON])
     // Hourly at most: a sub-hourly tick reads Postgres often enough that Neon never suspends.
     expect(FREEAGENT_CRON).toMatch(/^\d{1,2} \* \* \* \*$/)
-    const execution = createExecutionContext()
-    const report = await dispatchScheduled(FREEAGENT_CRON, freeagentEnv(), execution)
-    await waitOnExecutionContext(execution)
+    const ticked = freeagentEnv()
+    const report = await tick(ticked, [tenantId])
+    expect(
+      stubs(ticked)
+        .queue.messages.map(m => m.body as { type: string; payload: { tenantId: string } })
+        .filter(p => p.type === 'freeagent.sync')
+        .map(p => p.payload.tenantId)
+    ).toEqual([tenantId])
     expect(report).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ task: 'freeagent.enqueueSyncs', status: 'ok' }),
@@ -327,9 +373,7 @@ describe('sync', () => {
     await db.execute(
       sql`insert into domain_settings (tenant_id, domain, enabled) values (${tenantId}, 'freeagent', false)`
     )
-    const execution = createExecutionContext()
-    const report = await dispatchScheduled(FREEAGENT_CRON, env, execution)
-    await waitOnExecutionContext(execution)
+    const report = await tick(env, [tenantId])
     expect(report).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ task: 'freeagent.enqueueSyncs', status: 'ok' }),
