@@ -175,6 +175,7 @@
       "request",
       "requestBody",
       "RouteTable",
+      "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
       "stubFetch",

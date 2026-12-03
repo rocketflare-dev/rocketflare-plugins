@@ -103,26 +103,17 @@ describe('refreshFactTable', () => {
     ])
   })
 
-  it('refreshAllFactTables walks every registry entry over every tenant', async () => {
+  it('refreshAllFactTables walks every registry entry for the organisation it is given', async () => {
+    // For one organisation, as the hourly task and the `analytics.refresh-facts` job call it. With
+    // no `tenantId` it walks every organisation in the database — in the shared test database,
+    // every tenant the whole suite has made, seconds of rebuilds that also race other files'
+    // writes — so that walk (the demo seed's) is not what this test pays for.
     const { user, tenant } = await createTestTenantWithUser(db, 'owner')
     await db.insert(activityEvents).values({ tenantId: tenant.id, userId: user.id, type: 'q' })
-    const summary = await refreshAllFactTables(db)
+    const summary = await refreshAllFactTables(db, { tenantId: tenant.id })
     expect(summary.results.map(r => r.table)).toEqual(factTables().map(t => t.name))
-    expect(summary.results[0]?.tenants).toBeGreaterThanOrEqual(1)
-    // NOT `summary.failed === 0`: this walks EVERY tenant in a database other test files write to
-    // and delete from concurrently, so a per-tenant failure elsewhere is expected — isolating it
-    // per tenant is the service's design.
-    //
-    // Our OWN tenant can lose that race too, which is what used to make this file flake (~1 run in
-    // 20): any second full walk running at once (`scheduled-facts.test.ts` used to dispatch the
-    // `15 * * * *` cron for real) makes two concurrent rebuilds of one tenant collide — the later DELETE runs on a snapshot taken
-    // before the earlier INSERT committed, so it leaves those rows behind and its own INSERT hits
-    // the grain unique index. That hazard is real in production as well (the cron overlapping a
-    // manual `db:refresh-facts`) and is recorded in `services/fact-tables/CLAUDE.md`; it is not what
-    // THIS test is about, so if we lost the race, rebuild our tenant alone and then assert.
-    if (summary.results[0]?.errors.some(e => e.tenantId === tenant.id)) {
-      await refreshFactTable(db, TABLE, { tenantId: tenant.id })
-    }
+    expect(summary.results.map(r => r.tenants)).toEqual(factTables().map(() => 1))
+    expect(summary.failed).toBe(0)
     const rows = await db
       .select()
       .from(tenantActivityDailyFacts)

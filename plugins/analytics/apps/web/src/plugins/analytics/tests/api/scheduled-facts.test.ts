@@ -25,13 +25,14 @@ import {
   createTestEnv,
   createTestTenantWithUser,
   dispatchScheduled,
+  SCHEDULED_TASKS,
   setupTestDatabase,
   waitOnExecutionContext,
 } from '@testkit/integration'
 import { makeCronCtx } from '@testkit/unit'
 import { and, eq } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'
-import { activityEvents } from '@/db/schema/kit'
+import { activityEvents, tenants } from '@/db/schema/kit'
 import { analyticsServer } from '../..'
 import { tenantActivityDailyFacts } from '../../db/schema/facts'
 import { refreshFactTables, refreshFactTablesTask } from '../../services/scheduled'
@@ -52,23 +53,44 @@ describe('scheduled: fact-table refresh', () => {
     ])
   })
 
-  it('is actually dispatched by the host when that expression fires', async () => {
-    // The task's own `run` is stubbed: a real dispatch walks EVERY tenant the whole suite has made
-    // (a per-organisation task, kit 0.48.0), several seconds of writes that starve other files'
-    // hooks in a copy's shared test database. What this proves is the handshake, the host calling
-    // this task under this expression; the rebuild itself is the next test's.
-    const run = vi.spyOn(refreshFactTablesTask, 'run').mockResolvedValue(undefined)
+  it('is actually dispatched by the host when that expression fires, and rebuilds', async () => {
+    // Through the host's dispatcher, for this plugin's task and this test's organisation only. A
+    // real tick runs every task registered under the expression, and the kit's per-organisation
+    // loop walks every organisation in the database — in the shared test database, every tenant
+    // the whole suite has made, seconds of rebuilds. So the registry handed over holds this task
+    // alone, read from the host's merged one (the expression and the registration still meet), and
+    // every other organisation is passed to it as off, which the loop skips without a query.
+    const { user, tenant } = await createTestTenantWithUser(db, 'owner')
+    await db.insert(activityEvents).values({ tenantId: tenant.id, userId: user.id, type: 'cron.x' })
+    const cron = manifest.crons[0] ?? ''
+    const tasks = (SCHEDULED_TASKS[cron] ?? []).filter(task => task.name.startsWith('analytics.'))
+    const others = new Set(
+      (await db.select({ id: tenants.id }).from(tenants))
+        .map(row => row.id)
+        .filter(id => id !== tenant.id)
+    )
+    const run = refreshFactTablesTask.run
+    const spy = vi
+      .spyOn(refreshFactTablesTask, 'run')
+      .mockImplementation(ctx =>
+        run({ ...ctx, tenantsOff: new Set([...(ctx.tenantsOff ?? []), ...others]) })
+      )
     try {
       const ctx = createExecutionContext()
-      const reports = await dispatchScheduled(manifest.crons[0] ?? '', createTestEnv(), ctx)
+      const reports = await dispatchScheduled(cron, createTestEnv(), ctx, { [cron]: tasks })
       await waitOnExecutionContext(ctx)
-      expect(reports).toContainEqual(
-        expect.objectContaining({ task: 'analytics.refreshFactTables', status: 'ok' })
-      )
-      expect(run).toHaveBeenCalledOnce()
+      expect(reports).toEqual([
+        expect.objectContaining({ task: 'analytics.refreshFactTables', status: 'ok' }),
+      ])
+      expect(spy).toHaveBeenCalledOnce()
     } finally {
-      run.mockRestore()
+      spy.mockRestore()
     }
+    const rows = await db
+      .select()
+      .from(tenantActivityDailyFacts)
+      .where(eq(tenantActivityDailyFacts.tenantId, tenant.id))
+    expect(rows.map(r => r.eventCount)).toEqual([1])
   })
 
   it('rebuilds the fact table for seeded activity when the task runs', async () => {
