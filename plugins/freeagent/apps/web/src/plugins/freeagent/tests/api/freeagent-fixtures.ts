@@ -12,7 +12,13 @@ import { makeJobCtx } from '@testkit/unit'
 import { saveConnection } from '../../services/connection'
 import type { FetchLike, FreeAgentDeps } from '../../services/env'
 
-export const db = setupTestDatabase()
+/**
+ * The test database, asked for at each use. Not a handle held at module scope: the api project
+ * shares one module registry per worker, so this module outlives the file that first imported it,
+ * and `tests/api-setup.ts` ends every database handle after each file. A handle kept here was the
+ * ended one in whichever freeagent file ran second in a worker (`CONNECTION_ENDED`).
+ */
+const db = () => setupTestDatabase()
 export const API = 'https://api.sandbox.freeagent.com'
 export const ORIGIN = { Origin: 'http://localhost:3000' }
 
@@ -83,7 +89,7 @@ export async function connect(
   env: TestEnv,
   expiresInMs = 3_600_000
 ) {
-  const ctx = makeJobCtx({ db, env })
+  const ctx = makeJobCtx({ db: db(), env })
   await saveConnection(ctx, {
     tenantId,
     userId,
@@ -102,11 +108,11 @@ export async function connect(
 }
 
 export async function tenantWithOwner() {
-  const tenantId = (await createTestTenant(db)).id
-  const owner = await createTestUser(db)
-  await linkUserToTenant(db, owner.id, tenantId, 'owner')
+  const tenantId = (await createTestTenant(db())).id
+  const owner = await createTestUser(db())
+  await linkUserToTenant(db(), owner.id, tenantId, 'owner')
   const cookie = {
-    ...sessionCookieHeader(await createTestSession(db, owner.id, tenantId)),
+    ...sessionCookieHeader(await createTestSession(db(), owner.id, tenantId)),
     ...ORIGIN,
   }
   return { tenantId, userId: owner.id, cookie }

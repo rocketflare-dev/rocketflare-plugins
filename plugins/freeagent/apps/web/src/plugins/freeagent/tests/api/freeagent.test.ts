@@ -13,6 +13,7 @@ import {
   createExecutionContext,
   dispatchScheduled,
   SCHEDULED_TASKS,
+  setupTestDatabase,
   stubs,
   type TestEnv,
   waitOnExecutionContext,
@@ -50,7 +51,6 @@ import {
   CATEGORY,
   company,
   connect,
-  db,
   EXP1,
   fakeFreeAgent,
   freeagentEnv,
@@ -60,6 +60,8 @@ import {
   tenantWithOwner,
   tokenReply,
 } from './freeagent-fixtures'
+
+const db = setupTestDatabase()
 
 afterEach(() => {
   freeagentHttp.fetch = (input, init) => fetch(input, init)

@@ -6,6 +6,7 @@ import {
   linkUserToTenant,
   request,
   sessionCookieHeader,
+  setupTestDatabase,
   stubs,
 } from '@testkit/integration'
 import { makeJobCtx } from '@testkit/unit'
@@ -25,7 +26,6 @@ import {
   booksRoutes,
   company,
   connect,
-  db,
   fakeFreeAgent,
   freeagentEnv,
   ORIGIN,
@@ -34,6 +34,8 @@ import {
   TX2,
   tokenReply,
 } from '../freeagent-fixtures'
+
+const db = setupTestDatabase()
 
 /**
  * An organisation and its owner, signed in. The same as the engine tests' fixture, kept here so the

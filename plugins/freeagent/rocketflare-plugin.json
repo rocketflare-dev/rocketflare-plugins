@@ -30,7 +30,7 @@
       "apps/web/src/plugins/freeagent/api/mount.ts": "9a1d89836ac5b2b29df2bd597b8936ad27e6d4a567eb36ecea1b6ac58db9afb2",
       "apps/web/src/plugins/freeagent/api/routes.ts": "8203b45df8f014f0070b6c8d29a5e47a20e28f72f6b57df9afa06fb700994dba",
       "apps/web/src/plugins/freeagent/tests/api/routes/freeagent-order.test.ts": "5a534cdcf66ce0ee4a04850d3000521693568a9801da597c2fa7cfa9964cde95",
-      "apps/web/src/plugins/freeagent/tests/api/routes/freeagent.test.ts": "9f72601ba31b643d42a54b6dd6c4c080f6bd600ba05b97990a5d1cf14327fb9e",
+      "apps/web/src/plugins/freeagent/tests/api/routes/freeagent.test.ts": "424c63126e540c0d8dfe634596f3a76d21e8290b0d9099f1404b8d66cc5c42b3",
       "apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "1d25929ea9451ab6c229a155d35f3851fa3385e4800986d708d9eee1442f72d9",
       "apps/web/src/plugins/freeagent/ui/pages/FreeAgentSettings.tsx": "ccee4e4d95100ea8f975756476472cfdbf3110143fd58bcf70cddc3562ef6e68",
       "apps/web/src/plugins/freeagent/ui/routes.ts": "da59850601a388eba609ae25f833b96a7defa245fbf0ce74a73f90d74658a032"
