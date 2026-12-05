@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "id": "global-search",
+  "label": "Global search",
+  "description": "One ⌘K palette to go anywhere, run a command or find anything a person may see in your app; any plugin can add results and commands.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-global-search",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.31.0",
+  "uses": {
+    "@rocketflare/kit-contracts/ai/embeddings": ["documentPath", "SEARCH_MAX_LIMIT"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/access": ["AccessScope"],
+    "@rocketflare/kit-sdk/ai": ["listAgents"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/auth": ["Actions", "Subjects"],
+    "@rocketflare/kit-sdk/db": ["allTables"],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": [
+      "AppRouter",
+      "createRouter",
+      "requestCtx",
+      "RequestCtx",
+      "validate"
+    ],
+    "@rocketflare/kit-sdk/knowledge": ["ingestDocument", "searchKnowledge"],
+    "@rocketflare/kit-sdk/observability": ["traceStep"],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "activityEvents",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret"],
+    "@rocketflare/kit-sdk/types": [
+      "Database",
+      "KitConfig",
+      "KitSchema",
+      "PluginBindings",
+      "PluginConfig",
+      "PluginContext",
+      "PluginLogger"
+    ],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ApiError",
+      "EmptyState",
+      "PageHeader",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "SettingRow",
+      "SettingToggle",
+      "showToast",
+      "SkeletonRows",
+      "useNavigationEntries",
+      "useUiExtensions",
+      "useUiExtensionSources"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "useNavGuard", "withPages"],
+    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestSession",
+      "createTestTenant",
+      "createTestTenantWithUser",
+      "createTestUser",
+      "json",
+      "jsonResponse",
+      "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "renderWithProviders",
+      "request",
+      "requestBody",
+      "rulesFor",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubFetch"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeJobCtx"]
+  },
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/global-search/api/**",
+      "apps/web/src/plugins/global-search/ui/pages/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/global-search/tests/api/routes/**",
+      "apps/web/src/plugins/global-search/tests/ui/routes/**"
+    ],
+    "assembly": {
+      "server": "apps/web/src/plugins/global-search/server.ts",
+      "ui": "apps/web/src/plugins/global-search/ui.ts"
+    }
+  },
+  "requires": {
+    "surfaces": ["feature-knowledge"],
+    "plugins": []
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "@testing-library/react": "^16.3.3",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "react-router": "^7.18.5",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "skills": [],
+  "schema": {
+    "tables": ["global_search_settings"],
+    "rlsExcluded": []
+  },
+  "migrations": [
+    "global_search_settings — one row per tenant (unique tenant_id): rerank_enabled, rerank_base_url, rerank_model, sealed rerank_api_key_enc; RLS policy"
+  ]
+}
