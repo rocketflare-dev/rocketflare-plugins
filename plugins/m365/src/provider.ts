@@ -25,7 +25,7 @@ import {
   type DirectoryGroupItem,
   type DirectoryUserItem,
   type SyncPage,
-} from '@/plugins/connectors'
+} from '@rocketflare/plugin-connectors/server'
 import {
   clientCredentialsToken,
   exchangeCodeForIdToken,

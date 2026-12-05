@@ -1,29 +1,25 @@
 {
+  "format": 1,
   "id": "m365",
   "label": "Microsoft 365",
   "description": "Microsoft 365 for connectors: an admin consents once, and your app syncs the Entra ID directory and members' Outlook calendars, app-only.",
-  "version": "3.15.0",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "minKit": "0.29.0",
-  "anchor": "apps/web/src/plugins/m365/plugin.json",
-  "paths": ["apps/web/src/plugins/m365/**", "packages/shared/src/plugins/m365/**"],
   "scaffold": {
     "files": [],
-    "tests": [],
-    "mounts": {},
-    "hashes": {}
+    "tests": []
   },
-  "entries": {
-    "contracts": "packages/shared/src/plugins/m365/index.ts"
-  },
-  "registries": ["apps/web/src/plugins/server.ts", "packages/shared/src/plugins/index.ts"],
   "requires": {
     "surfaces": [],
     "plugins": ["connectors"]
   },
   "uses": {
-    "@/plugins/api": ["ServerPlugin"],
-    "@testkit/integration": [
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-testkit/integration": [
       "createTestEnv",
       "createTestSession",
       "createTestTenant",
@@ -33,19 +29,12 @@
       "request",
       "sessionCookieHeader",
       "setupTestDatabase"
-    ],
-    "@rocketflare/shared/plugins/types": ["SharedPlugin"]
+    ]
   },
-  "dependencies": {
-    "apps/web": {
-      "jose": "^6.2.14"
-    },
-    "packages/shared": {}
-  },
+  "dependencies": {},
   "bindings": [],
   "crons": [],
   "apiPrefixes": [],
-  "coreEdits": [],
   "vars": [
     {
       "key": "M365_CLIENT_ID",
@@ -61,6 +50,5 @@
     "tables": [],
     "rlsExcluded": []
   },
-  "migrations": [],
-  "subdir": "plugins/m365"
+  "migrations": []
 }

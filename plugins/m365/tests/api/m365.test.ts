@@ -14,7 +14,7 @@ import {
   request,
   sessionCookieHeader,
   setupTestDatabase,
-} from '@testkit/integration'
+} from '@rocketflare/kit-testkit/integration'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ENTRA_CLIENT_ID, fakeEntra } from '../entra-fixture'
 

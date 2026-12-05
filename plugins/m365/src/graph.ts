@@ -15,14 +15,15 @@
  * only ever sent to `graph.microsoft.com`**: a cursor naming any other host is refused, so a row
  * edited by hand (or a poisoned response) cannot exfiltrate the tenant-wide token.
  */
-import { createLocalJWKSet, type JSONWebKeySet, jwtVerify } from 'jose'
+
 import {
   ConnectorAuthError,
   ConsentError,
   CursorExpiredError,
   type FetchLike,
   RetryLaterError,
-} from '@/plugins/connectors'
+} from '@rocketflare/plugin-connectors/server'
+import { createLocalJWKSet, type JSONWebKeySet, jwtVerify } from 'jose'
 
 export const GRAPH_ORIGIN = 'https://graph.microsoft.com'
 export const LOGIN_ORIGIN = 'https://login.microsoftonline.com'

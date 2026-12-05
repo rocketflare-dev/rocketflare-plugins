@@ -69,8 +69,6 @@ jobs:
     needs: kit
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      # m365 3.x requires connectors 3.x, the tree plugin: it leaves this leg with connectors and
-      # joins the kit-main leg once it converts (4.0.0).
       plugin_subdirs: '["plugins/analytics", "plugins/web-knowledge", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/guide", "plugins/global-search"]'
       kit_ref: ${{ needs.kit.outputs.kit_ref }}
     # kit_repo: https://github.com/rocketflare-dev/rocketflare.git  # the default
@@ -84,5 +82,5 @@ jobs:
   plugins-kit-main:
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/connectors"]'
+      plugin_subdirs: '["plugins/connectors", "plugins/m365"]'
       kit_ref: main

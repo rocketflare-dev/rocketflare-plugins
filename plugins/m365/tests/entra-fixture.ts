@@ -2,8 +2,9 @@
  * A fake Microsoft Entra for the consent round trip: a token endpoint that answers with an
  * `id_token` signed by a key this fixture holds, and the JWKS that verifies it.
  */
+
+import type { FetchLike } from '@rocketflare/plugin-connectors/server'
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
-import type { FetchLike } from '@/plugins/connectors'
 
 export const ENTRA_CLIENT_ID = 'operator-app'
 export const ENTRA_NONCE = 'n-1'

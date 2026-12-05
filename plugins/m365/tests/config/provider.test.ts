@@ -4,7 +4,7 @@
  * requests and their headers), how its answers are normalised (partial deltas, guests, UTC,
  * removals, membership deltas), and how each of its failures steers the engine.
  */
-import { describe, expect, it, vi } from 'vitest'
+
 import {
   ConnectorAuthError,
   ConsentError,
@@ -12,15 +12,16 @@ import {
   type FetchLike,
   RetryLaterError,
   type SourceCtx,
-} from '@/plugins/connectors'
-import { clientCredentialsToken, graphGet, graphUrl, tokenRoles } from '../../graph'
+} from '@rocketflare/plugin-connectors/server'
+import { describe, expect, it, vi } from 'vitest'
+import { clientCredentialsToken, graphGet, graphUrl, tokenRoles } from '../../src/graph'
 import {
   m365Provider,
   toCalendarEvent,
   toDirectoryGroup,
   toDirectoryUser,
   userEmail,
-} from '../../provider'
+} from '../../src/provider'
 import { ENTRA_CLIENT_ID as CLIENT_ID, fakeEntra as fakeEntraFor } from '../entra-fixture'
 
 type Captured = { url: string; init: RequestInit | undefined }

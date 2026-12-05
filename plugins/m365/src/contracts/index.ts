@@ -11,10 +11,11 @@
  * `docs/CONNECTORS.md` → "Operator setup"). Both optional: without them the Connections card says
  * the deployment has no app, and an organisation may still bring its own.
  *
- * **This module never imports a composer at runtime** — see the kit's `plugins/CLAUDE.md`.
+ * **This module never imports a composer at runtime**: it is the contract unit every barrel reads.
  */
+
+import type { SharedPlugin } from '@rocketflare/kit-contracts/plugins/types'
 import { z } from 'zod'
-import type { SharedPlugin } from '../types'
 
 export const M365_ID = 'm365'
 
