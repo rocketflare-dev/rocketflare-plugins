@@ -1,0 +1,36 @@
+{
+  "$purpose": "This plugin release's package as it shipped, and the scaffold it lays into an app: read by `pnpm kit:verify` in every app that installs it. Generated: never edit it.",
+  "format": 1,
+  "hash": "sha256",
+  "plugin": {
+    "id": "m365",
+    "name": "@rocketflare/plugin-m365",
+    "version": "4.0.0"
+  },
+  "packages": {
+    "plugin-m365": {
+      "name": "@rocketflare/plugin-m365",
+      "version": "4.0.0",
+      "digest": "3d45ebdf5a66bb8514d5c33dcc7e20c21323d358e09c48c1befc06cbbcbde844",
+      "dependencies": {},
+      "devDependencies": {},
+      "files": {
+        "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
+        "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
+        "README.md": "2e34665354ecb3f80bf2d67d1bb3edf3fe338e57700791a7f0b70c3fe7253de9",
+        "package.json": "93c7cafe9c616b64496b3ba0060256b168ec4a0b6b30e83904b76e6595fe9c8c",
+        "plugin.json": "1ec5e51d8553eeb99e732a773100af93cbd15aad7554523bf5836a4b6d6f2093",
+        "src/contracts/index.ts": "ba9b2f977af3428bcaad7fa569293e693dd0fd84e2d9eb83c8b26329f22d9c8c",
+        "src/graph.ts": "3449d9a063ce8084dea7730d30cd1bb53951c04529b7fc9709d5f2d65ed0c444",
+        "src/provider.ts": "3fe318c91d709b084bcf11184012f4a6974b1268bbd00221065413cda814d138",
+        "src/registry.test-d.ts": "2ef6ecfa46210cbc86952dca2a0284a3663009d3fb384b8f242714fb03095e10",
+        "src/server.ts": "f8d0356e05b1b5487bf899262441ac3ec225457ad9e51fce70268f78545169d6",
+        "tests/api/m365.test.ts": "827dd3f575dbe2dddd64e775a801acc7ee3e11ea156f0f6a88c2ac482fc8863b",
+        "tests/config/provider.test.ts": "acbf53113d8c82103da8d5a16ff44df6c3601cdad2adf30d02abdb2fb7fae8dc",
+        "tests/entra-fixture.ts": "5c0c4d2305fe587c9a104804108cc1784154f5f0ca332a10f702b1e9d0787904",
+        "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
+      }
+    }
+  },
+  "scaffold": {}
+}

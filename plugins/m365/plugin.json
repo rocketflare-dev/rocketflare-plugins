@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "m365",
+  "label": "Microsoft 365",
+  "description": "Microsoft 365 for connectors: an admin consents once, and your app syncs the Entra ID directory and members' Outlook calendars, app-only.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-m365",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.29.0",
+  "scaffold": {
+    "files": [],
+    "tests": []
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": ["connectors"]
+  },
+  "uses": {
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "sessionCookieHeader",
+      "setupTestDatabase"
+    ]
+  },
+  "dependencies": {},
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [
+    {
+      "key": "M365_CLIENT_ID",
+      "secret": true
+    },
+    {
+      "key": "M365_CLIENT_SECRET",
+      "secret": true
+    }
+  ],
+  "workerExports": [],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": []
+}
