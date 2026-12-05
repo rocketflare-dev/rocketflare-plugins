@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "id": "freeagent",
+  "label": "FreeAgent",
+  "description": "Connect each organisation's FreeAgent company (UK accounting) and get its books mirrored into your app, for pages, agents and analytics.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-freeagent",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.48.0",
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/freeagent/api/**",
+      "apps/web/src/plugins/freeagent/ui/pages/**",
+      "apps/cli/src/plugins/freeagent/**"
+    ],
+    "tests": ["apps/web/src/plugins/freeagent/tests/api/routes/**"],
+    "assembly": {
+      "server": "apps/web/src/plugins/freeagent/server.ts",
+      "ui": "apps/web/src/plugins/freeagent/ui.ts",
+      "cli": "apps/cli/src/plugins/freeagent/index.ts"
+    }
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "neutralise",
+      "requireClient"
+    ],
+    "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/auth": ["definePublic"],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/jobs": [
+      "jobCtx",
+      "JobCtx",
+      "JobHandler",
+      "perTenantTask",
+      "TenantCronCtx"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/public": ["memberCan", "publicCtx", "PublicCtx"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "activityEvents",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret", "signState", "verifyState"],
+    "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginConfig"],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ApiError",
+      "ConfirmModal",
+      "EmptyState",
+      "formatDateTime",
+      "PageHeader",
+      "PaginationControls",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "SettingRow",
+      "showToast",
+      "SkeletonRows",
+      "timeAgo",
+      "usePermissions"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-sdk/units": ["extensions"],
+    "@rocketflare/kit-testkit/integration": [
+      "createExecutionContext",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "runCron",
+      "SCHEDULED_TASKS",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubs",
+      "TestEnv",
+      "waitOnExecutionContext"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"]
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": ["18 * * * *"],
+  "apiPrefixes": [],
+  "vars": [
+    {
+      "key": "FREEAGENT_CLIENT_ID",
+      "secret": true
+    },
+    {
+      "key": "FREEAGENT_CLIENT_SECRET",
+      "secret": true
+    },
+    {
+      "key": "FREEAGENT_ENVIRONMENT",
+      "example": "sandbox",
+      "secret": true
+    }
+  ],
+  "workerExports": [],
+  "skills": ["freeagent"],
+  "schema": {
+    "tables": [
+      "freeagent_connections",
+      "freeagent_sync_state",
+      "freeagent_bank_accounts",
+      "freeagent_bank_transactions",
+      "freeagent_explanations",
+      "freeagent_categories",
+      "freeagent_contacts",
+      "freeagent_bills",
+      "freeagent_invoices"
+    ],
+    "rlsExcluded": []
+  },
+  "migrations": [
+    "freeagent_connections — one row per tenant (unique tenant_id): environment, status, sealed refresh/access tokens, company, sync claim and last outcome; RLS policy",
+    "freeagent_sync_state — one updated_since cursor per (tenant, resource), unique; RLS policy",
+    "freeagent_bank_accounts / freeagent_bank_transactions / freeagent_explanations / freeagent_categories / freeagent_contacts / freeagent_bills / freeagent_invoices — the mirror, each unique on (tenant_id, url), money as numeric; RLS policies"
+  ]
+}
