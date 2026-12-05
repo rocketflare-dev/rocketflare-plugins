@@ -69,7 +69,7 @@ jobs:
     needs: kit
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/analytics", "plugins/guide"]'
+      plugin_subdirs: '["plugins/analytics"]'
       kit_ref: ${{ needs.kit.outputs.kit_ref }}
     # kit_repo: https://github.com/rocketflare-dev/rocketflare.git  # the default
     # secrets:
@@ -82,5 +82,5 @@ jobs:
   plugins-kit-main:
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search"]'
+      plugin_subdirs: '["plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide"]'
       kit_ref: main
