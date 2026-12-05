@@ -23,8 +23,10 @@ The `analytics` plugin adds a **semantic layer** to this app. It is built on
   `analytics_tenant_activity_daily_facts`.
 - **CLI**: `rocketflare analytics pages list | check-facts | refresh-facts`.
 
-The code lives in `apps/web/src/plugins/analytics/`. Its `CLAUDE.md` and the `CLAUDE.md` files in
-its folders are the reference; this skill and its siblings are the how-to.
+The engine is the package `packages/plugin-analytics/` (its `README.md` and the `CLAUDE.md` files
+in its folders are the reference); the app's own part (the dashboard routes, the pages, the example
+templates, the CLI commands) is under `apps/web/src/plugins/analytics/` and
+`apps/cli/src/plugins/analytics/`. This skill and its siblings are the how-to.
 
 ## Route to the right skill
 
@@ -46,9 +48,9 @@ its folders are the reference; this skill and its siblings are the how-to.
    - `TenantActivityDaily` (title "Daily Activity"): the fact-table cube (events and active users
      per day).
 
-   Plus any cube another installed plugin contributed. Read `apps/web/src/plugins/analytics/cubes/index.ts`
+   Plus any cube another installed plugin contributed. Read `packages/plugin-analytics/src/cubes/index.ts`
    and `pnpm plugin list` to see which plugins are installed.
-2. **Who can do what** (grants in `apps/web/src/plugins/analytics/index.ts`):
+2. **Who can do what** (grants in `packages/plugin-analytics/src/server.ts`):
    - Everyone in the organisation (owner, admin, support, member) may read dashboards and query
      cubes.
    - Owner, admin and support may create, edit, share, reset and delete dashboards.
@@ -92,7 +94,7 @@ or `rocketflare …` if the CLI is installed globally.
 | facts never refresh when deployed | the `15 * * * *` cron isn't in `[triggers]` of both tomls | add it, or run `pnpm provision cloudflare <env>` |
 | 401 on every cube call | not signed in, or the API key is wrong or revoked | `pnpm cli whoami`; create a new key |
 | 403 `no_tenant` | the session has no organisation selected | pick one at `/select-tenant` |
-| the build fails on `@nivo/heatmap` | the kit predates the `dev` block (below 0.50.0), or `dev.aliases` is missing from `apps/web/src/plugins/analytics/plugin.json` | upgrade the kit to 0.50.0 or later; restore the manifest with `pnpm plugin upgrade analytics --apply` |
+| the build fails on `@nivo/heatmap` | the kit predates the `dev` block (below 0.50.0), or `dev.aliases` is missing from `packages/plugin-analytics/plugin.json` | upgrade the kit to 0.50.0 or later; restore the manifest with `pnpm plugin upgrade analytics --apply` |
 
 ## Optional complement: the upstream drizzle-cube Claude Code plugin
 

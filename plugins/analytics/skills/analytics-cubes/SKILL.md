@@ -6,8 +6,8 @@ argument-hint: "[add-measure <Cube> | new-cube <table> | fact-table <name> | con
 
 # Cubes — define, extend and prove them
 
-Cubes live in `apps/web/src/plugins/analytics/cubes/`, one file per cube. They are registered in
-`cubes/index.ts` (`ANALYTICS_CUBES`, then `allCubes()`) and served per request by
+Cubes live in `packages/plugin-analytics/src/cubes/`, one file per cube. They are registered in
+`cubes/index.ts` (`ANALYTICS_CUBES`, then `allCubes(ctx)`, which adds every installed unit's) and served per request by
 `services/cube-api.ts`. **Read `cubes/CLAUDE.md` before you write anything.** `reference.md`
 beside this file has the drizzle-cube **0.12.2** API: measure and dimension types, join shapes and
 the event-stream metadata.
@@ -33,7 +33,7 @@ the event-stream metadata.
 import type { BaseQueryDefinition, Cube, QueryContext } from 'drizzle-cube/server'
 import { defineCube } from 'drizzle-cube/server'
 import { eq } from 'drizzle-orm'
-import { orders } from '../db/schema/orders'          // or '@/db/schema/kit' for a KIT table
+import { orders } from '../schema/orders'   // or '@rocketflare/kit-sdk/schema-symbols' for a KIT table
 import { tenantIdOf } from './security'
 
 export const ordersCube: Cube = defineCube('Orders', {   // name is the FIRST argument
@@ -94,8 +94,9 @@ nothing; admins are not narrowed. See `cubes/CLAUDE.md`.
 ## Mode: model a new table as a cube
 
 1. **The table must be tenant-scoped.** It carries `tenantRef()` and calls `tenantIsolation()`,
-   which RLS coverage enforces. If it's a kit table, import it from `@/db/schema/kit`. If it belongs
-   to this plugin, it is prefixed `analytics_` and lives under `db/schema/`. Otherwise it belongs to
+   which RLS coverage enforces. If it's a kit table, import it from
+   `@rocketflare/kit-sdk/schema-symbols`. If it belongs to this plugin, it is prefixed `analytics_`
+   and lives under `src/schema/`. Otherwise it belongs to
    another plugin: use **contribute**.
 2. Create `cubes/<name>.ts` in the shape above. Give it exactly one `primaryKey: true` dimension. For
    a junction table with no id, copy the synthetic-key trick in `cubes/tenant-users.ts`.
@@ -114,7 +115,7 @@ nothing; admins are not narrowed. See `cubes/CLAUDE.md`.
    funnel, flow and retention modes. Copy `cubes/activity-events.ts`.
 7. **Feature-gated?** If the cube belongs to a feature that may ship dark (D30), add it to
    `FEATURE_CUBES` in `cubes/index.ts`. It then disappears from `/meta` and the `analytics_*` MCP tools for tenants
-   without the feature. `allCubes()` stays complete, so the isolation test still proves its scoping.
+   without the feature. `allCubes(ctx)` stays complete, so the isolation test still proves its scoping.
 8. Run `pnpm typecheck`, then the tests, then check it appears in `/analytics/explore`.
 
 ## Mode: add a fact table (pre-aggregation)
@@ -154,7 +155,7 @@ strictly: a malformed contribution throws at startup, naming the contributing pl
 1. In the contributing plugin's server entry:
 
    ```ts
-   import { analyticsExtensions } from '@/plugins/analytics'
+   import { analyticsExtensions } from '@rocketflare/plugin-analytics/server'
    export const crmServer = {
      shared: crmShared,
      extensions: analyticsExtensions({
@@ -165,10 +166,10 @@ strictly: a malformed contribution throws at startup, naming the contributing pl
    } satisfies ServerPlugin<typeof crmShared>
    ```
 
-2. Declare the dependency in the contributing plugin's `rocketflare-plugin.json` as
+2. Declare the dependency in the contributing plugin's `plugin.json` as
    `"requires": { "plugins": ["analytics"] }`. Installing it without analytics is then refused, and
    plugin CI installs analytics first.
-3. The isolation case uses the `CubeIsolationCase` type (`apps/web/src/plugins/analytics/testing.ts`):
+3. The isolation case uses the `CubeIsolationCase` type (`@rocketflare/plugin-analytics/testing`):
    `{ cube, seed?(db, { tenantId, userId }), query, expect(rows, side) }`. `seed` runs once for
    each of the two tenants; `expect` must pass for tenant `'a'` and for tenant `'b'`.
 4. Namespacing: the contributed cube's tables are the contributing plugin's own (`crm_*`), and its
@@ -176,27 +177,27 @@ strictly: a malformed contribution throws at startup, naming the contributing pl
 
 ## Test
 
-The mandatory test is `apps/web/src/plugins/analytics/tests/api/cube-isolation.test.ts`. It:
+The mandatory test is `packages/plugin-analytics/tests/api/cube-isolation.test.ts`. It:
 - seeds two tenants;
-- runs every cube in `allCubes()` through the real `POST /cubejs-api/v1/load` as each tenant;
+- runs every cube in `allCubes(ctx)` through the real `POST /cubejs-api/v1/load` as each tenant;
 - asserts each tenant gets exactly its own rows;
 - checks that none of tenant B's ids appear in tenant A's results;
 - runs every dashboard-template portlet query.
 
-Its coverage assertion compares the case keys to `allCubes()`, so a new cube with no case fails.
+Its coverage assertion compares the case keys to `allCubes(ctx)`, so a new cube with no case fails.
 To add a case for a cube owned by this plugin, add it to the `cases` record in that file. For a
 contributed cube, use `cubeIsolationCases`.
 
 ```bash
 pnpm test:db:up
-pnpm web test:api        # every API project, including this plugin's tests
-pnpm web test:config     # includes all-templates.test.ts (template members exist in allCubes())
+TEST_SEALED_PACKAGES=plugin-analytics pnpm test api   # the API project, with this package's tests
 ```
 
-To run just this file:
+To run just this file (and `all-templates.test.ts`, which checks template members exist in
+`allCubes(ctx)`):
 
 ```bash
-cd apps/web && NODE_ENV=test pnpm exec dotenv -e .env.test -- vitest run --project api src/plugins/analytics/tests/api/cube-isolation.test.ts
+TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts
 ```
 
 **Success** is every case green in both directions. Then run the full gate before committing:
@@ -220,4 +221,4 @@ cd apps/web && NODE_ENV=test pnpm exec dotenv -e .env.test -- vitest run --proje
 - drizzle-cube docs, cube definitions: https://www.drizzle-cube.dev
 - drizzle-cube 0.12.2 types, checked against the published package (`npm pack drizzle-cube@0.12.2`: `dist/server/cube-utils.d.ts` `defineCube(name, definition)`, `dist/server/types/cube.d.ts` `Measure.filters: Array<(ctx) => SQL>`, `CubeJoin`): https://www.npmjs.com/package/drizzle-cube/v/0.12.2
 - Upstream skill this adapts (MIT, generic syntax corrected above): https://github.com/cliftonc/drizzle-cube-plugin/blob/main/skills/dc-cube-definition/SKILL.md
-- This app: `apps/web/src/plugins/analytics/cubes/CLAUDE.md`, `services/fact-tables/CLAUDE.md`, `extensions.ts`, `testing.ts`
+- This app: `packages/plugin-analytics/src/cubes/CLAUDE.md`, `services/fact-tables/CLAUDE.md`, `extensions.ts`, `testing.ts`

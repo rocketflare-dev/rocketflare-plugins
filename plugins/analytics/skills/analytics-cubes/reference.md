@@ -86,4 +86,4 @@ Built in `services/cube-api.ts` → `buildSecurityContext(ctx.detached())`:
   `read Analytics`; row filtering is by tenant (and by group, where you choose to).
 
 Sources: https://www.npmjs.com/package/drizzle-cube/v/0.12.2 · https://www.drizzle-cube.dev ·
-`apps/web/src/plugins/analytics/cubes/{CLAUDE.md,security.ts}`
+`packages/plugin-analytics/src/cubes/{CLAUDE.md,security.ts}`
