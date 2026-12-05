@@ -76,7 +76,7 @@ the same cubes in Explore or through the API. To hide rows, the cube itself has 
    `DashboardConfig` (a type from `drizzle-cube/client`). Copy `tenant-overview.ts` as a starting
    point. Templates are **pure data**: no drizzle and no schema imports, because the browser imports
    the registry. They are the plugin's EXAMPLES (scaffold): they reach the engine only through the
-   `analytics:dashboardTemplates` extension key the plugin contributes to from `api/mount.ts`.
+   `analytics:dashboardTemplates` extension key the app's assembly (`server.ts`) contributes to.
 2. Register it in that folder's `index.ts` as a `DashboardTemplate`:
    `{ key, name, description, order, isDefault?, feature?, config }`.
    - `key` is also the page slug.
@@ -97,7 +97,7 @@ the same cubes in Explore or through the API. To hide rows, the cube itself has 
    - `showSummary` is only for line and area charts. Don't use the deprecated `stacked` flag; use
      `displayConfig.stackType`.
    - Every `dashboardFilterMapping` id must be a filter the dashboard declares.
-   - Every `Cube.member` in a portlet query must exist in `allCubes()`.
+   - Every `Cube.member` in a portlet query must exist in `allCubes(ctx)`.
 4. **Dates.** Declare ONE universal time filter and map it to the time-series portlets:
    ```ts
    filters: [{ id: 'time-filter', label: 'Date Range', isUniversalTime: true,
@@ -111,9 +111,11 @@ the same cubes in Explore or through the API. To hide rows, the cube itself has 
    Explore use drizzle-cube's newer `analysisConfig` object, which renders the same way. Don't
    convert a template to `analysisConfig`, or the template test can't read its query.
 6. **Verify:**
-   - `pnpm web test:config` runs the layout rules.
-   - `pnpm web test:api` runs every portlet query against Postgres (in `cube-isolation.test.ts`),
-     and each must return rows for a seeded organisation.
+   - `TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/all-templates.test.ts`
+     runs the layout rules.
+   - `TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts`
+     runs every portlet query against Postgres, and each must return rows for a seeded
+     organisation.
    - Then open `/analytics` in a fresh organisation, or **Recreate templates** in your own, and check
      it by eye in light and dark themes.
 
@@ -133,7 +135,7 @@ Chart type cheat-sheet, as used in this app:
 
 The endpoints are under `/api/analytics`, authenticated with the same cookie or
 `Authorization: Bearer <API key>` as everything else. See `analytics-queries` for making a key.
-Responses are the shared contracts in `@rocketflare/shared/plugins/analytics/index`.
+Responses are the contracts in `@rocketflare/plugin-analytics/contracts`.
 
 | Call | Who | Body and notes |
 |---|---|---|
