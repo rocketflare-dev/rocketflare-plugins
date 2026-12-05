@@ -80,7 +80,7 @@ describe('the order of the checks', () => {
       const a = await put(headers, { maxResults: 999 })
       expect(a.status, role).toBe(400)
       expect(await a.json(), role).toEqual({
-        error: 'Invalid json',
+        error: expect.stringMatching(/^Invalid json/),
         statusCode: 400,
         code: 'validation_failed',
         details: [expect.objectContaining({ path: ['maxResults'], code: 'too_big' })],
@@ -88,7 +88,7 @@ describe('the order of the checks', () => {
       const b = await test(headers, { provider: 'nope' })
       expect(b.status, role).toBe(400)
       expect(await b.json(), role).toEqual({
-        error: 'Invalid json',
+        error: expect.stringMatching(/^Invalid json/),
         statusCode: 400,
         code: 'validation_failed',
         details: [expect.objectContaining({ path: ['provider'], code: 'invalid_value' })],

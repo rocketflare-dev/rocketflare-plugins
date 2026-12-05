@@ -30,7 +30,7 @@
       "apps/cli/src/plugins/web-knowledge/index.ts": "1dbe7bc08096dd4d37b80282755f0cc73b0077d7cf4cef33a6172e6d59e20dae",
       "apps/web/src/plugins/web-knowledge/api/mount.ts": "213b3ad017030702ac685b09cdb611471be67e226df0471ebb9fd92ec5941a9b",
       "apps/web/src/plugins/web-knowledge/api/routes.ts": "da73049033b2e59992ed07c774e8bbe607a60a054c3219df9dbeb5a3ff42e57e",
-      "apps/web/src/plugins/web-knowledge/tests/api/routes/web-knowledge-order.test.ts": "626b1d29d6430962c9edbd920b6e10f922c779b77315713170a14c72bb315084",
+      "apps/web/src/plugins/web-knowledge/tests/api/routes/web-knowledge-order.test.ts": "11ec79e81dd447e2676711d1612fec512645c6c9fa726afa2262613058d63b07",
       "apps/web/src/plugins/web-knowledge/tests/api/routes/web-knowledge.test.ts": "dcf25315883f9685331d0db592132d56f1a9aed885db3a316e06c8e3c97e0cec",
       "apps/web/src/plugins/web-knowledge/tests/ui/routes/web-search-settings.test.tsx": "bc0abecebfd64ec99b75ea4dde34805b64aca288d60401cc554d76f17dee3be9",
       "apps/web/src/plugins/web-knowledge/ui/pages/WebSearchSettings.tsx": "bc647570b7fa5ce40b64f31a1a1b98b0b3469b9c5f0eebb7bea82ad8d09adf04",
