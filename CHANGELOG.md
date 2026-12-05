@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## web-knowledge 3.18.1 — 2026-12-05
+
+The plugin's order tests (`tests/api/routes/web-knowledge-order.test.ts`) match the start of the kit's validation message (`Invalid json…`) instead of the whole string. Kit 1.0 names the failing fields in that message; the tests now pass on 0.52.x and on 1.0. No behaviour change.
+[Porting note](plugins/web-knowledge/docs/upgrades/3.18.1.md).
+
 ## analytics 3.18.0 — 2026-12-02
 
 The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration.
