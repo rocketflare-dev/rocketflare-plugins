@@ -11,7 +11,7 @@
     "plugin-inbox": {
       "name": "@rocketflare/plugin-inbox",
       "version": "4.0.0",
-      "digest": "29c242af2ffdedf7b5de7317ee36f2b962f8407aa4e6fd155c6f1bca60c62436",
+      "digest": "b2e047e482e0c19718104180b2a627a6f1108850bc166b87b73b3c59bfc75c39",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -43,7 +43,7 @@
         "src/services/knowledge.ts": "9f9e6885b640d28b8a2271eca471dd8aa8a1d1d9591c23b867d466d12f35dbe7",
         "src/services/parse.ts": "a80411351689b98ff0a9c31a902475cd0cee9d1dd72f9d0be02a1f13deed29fa",
         "src/services/receive.ts": "a4d797f0c0ad92395c02c15148756a18918490ec5fa53ac6d9bef55b9d0319bf",
-        "src/services/requests.ts": "d3e1837f9c83e6528c2e56e48640ce33e59d77803772eca38e52d7a95d354f52",
+        "src/services/requests.ts": "cf1e5c95e5bbb941999e76767471730b7f0ff95ee41890bf78620491c5a3f2e4",
         "src/services/rules.ts": "38b050093efb497249f8db680d542f1ce9e4c1c26b84f6514ace636a6f73557c",
         "src/services/settings.ts": "5e7e732c418be3b6f66c97392ab6ace95407d242ed29cc7e9d8a8e18b0d9d675",
         "src/tools/inbox-tools.ts": "14e5c93026858d18c2611326a7a1533683137089e09c67dbde14de170a88521e",

@@ -123,7 +123,9 @@ export async function inboxMessageAs(ctx: RequestCtx, rawId: string): Promise<In
     .select()
     .from(inboxAttachments)
     .where(and(eq(inboxAttachments.tenantId, ctx.tenantId), eq(inboxAttachments.messageId, row.id)))
-    .orderBy(inboxAttachments.createdAt)
+    // One message's attachments are written in one transaction, so `createdAt` ties: the filename,
+    // then the id, keep the order stable from one read to the next.
+    .orderBy(inboxAttachments.createdAt, inboxAttachments.filename, inboxAttachments.id)
   const forwardedIds = [
     ...new Set(attachments.flatMap(a => (a.expandedMessageId ? [a.expandedMessageId] : []))),
   ]
