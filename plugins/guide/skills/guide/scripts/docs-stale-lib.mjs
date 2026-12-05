@@ -62,7 +62,9 @@ function mergeChanges(changes) {
 export function checkDocs(git, opts) {
   const files = git.listFiles()
   const docs = files
-    .filter(f => f.startsWith(GUIDE_PREFIX) && opts.content.isGuidePagePath(f.slice(GUIDE_PREFIX.length)))
+    .filter(
+      f => f.startsWith(GUIDE_PREFIX) && opts.content.isGuidePagePath(f.slice(GUIDE_PREFIX.length))
+    )
     .sort()
   const errors = []
   const stale = []
@@ -81,7 +83,11 @@ export function checkDocs(git, opts) {
     const sources = data.sources
     const verified = typeof data.verified === 'number' ? String(data.verified) : data.verified
     const bad = []
-    if (!Array.isArray(sources) || sources.length === 0 || !sources.every(s => typeof s === 'string' && s))
+    if (
+      !Array.isArray(sources) ||
+      sources.length === 0 ||
+      !sources.every(s => typeof s === 'string' && s)
+    )
       bad.push('sources')
     if (typeof verified !== 'string' || verified.length < 7) bad.push('verified')
     if (bad.length > 0) {
@@ -130,10 +136,15 @@ export function formatReport(report, { quiet = false, label = 'User guide' } = {
   if (quiet && stale.length === 0 && errors.length === 0) return ''
   const lines = []
   if (report.mode === 'changed' && stale.length > 0) {
-    lines.push(`${label}: these pages describe code you changed — run /guide sync before committing:`)
-    for (const s of stale) for (const f of s.files) lines.push(`  ${s.doc} ← ${f.path} (${stat(f)})`)
+    lines.push(
+      `${label}: these pages describe code you changed — run /guide sync before committing:`
+    )
+    for (const s of stale)
+      for (const f of s.files) lines.push(`  ${s.doc} ← ${f.path} (${stat(f)})`)
   } else if (stale.length > 0) {
-    lines.push(`${label}: ${stale.length} stale page(s) — their sources changed after \`verified\`:`)
+    lines.push(
+      `${label}: ${stale.length} stale page(s) — their sources changed after \`verified\`:`
+    )
     for (const s of stale) {
       lines.push('', `${s.doc}  (verified ${s.verified})`)
       const width = Math.max(...s.files.map(f => f.path.length))
@@ -171,7 +182,10 @@ export function hookMessage(report, { label = 'User guide', color = false } = {}
   if (report.stale.length > 0) {
     return `${name} may be stale — you changed functionality it describes. Run ${cmd} to sweep it before you commit.`
   }
-  if (report.errors.length > 0 && report.errors.every(e => e.message.endsWith(`: ${SEED_VERIFIED}`))) {
+  if (
+    report.errors.length > 0 &&
+    report.errors.every(e => e.message.endsWith(`: ${SEED_VERIFIED}`))
+  ) {
     return `${name} still holds the starter pages nobody has checked against this app. Run ${color ? `${ANSI.yellow}/guide init${ANSI.reset}` : '/guide init'} to write it from the code.`
   }
   if (report.errors.length > 0) {

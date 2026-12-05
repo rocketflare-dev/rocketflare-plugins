@@ -53,7 +53,8 @@ jobs:
             | sort -V > "$RUNNER_TEMP/kit-tags.txt"
           newest="$(tail -n 1 "$RUNNER_TEMP/kit-tags.txt")"
           if [ -z "$newest" ]; then echo "::error::the kit has no X.Y.Z release tag"; exit 1; fi
-          for manifest in plugins/*/rocketflare-plugin.json; do
+          for manifest in plugins/*/rocketflare-plugin.json plugins/*/plugin.json; do
+            [ -f "$manifest" ] || continue
             floor="$(node -p "require('./$manifest').minKit ?? ''")"
             if ! grep -qxF "$floor" "$RUNNER_TEMP/kit-tags.txt"; then
               echo "::error file=$manifest::minKit '$floor' is not a released kit version (newest is $newest)"
@@ -68,8 +69,18 @@ jobs:
     needs: kit
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/analytics", "plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/guide", "plugins/global-search"]'
+      plugin_subdirs: '["plugins/analytics", "plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search"]'
       kit_ref: ${{ needs.kit.outputs.kit_ref }}
     # kit_repo: https://github.com/rocketflare-dev/rocketflare.git  # the default
     # secrets:
     #   kit_token: ${{ secrets.KIT_READ_TOKEN }}   # only if the kit repository is private
+
+  # **The kit-1.0 leg.** A plugin converted to a package (`plugin.json` beside `package.json`, on
+  # `@rocketflare/kit-sdk`) installs only on the unreleased 1.0 kit, so it is proved against kit
+  # `main` until 1.0.0 is tagged, and is listed here rather than above. Move each plugin here as it
+  # converts; once 1.0.0 is tagged the leg above covers them all and this one goes.
+  plugins-kit-main:
+    uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
+    with:
+      plugin_subdirs: '["plugins/guide"]'
+      kit_ref: main
