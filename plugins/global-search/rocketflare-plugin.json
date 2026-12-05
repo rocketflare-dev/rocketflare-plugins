@@ -99,7 +99,7 @@
     "hashes": {
       "apps/web/src/plugins/global-search/api/mount.ts": "d12eef3da00b2d8530eab69c505b9a2e54111d272668276d87d18cd081af8d73",
       "apps/web/src/plugins/global-search/api/router.ts": "42b27632d2ee8c1fce01f92a425627d427c746783d72bf44d819998f5ac9c111",
-      "apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts": "4e7a434bb86951261312b5a0b41809d1848f4c806f5a83c1e695deadb3cf8c59",
+      "apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts": "e068224de458829de57231dc32fc5d0974df639d20363195bc58324078384a84",
       "apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "a45ec74f7f4b457d8000f83b0ab24d08cb5811da8bc45fa56c04059ef2eb33c0",
       "apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "523db2d565ccd6a0ab4f1e21e2a0bfd3ee5fcc8eaf6f8f7578ab3ba164966f8e",
       "apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "3115d6c2f7ad0603fd477a3f45e82a20e42673bf007eac9d8ebfa4724080a620",

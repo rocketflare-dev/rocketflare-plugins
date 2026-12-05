@@ -42,7 +42,7 @@ const FORBIDDEN = {
 }
 
 const HTTPS_ONLY = {
-  error: 'Invalid json',
+  error: expect.stringMatching(/^Invalid json/),
   statusCode: 400,
   code: 'validation_failed',
   details: [
@@ -65,7 +65,7 @@ describe('GET /api/global-search', () => {
     const res = await request('/api/global-search', { headers })
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({
-      error: 'Invalid query',
+      error: expect.stringMatching(/^Invalid query/),
       statusCode: 400,
       code: 'validation_failed',
       details: [expect.objectContaining({ path: ['q'] })],

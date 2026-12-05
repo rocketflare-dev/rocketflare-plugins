@@ -81,7 +81,7 @@
     "hashes": {
       "apps/web/src/plugins/guide/api/mount.ts": "d233b5373fcb53addc6417de8925faa5d867c151956e4a8968d48be4523880d7",
       "apps/web/src/plugins/guide/api/routes.ts": "b68f8e447e0b010d49933a15c2c21e57ab8beb4e767aebbc534d263f63c26ae9",
-      "apps/web/src/plugins/guide/tests/api/routes/guide.test.ts": "059ff076030bb6112fc11626cb90b9140e179a84dbaf882004f152823ccccfba",
+      "apps/web/src/plugins/guide/tests/api/routes/guide.test.ts": "f00a202833851aa468613329939c041e67b55fe4438c54e9b327c6b8e73245ca",
       "apps/web/src/plugins/guide/ui/pages/GuideReader.tsx": "4e3a628a0c593941fba6d887bac00da4e80ac7e5be3093e93ca5e4f101225255",
       "apps/web/src/plugins/guide/ui/pages/GuideSearch.tsx": "4571e5305bc2acebce0d2817a5635583e8fecf7ffad7a5e22af81e78c3d41a9c",
       "apps/web/src/plugins/guide/ui/pages/GuideToc.tsx": "0bbd80d9d39fb43ccd7f1d26971423a3eeff6f76a04a04b286dbed344fc3c2c3",

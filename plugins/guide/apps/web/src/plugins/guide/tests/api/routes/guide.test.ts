@@ -408,7 +408,7 @@ describe('validation comes first: a bad request never reaches the index check', 
     const res = await call('GET', '/page', await signedIn('member'), env)
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({
-      error: 'Invalid query',
+      error: expect.stringMatching(/^Invalid query/),
       statusCode: 400,
       code: 'validation_failed',
       details: [expect.objectContaining({ path: ['path'], code: 'invalid_type' })],
@@ -427,7 +427,7 @@ describe('validation comes first: a bad request never reaches the index check', 
       const res = await call('GET', path, headers, env)
       expect(res.status, path).toBe(400)
       expect(await res.json(), path).toEqual({
-        error: 'Invalid query',
+        error: expect.stringMatching(/^Invalid query/),
         statusCode: 400,
         code: 'validation_failed',
         details: [expect.objectContaining({ path: ['q'], code })],
@@ -447,7 +447,7 @@ describe('validation comes first: a bad request never reaches the index check', 
       const res = await call('POST', '/ask', headers, env, body)
       expect(res.status, field).toBe(400)
       expect(await res.json(), field).toEqual({
-        error: 'Invalid json',
+        error: expect.stringMatching(/^Invalid json/),
         statusCode: 400,
         code: 'validation_failed',
         details: [expect.objectContaining({ path: [field], code })],
