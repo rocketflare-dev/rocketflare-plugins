@@ -1,0 +1,71 @@
+{
+  "$purpose": "This plugin release's package as it shipped, and the scaffold it lays into an app: read by `pnpm kit:verify` in every app that installs it. Generated: never edit it.",
+  "format": 1,
+  "hash": "sha256",
+  "plugin": {
+    "id": "inbox",
+    "name": "@rocketflare/plugin-inbox",
+    "version": "4.0.0"
+  },
+  "packages": {
+    "plugin-inbox": {
+      "name": "@rocketflare/plugin-inbox",
+      "version": "4.0.0",
+      "digest": "dd99d9ae9af8ca8f048534c775153c0f6fe3853ad57085d5ceb5caabffbb2eb7",
+      "dependencies": {},
+      "devDependencies": {},
+      "files": {
+        "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
+        "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
+        "README.md": "d0fabc6b89e59b62af0c0405ff5ef26bd44b26aed42c24b700b7e16bf6741b42",
+        "package.json": "05eaaf86bdcb5d23e037faafe7d5051ed3d893a76f0f9f93d1db07fc71579baa",
+        "plugin.json": "47df45733ccca569de8d712dfc6eb550ef073b9ec32a72ea330af45196233dd7",
+        "scaffold/apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",
+        "scaffold/apps/web/src/plugins/inbox/api/routes.ts": "5385c9a06540dc4d2ffe68a3807225902b5ecfacb0129179ed02f0a0970ae19c",
+        "scaffold/apps/web/src/plugins/inbox/server.ts": "a1e380396bf5d68ebf6efc867b158ad4ca2de7b12864f60889e66953c4fbd106",
+        "scaffold/apps/web/src/plugins/inbox/tests/api/routes/forwarded.test.ts": "75a919fd8c31fd77ac09b05a1e1c5608c643c0a59ede2b2fe07ce83ef2083d6e",
+        "scaffold/apps/web/src/plugins/inbox/tests/api/routes/inbox-order.test.ts": "518187f3d81196ca60d87d14803f3253d5722dbb1b1f11ecdc1a2e924ec35ad3",
+        "scaffold/apps/web/src/plugins/inbox/tests/api/routes/inbox.test.ts": "c782c963c4770838fbd76ffb8ee7d77714f124dd9fb7c3c8b30519eb22fa42ce",
+        "scaffold/apps/web/src/plugins/inbox/tests/api/routes/sender-trust.test.ts": "71f0d06dd3e7f9297add8cdb24ccab2986ca7cc64c07d9171adfebc622b32d5b",
+        "scaffold/apps/web/src/plugins/inbox/ui.ts": "2d158c465495ed2aba34acb96c58f415ce1980269a94cc28dd60468dd3add2c4",
+        "scaffold/apps/web/src/plugins/inbox/ui/pages/InboxPage.tsx": "d47e5641dabd7bca6325e347b54636750dceeac092d2a0dad7a548cd388e5738",
+        "scaffold/apps/web/src/plugins/inbox/ui/pages/InboxSettings.tsx": "8435ca67a414a4b96b5475784252c36c7116c1791ccd88cd65bb4a5b88a50cfa",
+        "skills/inbox/SKILL.md": "6d6bf6dbb439fc3823fcfec43362d6dbda17656f0678d83a48f715ce31d78430",
+        "src/contracts/index.ts": "6cfe9aa0b9af9e622d109764709730b52bfd781e79d49f7fa1025eb6d82395fe",
+        "src/gated.ts": "56776361969be413215798e9ac20d22806cf400686dfc2dedfe0f54b05ad6e13",
+        "src/jobs/parse.ts": "a6a539bddd15dfc34224dbc23a1e86cf5c56fa914d7afdd9ab495b0862f5aad9",
+        "src/public.ts": "e85b5b1816c3dc4f24c603270bd4226e3b27213619b011ca61a21a82e00ded11",
+        "src/registry.test-d.ts": "e24e69b35a8e045c360646ab00d96cdc01fb7c65615f26569a064f4c216203e3",
+        "src/schema/inbox.ts": "a051feead61cd84f106ae39dff7ac423fb5770ebf6b639b4e1b1d2e8f0855087",
+        "src/schema/index.ts": "4ff9da95b8e070f0f6927971b83ece887269265103df37c81cebd880940bedf5",
+        "src/server.ts": "30578066b70f14c684c42d39a0dba6cb7a972172ecbba56d595dc267158d5986",
+        "src/services/forwarded.ts": "f2bb3cccaf5eeb32224ec539d9f1e966792594a3e1079b8d37d975ab04346f11",
+        "src/services/knowledge.ts": "9f9e6885b640d28b8a2271eca471dd8aa8a1d1d9591c23b867d466d12f35dbe7",
+        "src/services/parse.ts": "a80411351689b98ff0a9c31a902475cd0cee9d1dd72f9d0be02a1f13deed29fa",
+        "src/services/receive.ts": "a4d797f0c0ad92395c02c15148756a18918490ec5fa53ac6d9bef55b9d0319bf",
+        "src/services/requests.ts": "d3e1837f9c83e6528c2e56e48640ce33e59d77803772eca38e52d7a95d354f52",
+        "src/services/rules.ts": "38b050093efb497249f8db680d542f1ce9e4c1c26b84f6514ace636a6f73557c",
+        "src/services/settings.ts": "5e7e732c418be3b6f66c97392ab6ace95407d242ed29cc7e9d8a8e18b0d9d675",
+        "src/tools/inbox-tools.ts": "14e5c93026858d18c2611326a7a1533683137089e09c67dbde14de170a88521e",
+        "src/ui/hooks/useInbox.ts": "1031bfdc92ebe2f4702e8e0c0577989d986f03b1bb85ba7c0c2f78329f7d1086",
+        "src/ui/index.ts": "13625640425647df3877e511fec32210bb21be4d708e936353eb539376cb1b8a",
+        "src/ui/public.ts": "396083374cee97fdaa27c4ac7a9a35ba5587a068a64b7fba5c16de3df9afbda3",
+        "src/ui/query-keys.ts": "6983dea428d31b93b67f5c6851ae456a4e11795d2946b971e2d978712b0a43a4",
+        "tests/config/rules.test.ts": "82c977989d662c2c2130deca3ee721c35db1f440089a6571a5d530570691d18c",
+        "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
+      }
+    }
+  },
+  "scaffold": {
+    "apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",
+    "apps/web/src/plugins/inbox/api/routes.ts": "5385c9a06540dc4d2ffe68a3807225902b5ecfacb0129179ed02f0a0970ae19c",
+    "apps/web/src/plugins/inbox/server.ts": "a1e380396bf5d68ebf6efc867b158ad4ca2de7b12864f60889e66953c4fbd106",
+    "apps/web/src/plugins/inbox/tests/api/routes/forwarded.test.ts": "75a919fd8c31fd77ac09b05a1e1c5608c643c0a59ede2b2fe07ce83ef2083d6e",
+    "apps/web/src/plugins/inbox/tests/api/routes/inbox-order.test.ts": "518187f3d81196ca60d87d14803f3253d5722dbb1b1f11ecdc1a2e924ec35ad3",
+    "apps/web/src/plugins/inbox/tests/api/routes/inbox.test.ts": "c782c963c4770838fbd76ffb8ee7d77714f124dd9fb7c3c8b30519eb22fa42ce",
+    "apps/web/src/plugins/inbox/tests/api/routes/sender-trust.test.ts": "71f0d06dd3e7f9297add8cdb24ccab2986ca7cc64c07d9171adfebc622b32d5b",
+    "apps/web/src/plugins/inbox/ui.ts": "2d158c465495ed2aba34acb96c58f415ce1980269a94cc28dd60468dd3add2c4",
+    "apps/web/src/plugins/inbox/ui/pages/InboxPage.tsx": "d47e5641dabd7bca6325e347b54636750dceeac092d2a0dad7a548cd388e5738",
+    "apps/web/src/plugins/inbox/ui/pages/InboxSettings.tsx": "8435ca67a414a4b96b5475784252c36c7116c1791ccd88cd65bb4a5b88a50cfa"
+  }
+}
