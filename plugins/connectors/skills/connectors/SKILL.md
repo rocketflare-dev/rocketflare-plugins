@@ -11,7 +11,7 @@ this app. After one admin consent, the directory (people, groups, memberships) a
 calendars of people who are **members of this app** sync every hour, app-only — nobody else
 signs in to anything. It is **not login**: signing in with Microsoft is the kit's own auth and a
 different app registration entirely (keep them separate). Design: `docs/CONNECTORS.md` in the kit;
-the plugin's rules: `apps/web/src/plugins/connectors/CLAUDE.md`.
+the plugin's rules: `packages/plugin-connectors/README.md`.
 
 There are two people in this story, and you coach each one differently:
 

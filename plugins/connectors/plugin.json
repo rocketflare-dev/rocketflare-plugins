@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "id": "connectors",
+  "label": "Connectors",
+  "description": "Organisation-level connections to your customers' workplace tools: an admin connects once, and the directory and members' calendars sync into your app.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-connectors",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.48.0",
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/connectors/api/**",
+      "apps/web/src/plugins/connectors/ui/pages/**",
+      "apps/web/src/plugins/connectors/ui/routes.ts",
+      "apps/cli/src/plugins/connectors/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/connectors/tests/api/routes/**",
+      "apps/web/src/plugins/connectors/tests/ui/routes/**"
+    ],
+    "assembly": {
+      "server": "apps/web/src/plugins/connectors/server.ts",
+      "ui": "apps/web/src/plugins/connectors/ui.ts",
+      "cli": "apps/cli/src/plugins/connectors/index.ts"
+    }
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliError",
+      "CliPlugin",
+      "CommandContext",
+      "EXIT_ERROR",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
+    "@rocketflare/kit-contracts/plugins/api": [
+      "FeatureDefinition",
+      "JobOf",
+      "paginatedResponse",
+      "paginationQuerySchema"
+    ],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/auth": ["requireFeature"],
+    "@rocketflare/kit-sdk/db": ["allTables", "isUniqueViolation", "transaction"],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": [
+      "createRouter",
+      "pageWindow",
+      "requestCtx",
+      "RequestCtx",
+      "validate"
+    ],
+    "@rocketflare/kit-sdk/jobs": [
+      "jobCtx",
+      "JobCtx",
+      "JobHandler",
+      "JobInput",
+      "perTenantTask",
+      "TenantCronCtx"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/public": ["memberCan", "publicCtx", "PublicCtx"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret", "signState", "verifyState"],
+    "@rocketflare/kit-sdk/types": [
+      "Database",
+      "KitConfig",
+      "KitSchema",
+      "PluginConfig",
+      "PluginContext",
+      "PluginLogger"
+    ],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ConfirmModal",
+      "EmptyStateCard",
+      "formatDateTime",
+      "LoadingIndicator",
+      "PageHeader",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "showToast",
+      "timeAgo",
+      "usePermissions"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-testkit/integration": [
+      "createExecutionContext",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "jsonResponse",
+      "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "makeUser",
+      "renderWithProviders",
+      "request",
+      "requestBody",
+      "rulesFor",
+      "runCron",
+      "SCHEDULED_TASKS",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubFetch",
+      "stubs",
+      "waitOnExecutionContext"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx"]
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "@testing-library/react": "^16.3.3",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": ["17 * * * *"],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "skills": ["connectors"],
+  "schema": {
+    "tables": [
+      "connectors_installations",
+      "connectors_connections",
+      "connectors_sync_cursors",
+      "connectors_directory_users",
+      "connectors_directory_groups",
+      "connectors_group_members",
+      "connectors_calendar_events"
+    ],
+    "rlsExcluded": []
+  },
+  "migrations": [
+    "connectors_installations — one row per tenant per provider: status, app mode, sealed BYO secret, external tenant id, granted scopes; RLS policy",
+    "connectors_connections — whose data a cursor reads (the organisation '*', one per mailbox, later one per user), sealed access-token cache; RLS policy",
+    "connectors_sync_cursors — one per (connection, resource): opaque provider cursor, pass generation, DB claim; RLS policy",
+    "connectors_directory_users / connectors_directory_groups / connectors_group_members — the synced directory, cascading from the installation; RLS policies",
+    "connectors_calendar_events — synced events per mailbox, owner-visible; RLS policy"
+  ]
+}
