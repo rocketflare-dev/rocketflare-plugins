@@ -1,0 +1,61 @@
+{
+  "$purpose": "This plugin release's package as it shipped, and the scaffold it lays into an app: read by `pnpm kit:verify` in every app that installs it. Generated: never edit it.",
+  "format": 1,
+  "hash": "sha256",
+  "plugin": {
+    "id": "issue-reports",
+    "name": "@rocketflare/plugin-issue-reports",
+    "version": "4.0.0"
+  },
+  "packages": {
+    "plugin-issue-reports": {
+      "name": "@rocketflare/plugin-issue-reports",
+      "version": "4.0.0",
+      "digest": "432b95b623ac30f36829142c504ee96c095160408cf85c38eec963e4dbfecae5",
+      "dependencies": {},
+      "devDependencies": {},
+      "files": {
+        "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
+        "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
+        "README.md": "2844a173228e0fb8195a9df07f754cd72610a4df54cb42e56b3022797108d92b",
+        "package.json": "48a1c98162ff6bf13b8f05909ba7fe264d0f961b38060ef256ce1c5bae34c4c7",
+        "plugin.json": "e40d9155cba6dce33fb6cee6d739891600272361ae0dc3802cc6e813bed420e0",
+        "scaffold/apps/web/src/plugins/issue-reports/api/router.ts": "dd55d670dd972a93689994a8621c294ff10a85ebf6a23c386b12b2f5c7955dcd",
+        "scaffold/apps/web/src/plugins/issue-reports/server.ts": "f8937b72ba3a4a8f1c591ba39fa2ea0f75c0f16ce7a38d06f66311df9053807a",
+        "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
+        "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
+        "scaffold/apps/web/src/plugins/issue-reports/ui.ts": "8c0073a33d667b46e27f39a0e8290797a34b0c548ecf4c1dba16154456444efd",
+        "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "41ea84488358c7a16ccc61b26707fbea9e2443a9150ba06a7c39772a1ae477f1",
+        "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "c9fa900ad20dcb109f72e95faff5a3a0e73ea4efed5ff060e0775ac1c7f1437c",
+        "src/agent/refine.ts": "565584b6230c8048886a3aaa05f5320a9d6b1a60825663a78d4497b741203b7a",
+        "src/contracts/index.ts": "9a58baea50733474295a3fb587e74555242749d9d42007ff7817a1786dfaf6b6",
+        "src/prompts.ts": "2dbec283a5ac9ee00a9821f39911e09601935a7bd4553c5aa7f8e4f40455b8ce",
+        "src/public.ts": "c3a4fdeb5434a2efa15a8428306538f1eca51c809aadbea540b0b5753c8e395f",
+        "src/registry.test-d.ts": "f36855fd7f74d47613a79620ecb6adeab5c0b4a1b16c5b48949db10ca4d6749c",
+        "src/server.ts": "c7bb73678843b80dddb366443d3a2c5693acd4630b0e1e408a853b492da3a3e5",
+        "src/services/github.ts": "c79be56af460178a8d2e8942a346cb5e42b4aea215b979469bd733885bc21eb8",
+        "src/services/issue-body.ts": "c1265227d9a0316e13f98e9b893e9fcfe8ca7a559da70a882ab2378056806509",
+        "src/services/status.ts": "2b7f1c4fda42406b37123add5058835c93deb2d8d00763cfe013ac5d6c8953d3",
+        "src/ui/components/ReportParts.tsx": "c7c7176d62035c960826dba395cf54309792a295d863ee8af215747d9986541b",
+        "src/ui/hooks/useIssueReports.ts": "c21be05939bd7d4b915426be25de9e5774203c1e1dcf795875b746b9ecf8951e",
+        "src/ui/index.ts": "0b07c338b453d3a3dc30b804401d26313e0f90f3e049ff5a284792d7bbd82e4f",
+        "src/ui/lib/conversation.ts": "986101c87374fc0c6d72f1bd7af535fdd6f6daeb188b1c66ae9221d8c2cf2116",
+        "src/ui/public.ts": "6fb5a3a7c9e66dbc67945941a8ee09b72be63de8fdede71ebdf89e652fb170ce",
+        "src/ui/query-keys.ts": "fd76fa0d737089894005ff8827cdd09efe2afb1b2d1225a2a6b5245e15c8a8d3",
+        "tests/config/agent.test.ts": "8fcf40a41744d7b9a90ac147abb956e9a0849c514fd38398f4cca1a17c1128cf",
+        "tests/config/issue-body.test.ts": "b01e056d29498f2eb28c7d30baeca40829f5f6d97e6818f634ca80e715dfbcf2",
+        "tests/ui/report-conversation.test.tsx": "bbae8d999f47a8c504cce82d2e50c3bbabbaea70aae8a35a3e680e8c5cb8cd9c",
+        "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
+      }
+    }
+  },
+  "scaffold": {
+    "apps/web/src/plugins/issue-reports/api/router.ts": "dd55d670dd972a93689994a8621c294ff10a85ebf6a23c386b12b2f5c7955dcd",
+    "apps/web/src/plugins/issue-reports/server.ts": "f8937b72ba3a4a8f1c591ba39fa2ea0f75c0f16ce7a38d06f66311df9053807a",
+    "apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
+    "apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
+    "apps/web/src/plugins/issue-reports/ui.ts": "8c0073a33d667b46e27f39a0e8290797a34b0c548ecf4c1dba16154456444efd",
+    "apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "41ea84488358c7a16ccc61b26707fbea9e2443a9150ba06a7c39772a1ae477f1",
+    "apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "c9fa900ad20dcb109f72e95faff5a3a0e73ea4efed5ff060e0775ac1c7f1437c"
+  }
+}
