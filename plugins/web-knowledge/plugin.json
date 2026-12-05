@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "web-knowledge",
+  "label": "Web knowledge",
+  "description": "Web search and page reading for your app's agents and chat, on each organisation's own search API key.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-web-knowledge",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.51.0",
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/web-knowledge/api/**",
+      "apps/web/src/plugins/web-knowledge/ui/pages/**",
+      "apps/cli/src/plugins/web-knowledge/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/web-knowledge/tests/api/routes/**",
+      "apps/web/src/plugins/web-knowledge/tests/ui/routes/**"
+    ],
+    "assembly": {
+      "server": "apps/web/src/plugins/web-knowledge/server.ts",
+      "ui": "apps/web/src/plugins/web-knowledge/ui.ts",
+      "cli": "apps/cli/src/plugins/web-knowledge/index.ts"
+    }
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "requireClient"
+    ],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "activityEvents",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret"],
+    "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginConfig"],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ApiError",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "SettingRow",
+      "SettingToggle",
+      "showToast",
+      "usePermissions"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "withPages"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestSession",
+      "createTestTenant",
+      "createTestTenantWithUser",
+      "createTestUser",
+      "json",
+      "jsonResponse",
+      "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "makeUser",
+      "renderWithProviders",
+      "request",
+      "requestBody",
+      "rulesFor",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubFetch"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeAgentToolContext", "makeToolCtx"]
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "@testing-library/react": "^16.3.3",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "schema": {
+    "tables": ["web_search_settings"],
+    "rlsExcluded": []
+  },
+  "migrations": [
+    "web_search_settings — one row per tenant (unique tenant_id): provider, sealed api_key_enc, enabled, max_results; RLS policy"
+  ]
+}
