@@ -9,8 +9,8 @@ argument-hint: "[explain | register | secrets | connect | verify | troubleshoot]
 The `freeagent` plugin connects ONE FreeAgent company per organisation over OAuth, mirrors its
 bank accounts, transactions, explanations, categories, contacts, bills and invoices into
 `freeagent_*` tables every hour, gives agents read tools (and two approval-gated write
-tools), and exports a service API other plugins (a receipts matcher) build on. Code rules:
-`apps/web/src/plugins/freeagent/CLAUDE.md`.
+tools), and exports a service API other plugins (a receipts matcher) build on. Code rules: the
+package's `README.md` (`packages/plugin-freeagent/README.md` in an app).
 
 `$ARGUMENTS` picks the mode. With none: run **Status**, then ask which mode they need.
 
