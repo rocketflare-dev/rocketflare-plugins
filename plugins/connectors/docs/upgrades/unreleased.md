@@ -62,6 +62,6 @@ commands, and the mount, which becomes the assembly files.
 ## Verify
 
 - `pnpm test api src/plugins/connectors` and `pnpm test ui src/plugins/connectors` pass, and
-  `TEST_SEALED_PACKAGES=plugin-connectors pnpm test api packages/plugin-connectors` passes.
+  `TEST_KIT_PACKAGES=plugin-connectors pnpm test api packages/plugin-connectors` passes.
 - `pnpm plugin check` exits 0.
 - `pnpm db:generate` prints "No schema changes".

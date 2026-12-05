@@ -111,9 +111,9 @@ the same cubes in Explore or through the API. To hide rows, the cube itself has 
    Explore use drizzle-cube's newer `analysisConfig` object, which renders the same way. Don't
    convert a template to `analysisConfig`, or the template test can't read its query.
 6. **Verify:**
-   - `TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/all-templates.test.ts`
+   - `TEST_KIT_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/all-templates.test.ts`
      runs the layout rules.
-   - `TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts`
+   - `TEST_KIT_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts`
      runs every portlet query against Postgres, and each must return rows for a seeded
      organisation.
    - Then open `/analytics` in a fresh organisation, or **Recreate templates** in your own, and check

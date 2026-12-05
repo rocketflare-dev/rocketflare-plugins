@@ -39,6 +39,6 @@ None: m365 has no scaffold.
 
 ## Verify
 
-- `TEST_SEALED_PACKAGES=plugin-m365 pnpm test api packages/plugin-m365` and `… pnpm test config
+- `TEST_KIT_PACKAGES=plugin-m365 pnpm test api packages/plugin-m365` and `… pnpm test config
   packages/plugin-m365` pass.
 - `pnpm plugin check` exits 0, and Settings → Connections offers Microsoft 365.

@@ -52,5 +52,5 @@ the assembly files.
 ## Verify
 
 - `pnpm test api src/plugins/issue-reports` passes.
-- `TEST_SEALED_PACKAGES=plugin-issue-reports pnpm test config ui packages/plugin-issue-reports` passes.
+- `TEST_KIT_PACKAGES=plugin-issue-reports pnpm test config ui packages/plugin-issue-reports` passes.
 - `pnpm plugin check` exits 0.

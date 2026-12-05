@@ -11,13 +11,13 @@
     "plugin-inbox": {
       "name": "@rocketflare/plugin-inbox",
       "version": "4.0.0",
-      "digest": "dd99d9ae9af8ca8f048534c775153c0f6fe3853ad57085d5ceb5caabffbb2eb7",
+      "digest": "29c242af2ffdedf7b5de7317ee36f2b962f8407aa4e6fd155c6f1bca60c62436",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "d0fabc6b89e59b62af0c0405ff5ef26bd44b26aed42c24b700b7e16bf6741b42",
+        "README.md": "d77e07886c8fd1b631c77a988db5ba4d7f28058292e952a1cefe496eef225af7",
         "package.json": "05eaaf86bdcb5d23e037faafe7d5051ed3d893a76f0f9f93d1db07fc71579baa",
         "plugin.json": "47df45733ccca569de8d712dfc6eb550ef073b9ec32a72ea330af45196233dd7",
         "scaffold/apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",

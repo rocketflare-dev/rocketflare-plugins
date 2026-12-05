@@ -11,13 +11,13 @@
     "plugin-connectors": {
       "name": "@rocketflare/plugin-connectors",
       "version": "4.0.0",
-      "digest": "6df0337a79465d8d76f7a353e606c36b758ad7633a86bce99c2c8731a42f4ca4",
+      "digest": "8d170354c98aeb5d5d72088b126aebbd5d6f063612cf7c35cd885f0ec84cce54",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "0ea9379c1abb31c6ca125c90af4e8879ea0a58882f039be268e3c621cb33657b",
+        "README.md": "02ad905be64fa5586b5dcf9d3e276717dc30f96df988dd219e6d6e9d13558d86",
         "package.json": "575cc3cfd2cf352cd0bb575df867f412c95311d0e38ce7dcbd32c79a15333d77",
         "plugin.json": "b60b903ca4010d87fc49a15e8f6dfc8088234d50ae0ee0e13993a96aae979c19",
         "scaffold/apps/cli/src/plugins/connectors/index.ts": "656b7d9fa3b8cfac089ca2de6ec1cbd96f27038ea78039966305842e759941f1",

@@ -11,13 +11,13 @@
     "plugin-guide": {
       "name": "@rocketflare/plugin-guide",
       "version": "4.0.0",
-      "digest": "8b2fef2536337b9930e0489484ded97cac9b953e347d526e0933a711ce13f84b",
+      "digest": "503cd568b3218ac1ef06b88cdf4f8716cbb67f95f5cda29f8c904259ebbc3579",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "f982337e781546e65ecc4e4162dbba5f2b795775139dc526d536584fee8b4190",
+        "README.md": "586e368f4f876a583baacfd731a15e70bee0634a283782803adefe96078cf872",
         "package.json": "28b430f477b3c44a5e2ab5a3c4fdf311fef67782eae85dba8710fbaba79337e9",
         "plugin.json": "3d72b1f7832e755d43a0006296d511c44e07e7dbb9d6e66c769123ceddd7a867",
         "scaffold/apps/web/src/plugins/guide/api/routes.ts": "58120e579019289b64fcfce7ce61265954e829a593fc24b27d22250cfcad1dbd",

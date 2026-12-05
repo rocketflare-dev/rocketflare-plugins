@@ -208,7 +208,7 @@ reprocess messages and delete them.
 ## Testing it
 
 The engine's tests are in `tests/<project>/` and run in the plugin repository's CI. In an app they
-run on request: `TEST_SEALED_PACKAGES=plugin-inbox pnpm test`. `pnpm --filter
+run on request: `TEST_KIT_PACKAGES=plugin-inbox pnpm test`. `pnpm --filter
 @rocketflare/plugin-inbox typecheck` compiles the package alone. The scaffold's route tests are the
 app's: `pnpm test api apps/web/src/plugins/inbox`.
 

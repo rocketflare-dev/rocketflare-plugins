@@ -190,14 +190,14 @@ contributed cube, use `cubeIsolationCases`.
 
 ```bash
 pnpm test:db:up
-TEST_SEALED_PACKAGES=plugin-analytics pnpm test api   # the API project, with this package's tests
+TEST_KIT_PACKAGES=plugin-analytics pnpm test api   # the API project, with this package's tests
 ```
 
 To run just this file (and `all-templates.test.ts`, which checks template members exist in
 `allCubes(ctx)`):
 
 ```bash
-TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts
+TEST_KIT_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts
 ```
 
 **Success** is every case green in both directions. Then run the full gate before committing:

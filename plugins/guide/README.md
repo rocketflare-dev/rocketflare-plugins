@@ -111,4 +111,4 @@ change to the page format: `src/contracts/content.ts` (it must stay import-free)
 
 ## Testing it
 
-The engine’s tests are in `tests/<project>/` and run in the plugin repository’s CI. In an app they run on request: `TEST_SEALED_PACKAGES=plugin-guide pnpm test`. `pnpm --filter @rocketflare/plugin-guide typecheck` compiles the package alone. The scaffold's tests run in the app's own gate.
+The engine’s tests are in `tests/<project>/` and run in the plugin repository’s CI. In an app they run on request: `TEST_KIT_PACKAGES=plugin-guide pnpm test`. `pnpm --filter @rocketflare/plugin-guide typecheck` compiles the package alone. The scaffold's tests run in the app's own gate.

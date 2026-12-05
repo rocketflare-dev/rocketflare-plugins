@@ -11,13 +11,13 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.0",
-      "digest": "35cc7aadd4f03cabe671771e2218b990462c3b2c8ebac56b559b384e35b0f781",
+      "digest": "c73be1520c1a0fb457c5221685d19a313fd294c4fd2410236de1b1f6bf1cdcf6",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "c229cb58c4a2173727a465308d6a85741bdb009c6a660684917a6bbeeda24512",
+        "README.md": "f77c5d4adc345a8c6d3038e260e3186613028d067f3fa58003ae39fe979f126b",
         "package.json": "5cd65e8532479b624fa75f6618d18cc87da5ef59485a1d39a3efad0d9f88f46e",
         "plugin.json": "ffa09892afe1e40830e762c3e86bd18709f47906502e1bbe87db25a4554f7abb",
         "scaffold/apps/cli/src/plugins/freeagent/index.ts": "08f38f035378a55fdbbc0285886cabec410aa62385016456194b54ed1db69753",

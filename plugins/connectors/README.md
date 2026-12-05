@@ -192,5 +192,5 @@ header); only an unexpected failure throws for the queue to retry.
 The engine's tests are in `tests/<project>/` and run in the plugin repository's CI; the
 scaffold's tests run in the app's gate. They prove the engine against a fake vendor
 (`./testing`), whether or not a provider plugin is installed. In an app the engine's run on
-request: `TEST_SEALED_PACKAGES=plugin-connectors pnpm test`. `pnpm --filter
+request: `TEST_KIT_PACKAGES=plugin-connectors pnpm test`. `pnpm --filter
 @rocketflare/plugin-connectors typecheck` compiles the package alone.

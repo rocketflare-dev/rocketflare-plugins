@@ -11,13 +11,13 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "4.0.0",
-      "digest": "3d45ebdf5a66bb8514d5c33dcc7e20c21323d358e09c48c1befc06cbbcbde844",
+      "digest": "7a2e91f5c32777371a156e596b0a0c5d99ad9d823f4fce888dbda29352afc5cc",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "2e34665354ecb3f80bf2d67d1bb3edf3fe338e57700791a7f0b70c3fe7253de9",
+        "README.md": "9ebef8e67c851487f889b30af2a5e9571bf5d975cecb0c73b5f4ddae38bb0da5",
         "package.json": "93c7cafe9c616b64496b3ba0060256b168ec4a0b6b30e83904b76e6595fe9c8c",
         "plugin.json": "1ec5e51d8553eeb99e732a773100af93cbd15aad7554523bf5836a4b6d6f2093",
         "src/contracts/index.ts": "ba9b2f977af3428bcaad7fa569293e693dd0fd84e2d9eb83c8b26329f22d9c8c",

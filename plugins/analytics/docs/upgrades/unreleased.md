@@ -71,7 +71,7 @@ commands, and the two mounts, which become the assembly files.
 ## Verify
 
 - `pnpm test api ui src/plugins/analytics` passes, and
-  `TEST_SEALED_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts`
+  `TEST_KIT_PACKAGES=plugin-analytics pnpm test api packages/plugin-analytics/tests/api/cube-isolation.test.ts`
   passes.
 - `pnpm plugin check` exits 0.
 - Open **Analytics**: the Organisation Overview dashboard is listed and renders.

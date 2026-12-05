@@ -155,5 +155,5 @@ The engine:
 
 The engine's tests are in `tests/<project>/` and run in the plugin repository's CI; the
 scaffold's tests run in the app's gate. In an app the engine's run on request:
-`TEST_SEALED_PACKAGES=plugin-issue-reports pnpm test`. `pnpm --filter
+`TEST_KIT_PACKAGES=plugin-issue-reports pnpm test`. `pnpm --filter
 @rocketflare/plugin-issue-reports typecheck` compiles the package alone.

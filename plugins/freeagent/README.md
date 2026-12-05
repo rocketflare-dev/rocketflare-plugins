@@ -210,5 +210,5 @@ tools; each call still waits for a person to approve it.
 ## Testing it
 
 The engine's tests are in `tests/<project>/` and run in the plugin repository's CI; in an app they
-run on request: `TEST_SEALED_PACKAGES=plugin-freeagent pnpm test`. The scaffold's tests run in the
+run on request: `TEST_KIT_PACKAGES=plugin-freeagent pnpm test`. The scaffold's tests run in the
 app's gate. `pnpm --filter @rocketflare/plugin-freeagent typecheck` compiles the package alone.

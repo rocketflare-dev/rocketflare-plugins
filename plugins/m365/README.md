@@ -137,5 +137,5 @@ an ordinary failure on that cursor.
 ## Testing it
 
 The tests are in `tests/<project>/` and run in the plugin repository's CI. In an app they run on
-request: `TEST_SEALED_PACKAGES=plugin-m365 pnpm test`. `pnpm --filter @rocketflare/plugin-m365
+request: `TEST_KIT_PACKAGES=plugin-m365 pnpm test`. `pnpm --filter @rocketflare/plugin-m365
 typecheck` compiles the package alone, `connectors` from source with it.

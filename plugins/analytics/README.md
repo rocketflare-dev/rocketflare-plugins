@@ -164,6 +164,6 @@ check `describeCubeTool` still renames every tool reference; regenerate
 ## Testing it
 
 The engine's tests are in `tests/<project>/` and run in the plugin repository's CI. In an app they
-run on request: `TEST_SEALED_PACKAGES=plugin-analytics pnpm test`. The scaffold's route tests run
+run on request: `TEST_KIT_PACKAGES=plugin-analytics pnpm test`. The scaffold's route tests run
 in the app's own gate. `pnpm --filter @rocketflare/plugin-analytics typecheck` compiles the package
 alone.

@@ -77,8 +77,9 @@ rocketflare-plugins/
     docs/upgrades/*.md            one porting note per release, and unreleased.md
 ```
 
-`plugins/analytics` and `plugins/guide` are still tree plugins (a `rocketflare-plugin.json` and the
-host tree beneath it) until they convert; the release script handles both shapes.
+Every plugin here is a package. The release script still reads a tree plugin (a
+`rocketflare-plugin.json` and the host tree beneath it), the shape of the 3.x tags, which work on
+kit 0.52.x only.
 
 A plugin ships **no migration and no wrangler toml edit** — the host generates the DDL from its
 schema entry, and its bindings, vars and crons are declared in `plugin.json` for the host to write.
