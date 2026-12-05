@@ -16,7 +16,15 @@
  * Dependency-free, Node >= 24. Exit 0 ok · 1 problems found (or stale, with --check) · 2 usage.
  */
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import { flagsOf, loadContentModule, repoRoot } from './lib.mjs'
 
@@ -24,7 +32,9 @@ const flags = flagsOf()
 const known = new Set(['--check', '--quiet'])
 const unknown = flags.filter(f => !known.has(f))
 if (unknown.length > 0) {
-  console.error(`guide-build: unknown flag(s) ${unknown.join(', ')} — use --check, --quiet, --root <dir>`)
+  console.error(
+    `guide-build: unknown flag(s) ${unknown.join(', ')} — use --check, --quiet, --root <dir>`
+  )
   process.exit(2)
 }
 const check = flags.includes('--check')
@@ -71,14 +81,19 @@ async function main() {
     .filter(f => !f.includes('/'))
     .map(name => ({
       name,
-      svg: name.toLowerCase().endsWith('.svg') ? readFileSync(path.join(imagesDir, name), 'utf8') : undefined,
+      svg: name.toLowerCase().endsWith('.svg')
+        ? readFileSync(path.join(imagesDir, name), 'utf8')
+        : undefined,
     }))
 
   const built = content.buildGuideBundle({ files, images, hash: sha256 })
   if (!built.bundle) {
-    console.error(`guide-build: ${built.problems.length} problem(s) in ${content.GUIDE_CONTENT_DIR}/:`)
+    console.error(
+      `guide-build: ${built.problems.length} problem(s) in ${content.GUIDE_CONTENT_DIR}/:`
+    )
     for (const p of built.problems) {
-      const where = p.file === '.' ? content.GUIDE_CONTENT_DIR : `${content.GUIDE_CONTENT_DIR}/${p.file}`
+      const where =
+        p.file === '.' ? content.GUIDE_CONTENT_DIR : `${content.GUIDE_CONTENT_DIR}/${p.file}`
       console.error(`  ${where}: ${p.message}`)
     }
     return 1
@@ -93,13 +108,21 @@ async function main() {
 
   if (check) {
     if (moduleStale || imagesStale) {
-      const what = [moduleStale && content.GUIDE_GENERATED_MODULE, imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`]
+      const what = [
+        moduleStale && content.GUIDE_GENERATED_MODULE,
+        imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`,
+      ]
         .filter(Boolean)
         .join(' and ')
-      console.error(`guide-build: ${what} no longer match ${content.GUIDE_CONTENT_DIR}/ — run \`${content.GUIDE_BUILD_COMMAND}\``)
+      console.error(
+        `guide-build: ${what} no longer match ${content.GUIDE_CONTENT_DIR}/ — run \`${content.GUIDE_BUILD_COMMAND}\``
+      )
       return 1
     }
-    if (!quiet) console.log(`guide-build: up to date — ${bundle.pages.length} page(s), bundle ${bundle.hash.slice(0, 12)}`)
+    if (!quiet)
+      console.log(
+        `guide-build: up to date — ${bundle.pages.length} page(s), bundle ${bundle.hash.slice(0, 12)}`
+      )
     return 0
   }
 
@@ -116,7 +139,10 @@ async function main() {
   }
   if (!quiet) {
     const sections = bundle.pages.reduce((n, p) => n + p.sections.length, 0)
-    const wrote = [moduleStale && content.GUIDE_GENERATED_MODULE, imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`].filter(Boolean)
+    const wrote = [
+      moduleStale && content.GUIDE_GENERATED_MODULE,
+      imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`,
+    ].filter(Boolean)
     console.log(
       `guide-build: ${bundle.pages.length} page(s), ${sections} section(s), ${bundle.images.length} image(s), bundle ${bundle.hash.slice(0, 12)} — ${
         wrote.length ? `wrote ${wrote.join(' and ')}` : 'already up to date'

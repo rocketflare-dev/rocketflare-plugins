@@ -1,8 +1,8 @@
 /**
  * What the two guide scripts share: where the repository is, and the guide's pure loader.
  *
- * Dependency-free (Node >= 24). The loader is the plugin's own shared module,
- * `packages/shared/src/plugins/guide/content.ts`, which has no imports and only erasable
+ * Dependency-free (Node >= 24). The loader is the plugin package's own contracts module,
+ * `packages/plugin-guide/src/contracts/content.ts`, which has no imports and only erasable
  * TypeScript, so Node runs it directly with type stripping — the scripts, the server and the tests
  * read the guide through ONE implementation.
  */
@@ -17,14 +17,24 @@ export function repoRoot(argv = process.argv.slice(2)) {
   return INSTALL_ROOT
 }
 
-export const LOADER = 'packages/shared/src/plugins/guide/content.ts'
+export const LOADER = 'packages/plugin-guide/src/contracts/content.ts'
+
+/** The package's own loader, for these scripts run from the package (its tests, a plugin repo). */
+const PACKAGE_LOADER = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../../src/contracts/content.ts'
+)
 
 /** The host checkout these scripts were installed into (where the loader lives). */
-export const INSTALL_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
+export const INSTALL_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../../..'
+)
 
 /** The pure loader — always the INSTALLED host's, whichever repository `--root` points at. */
 export async function loadContentModule() {
-  const file = path.join(INSTALL_ROOT, LOADER)
+  const installed = path.join(INSTALL_ROOT, LOADER)
+  const file = existsSync(installed) ? installed : PACKAGE_LOADER
   if (!existsSync(file)) {
     throw new Error(`${LOADER} is missing — is the guide plugin installed? (pnpm plugin list)`)
   }
