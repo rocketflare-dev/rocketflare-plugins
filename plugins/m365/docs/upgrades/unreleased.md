@@ -23,6 +23,8 @@ m365 is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: `packages/plugin
   package.
 - The provider, its Graph calls, the consent flow and the secrets are unchanged. No tables: no
   migration.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 

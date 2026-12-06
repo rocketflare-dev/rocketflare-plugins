@@ -11,7 +11,7 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.0",
-      "digest": "c73be1520c1a0fb457c5221685d19a313fd294c4fd2410236de1b1f6bf1cdcf6",
+      "digest": "d1a0ce4da8728e55c56845bbf549c359f1febecb22215afda7a30b089ecdec96",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "f77c5d4adc345a8c6d3038e260e3186613028d067f3fa58003ae39fe979f126b",
         "package.json": "5cd65e8532479b624fa75f6618d18cc87da5ef59485a1d39a3efad0d9f88f46e",
-        "plugin.json": "ffa09892afe1e40830e762c3e86bd18709f47906502e1bbe87db25a4554f7abb",
+        "plugin.json": "ed29a1630773425ced2e41d4fe53d5d710850ba9111a333313636510eec563bf",
         "scaffold/apps/cli/src/plugins/freeagent/index.ts": "08f38f035378a55fdbbc0285886cabec410aa62385016456194b54ed1db69753",
         "scaffold/apps/web/src/plugins/freeagent/api/routes.ts": "3211ca22108cc8b043000ca289e3e367181355f499789cd3145365d7353c51cb",
         "scaffold/apps/web/src/plugins/freeagent/server.ts": "98648cffddea78475f0e2ebdf73a6f53aeb40d7141c6735ab9ed9bf1188f1ff9",

@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-connectors",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.48.0",
+  "kit": ">=1.0.0 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/connectors/api/**",
@@ -29,23 +29,6 @@
     "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-cli/plugins/api": [
-      "CliError",
-      "CliPlugin",
-      "CommandContext",
-      "EXIT_ERROR",
-      "formatDate",
-      "neutralise",
-      "renderTable",
-      "requireClient"
-    ],
-    "@rocketflare/kit-contracts/plugins/api": [
-      "FeatureDefinition",
-      "JobOf",
-      "paginatedResponse",
-      "paginationQuerySchema"
-    ],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
     "@rocketflare/kit-sdk/auth": ["requireFeature"],
     "@rocketflare/kit-sdk/db": ["allTables", "isUniqueViolation", "transaction"],
@@ -99,6 +82,22 @@
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
     "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-contracts/plugins/api": [
+      "FeatureDefinition",
+      "JobOf",
+      "paginatedResponse",
+      "paginationQuerySchema"
+    ],
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliError",
+      "CliPlugin",
+      "CommandContext",
+      "EXIT_ERROR",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
     "@rocketflare/kit-testkit/integration": [
       "createExecutionContext",
       "createTestEnv",
@@ -123,7 +122,8 @@
       "stubs",
       "waitOnExecutionContext"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx"]
+    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {

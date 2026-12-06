@@ -37,6 +37,8 @@ kit 0.48 to 0.52.
   assemblies export `freeagentServer` and `freeagentUi` as before.
 - The tables, their columns, the routes, the job, the cron, the tool names and the query keys are
   unchanged: no migration.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 

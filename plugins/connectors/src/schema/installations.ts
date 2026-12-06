@@ -11,7 +11,7 @@
  * non-secret (a Google admin to impersonate for directory calls, say).
  */
 
-// Relative, not `@/db/schema/kit`: drizzle-kit bundles this file itself and resolves no tsconfig path.
+// A package entry, never an `@/` alias: drizzle-kit bundles this file itself and resolves no tsconfig path.
 import {
   tenantIsolation,
   tenantRef,

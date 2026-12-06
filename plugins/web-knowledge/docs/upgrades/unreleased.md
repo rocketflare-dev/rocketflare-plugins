@@ -27,6 +27,8 @@ plugin for kit 0.51 and 0.52.
 - The settings activity row is written with `recordActivityAs`, naming the request's actor.
 - The table, its columns, the routes, the tool names and the query keys are unchanged: no
   migration.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 

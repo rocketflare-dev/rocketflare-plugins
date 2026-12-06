@@ -6,13 +6,8 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-guide",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.48.0",
+  "kit": ">=1.0.0 <2",
   "uses": {
-    "@rocketflare/kit-contracts/ai/config": ["DEFAULT_MODELS"],
-    "@rocketflare/kit-contracts/ai/embeddings": ["SEARCH_MAX_LIMIT"],
-    "@rocketflare/kit-contracts/ai/prompts": ["PromptDefinition"],
-    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/access": ["AccessScope"],
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
@@ -50,6 +45,7 @@
       "notifyUnauthorized"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "withPages"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
     "@rocketflare/kit-testkit/integration": [
       "aguiFrames",
       "aguiTypes",
@@ -67,7 +63,11 @@
       "stubs",
       "TestEnv"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeJobCtx"]
+    "@rocketflare/kit-testkit/unit": ["makeJobCtx"],
+    "@rocketflare/kit-contracts/ai/config": ["DEFAULT_MODELS"],
+    "@rocketflare/kit-contracts/ai/embeddings": ["SEARCH_MAX_LIMIT"],
+    "@rocketflare/kit-contracts/ai/prompts": ["PromptDefinition"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "scaffold": {
     "files": ["apps/web/src/plugins/guide/api/**", "apps/web/src/plugins/guide/ui/pages/**"],

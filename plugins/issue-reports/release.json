@@ -11,7 +11,7 @@
     "plugin-issue-reports": {
       "name": "@rocketflare/plugin-issue-reports",
       "version": "4.0.0",
-      "digest": "c0c1448615834fa6b8e6aae90c7d5cbbb2d7563931a33b931eb7d93571a81623",
+      "digest": "dfb6eb9143f9a5046cc9bde51060922755d6ca3a63047bb4f4116313c028545b",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "fa12a819bf2eaabe9bae65957a52c66012cbd66cb50e7377bb27914050473088",
         "package.json": "48a1c98162ff6bf13b8f05909ba7fe264d0f961b38060ef256ce1c5bae34c4c7",
-        "plugin.json": "e40d9155cba6dce33fb6cee6d739891600272361ae0dc3802cc6e813bed420e0",
+        "plugin.json": "4c41c1249e988159cc66d0fec0b2cd78fbdfe89495957d2506c2c7281e2ab86d",
         "scaffold/apps/web/src/plugins/issue-reports/api/router.ts": "dd55d670dd972a93689994a8621c294ff10a85ebf6a23c386b12b2f5c7955dcd",
         "scaffold/apps/web/src/plugins/issue-reports/server.ts": "f8937b72ba3a4a8f1c591ba39fa2ea0f75c0f16ce7a38d06f66311df9053807a",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",

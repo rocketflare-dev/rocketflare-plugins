@@ -11,7 +11,7 @@
     "plugin-connectors": {
       "name": "@rocketflare/plugin-connectors",
       "version": "4.0.0",
-      "digest": "8d170354c98aeb5d5d72088b126aebbd5d6f063612cf7c35cd885f0ec84cce54",
+      "digest": "68efaa4bcbe1d9ca4befa464f115f12d2bc5fdd4059d31f0f221d6f4fa58ca0a",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "02ad905be64fa5586b5dcf9d3e276717dc30f96df988dd219e6d6e9d13558d86",
         "package.json": "575cc3cfd2cf352cd0bb575df867f412c95311d0e38ce7dcbd32c79a15333d77",
-        "plugin.json": "b60b903ca4010d87fc49a15e8f6dfc8088234d50ae0ee0e13993a96aae979c19",
+        "plugin.json": "322219b42181ebdc59560684b50ad15fa7d11e1915e4da113aa661419ac66d6a",
         "scaffold/apps/cli/src/plugins/connectors/index.ts": "656b7d9fa3b8cfac089ca2de6ec1cbd96f27038ea78039966305842e759941f1",
         "scaffold/apps/web/src/plugins/connectors/api/hooks.ts": "88fe7cc3c4b11162d85bc084a5c96de786b7f2d0daff5f8b8de71051bc3ad7f5",
         "scaffold/apps/web/src/plugins/connectors/api/routes.ts": "6048a50e5c050388bc3fd9fd9a1a8b5976b758cd2b5462e3517aeec165eecab2",
@@ -43,7 +43,7 @@
         "src/schema/connections.ts": "f3ada2a1fcd42fcf3b61bd2effe9c095140acf7c5590c7cae2b16b0b12bfe6bc",
         "src/schema/directory.ts": "89a765c5ecdc68fc5fbf8502927d1e14b512b4b69d99083ed9075ba6f98192d3",
         "src/schema/index.ts": "9e03f2853d0cbfa0b4d1988bfa3841ac9e6b5428ad43d0a45ca2fcb3904ef4b7",
-        "src/schema/installations.ts": "b8b186aa4dd1135c241fe632ad14a44ac61ef57de91c139ac5cdbc09ad15329a",
+        "src/schema/installations.ts": "b76e1c06b3d7bd470da611d6d66213c18896a3c0a08ec0374d76af65dd0c8780",
         "src/schema/sync-cursors.ts": "74cc49c8af52d89dd4f4d5aa7b583dbae1736b9ce574f1fe88d507fdc5e50cc0",
         "src/server.ts": "d0f2705de01ff8e80e270a6e21dfd5779ecc1a4f4d1a4e39ae0b02b2d21a64b8",
         "src/services/apply.ts": "8304bbb7ec91e852573a45e4f68f19baeffef3b0ee900f206653eb78fc140fca",

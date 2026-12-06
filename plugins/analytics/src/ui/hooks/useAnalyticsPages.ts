@@ -29,9 +29,8 @@ import {
 import { analyticsKeys } from '../query-keys'
 
 /**
- * The success notice these mutations have always shown, said here rather than through the
- * deprecated `showSuccessToast` / `successMessage` request options: after the answer has parsed,
- * exactly where the kit's client showed it, so a reader sees the same notice at the same moment.
+ * The success notice these mutations show, after the answer has parsed, so a reader sees it at
+ * the moment the save is known to have landed.
  */
 function announce<T>(message: string, when = true): (value: T) => T {
   return value => {

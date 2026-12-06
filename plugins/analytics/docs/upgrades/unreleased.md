@@ -42,6 +42,8 @@ scaffold the app owns. 3.x stays the tree plugin for kit 0.50 to 0.52.
   contracts from `@rocketflare/plugin-analytics/contracts`.
 - The tables, their columns, the routes, the `/cubejs-api` paths, the cube and member names, the
   tool names, the job type, the cron and the query keys are unchanged: no migration.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 

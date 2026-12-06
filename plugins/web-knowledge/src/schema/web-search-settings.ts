@@ -10,7 +10,7 @@
  * key, and cleared when the provider changes without a new one (keys are per provider).
  */
 
-// Relative, not `@/db/schema/kit`: drizzle-kit bundles this file itself and resolves no tsconfig path.
+// A package entry, never an `@/` alias: drizzle-kit bundles this file itself and resolves no tsconfig path.
 import {
   tenantIsolation,
   tenantRef,

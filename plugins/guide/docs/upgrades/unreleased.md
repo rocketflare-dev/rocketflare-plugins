@@ -33,6 +33,8 @@ assembly and their tests are scaffold the app owns. 3.x stays the tree plugin fo
 - The route test's fixture is `@rocketflare/plugin-guide/testing`.
 - No table: no migration. The routes, the job, the prompt, the tool and the query keys are
   unchanged.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 
