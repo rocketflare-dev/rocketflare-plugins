@@ -30,6 +30,8 @@ two pages and their tests are scaffold the app owns. 3.x stays the tree plugin f
   `@rocketflare/kit-contracts/registry/agents`.
 - The agent key, the prompt key, the route, the config keys and the query keys are unchanged; there
   are still no tables.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 
