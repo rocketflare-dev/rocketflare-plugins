@@ -41,8 +41,9 @@ jobs:
         with:
           persist-credentials: false
       # The newest `X.Y.Z` kit tag (`sort -V`, so 0.10.0 sorts above 0.9.0). Every plugin's
-      # `minKit` must be a released kit version at or below it: the reusable workflow does not
-      # read `minKit` once it is handed a ref, so a floor naming an unreleased kit is caught here.
+      # `plugin.json` declares the kit versions it supports as a `kit` range (`>=1.0.0 <2`) and
+      # no longer a `minKit` floor; the kit's `plugin check` judges the range, this only holds
+      # that each manifest has one.
       - id: resolve
         env:
           INPUT_REF: ${{ inputs.kit_ref }}
@@ -53,11 +54,11 @@ jobs:
             | sort -V > "$RUNNER_TEMP/kit-tags.txt"
           newest="$(tail -n 1 "$RUNNER_TEMP/kit-tags.txt")"
           if [ -z "$newest" ]; then echo "::error::the kit has no X.Y.Z release tag"; exit 1; fi
-          for manifest in plugins/*/rocketflare-plugin.json plugins/*/plugin.json; do
+          for manifest in plugins/*/plugin.json; do
             [ -f "$manifest" ] || continue
-            floor="$(node -p "require('./$manifest').minKit ?? ''")"
-            if ! grep -qxF "$floor" "$RUNNER_TEMP/kit-tags.txt"; then
-              echo "::error file=$manifest::minKit '$floor' is not a released kit version (newest is $newest)"
+            range="$(node -p "require('./$manifest').kit ?? ''")"
+            if [ -z "$range" ]; then
+              echo "::error file=$manifest::no \`kit\` range (the kit versions this plugin supports, e.g. \">=1.0.0 <2\")"
               exit 1
             fi
           done
