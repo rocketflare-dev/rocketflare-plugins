@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-freeagent",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.48.0",
+  "kit": ">=1.0.0 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/freeagent/api/**",
@@ -25,16 +25,6 @@
     "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-cli/plugins/api": [
-      "CliPlugin",
-      "CommandContext",
-      "formatDate",
-      "neutralise",
-      "requireClient"
-    ],
-    "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
-    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
     "@rocketflare/kit-sdk/auth": ["definePublic"],
@@ -78,6 +68,14 @@
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
     "@rocketflare/kit-sdk/units": ["extensions"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "neutralise",
+      "requireClient"
+    ],
     "@rocketflare/kit-testkit/integration": [
       "createExecutionContext",
       "createTestEnv",
@@ -95,7 +93,9 @@
       "TestEnv",
       "waitOnExecutionContext"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"]
+    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"],
+    "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {
