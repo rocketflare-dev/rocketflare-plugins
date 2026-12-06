@@ -35,6 +35,7 @@ const hit = (href: string, extra: Partial<SearchProviderHit> = {}): SearchProvid
 
 function ctx(over: Partial<SearchProviderCtx> = {}): SearchProviderCtx {
   return {
+    actor: undefined as never,
     db: undefined as never,
     config: undefined as never,
     env: undefined as never,

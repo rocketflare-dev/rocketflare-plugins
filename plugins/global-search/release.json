@@ -11,7 +11,7 @@
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
       "version": "4.0.0",
-      "digest": "9a6e3ab29f8eecae402f257c422836bf5ede3368dbdeab21daa6ff20b298c539",
+      "digest": "3606e0f8824aee614527b595e9e1e6e2cbb85e83b4a68838ddb96e9f5f2a2390",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -62,7 +62,7 @@
         "tests/config/goto.test.ts": "2a7b3ebf0525d7d20684bbebb2e3e380692bca6520ae5a20e61ad02997bbab1a",
         "tests/config/installed-providers.test.ts": "6686082231b8c157c54be598867067f3dfee6e406204988f31b3d8153f23918b",
         "tests/config/rerank.test.ts": "3eb62d84eb239094e5c1f5d2f1314274d6eeb7593974d18af4caef61222bb0ad",
-        "tests/config/search-core.test.ts": "d89f6165e9eef7bbf541aec6c54a4a794245969d3dc3bd576637e139329b9f32",
+        "tests/config/search-core.test.ts": "ad2aa5833ef76ce51cd538b490c9dbb1bc27f8340d9608709535726c545a999b",
         "tests/config/search-model.test.ts": "15cd8d62bab07f23064644e4bed439af42ee0f02fffbb63f7e5cf725b54976b0",
         "tests/ui/command-palette.test.tsx": "717a781d088b6009d302b6d0971c843659b4871cf9b9e0af3cd5d65ec9fd0b36",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
