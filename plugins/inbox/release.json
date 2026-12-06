@@ -11,7 +11,7 @@
     "plugin-inbox": {
       "name": "@rocketflare/plugin-inbox",
       "version": "4.0.0",
-      "digest": "b2e047e482e0c19718104180b2a627a6f1108850bc166b87b73b3c59bfc75c39",
+      "digest": "0afeddf5388f822a889f6ed2976043528468477d3faf4beba09ffc747c9ecf36",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "d77e07886c8fd1b631c77a988db5ba4d7f28058292e952a1cefe496eef225af7",
         "package.json": "05eaaf86bdcb5d23e037faafe7d5051ed3d893a76f0f9f93d1db07fc71579baa",
-        "plugin.json": "47df45733ccca569de8d712dfc6eb550ef073b9ec32a72ea330af45196233dd7",
+        "plugin.json": "47f54754c281280a98f6dc1d5f256732c524d4daf5dbfcd98096dd4430129d91",
         "scaffold/apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",
         "scaffold/apps/web/src/plugins/inbox/api/routes.ts": "5385c9a06540dc4d2ffe68a3807225902b5ecfacb0129179ed02f0a0970ae19c",
         "scaffold/apps/web/src/plugins/inbox/server.ts": "a1e380396bf5d68ebf6efc867b158ad4ca2de7b12864f60889e66953c4fbd106",
