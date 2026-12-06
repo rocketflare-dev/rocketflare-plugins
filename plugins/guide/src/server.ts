@@ -37,7 +37,7 @@ export function guideEngine(bundle: GuideBundle) {
     prompts: { [GUIDE_PROMPT_KEY]: guidePrompt },
     /**
      * The kit's `search_knowledge` (chat and every agent run) also searches the guide, for the
-     * reader's audience. `scope.bypass` is the kit's admin-level check (`isAdminLevel`).
+     * reader's audience. `scope.bypass` is the kit's admin-level check (`seesAllRows`).
      */
     knowledgeSources: scope => guideSourcesFor(scope.bypass),
     tools: raw => {

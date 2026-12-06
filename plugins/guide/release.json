@@ -11,7 +11,7 @@
     "plugin-guide": {
       "name": "@rocketflare/plugin-guide",
       "version": "4.0.0",
-      "digest": "503cd568b3218ac1ef06b88cdf4f8716cbb67f95f5cda29f8c904259ebbc3579",
+      "digest": "d13a90fbc7cb2fd3b2a1378aa392b34aa2d794836bd1b8dd0366abed81ef8eab",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "586e368f4f876a583baacfd731a15e70bee0634a283782803adefe96078cf872",
         "package.json": "28b430f477b3c44a5e2ab5a3c4fdf311fef67782eae85dba8710fbaba79337e9",
-        "plugin.json": "3d72b1f7832e755d43a0006296d511c44e07e7dbb9d6e66c769123ceddd7a867",
+        "plugin.json": "813b752f00f1e953c3a3868967667e24a805f5c524cb3ca84020d9c5cfb97acb",
         "scaffold/apps/web/src/plugins/guide/api/routes.ts": "58120e579019289b64fcfce7ce61265954e829a593fc24b27d22250cfcad1dbd",
         "scaffold/apps/web/src/plugins/guide/server.ts": "615608e64cf7d270277a880fb6ab4b19122cc64c545eeabec79197932c93bb97",
         "scaffold/apps/web/src/plugins/guide/tests/api/routes/guide.test.ts": "a1242abde3e43cff9ed0a06e1b87262b07c4afeb8fc38e78b7b6013ba18dcc5e",
@@ -49,7 +49,7 @@
         "src/prompts.ts": "4b5f6c18bc638e57b10ffa40b17bc042f8584a2d0f6fd948794edadfce3c3546",
         "src/public.ts": "808970b62dc10f0f9d16c2be3e5b25f604772f4ccdc5b21bc422bd5333faa6bf",
         "src/registry.test-d.ts": "d889bf709abfb865535f05706af928afd5ffe8bf40fa87baefa9935e7a9b71d1",
-        "src/server.ts": "328cc7936cf2d77fdce3444ecbc12e1af5f65e1f176b89cc9e663c3f6a3bb32b",
+        "src/server.ts": "13096fa50de74fa7d316b4f264706c086819deefc65ce9572f5c9977952915ac",
         "src/services/citations.ts": "b7b007acc7e29eaca62299837f1080b0fc3a81d553612e183ac61f9238e77216",
         "src/services/global-search.ts": "20878c22f28df1e69ff9db5e7a124984e1c66cde485c60e597a296476d9164cf",
         "src/services/reader.ts": "d3a8377eb106bd596ce76e1a5113e1d8e6548d35934920dbfe1b6d983836ea4f",
