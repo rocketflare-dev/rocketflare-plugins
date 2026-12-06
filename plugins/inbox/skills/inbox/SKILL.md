@@ -9,8 +9,8 @@ argument-hint: "[explain | setup | forward-gmail | forward-proton | test | troub
 The `inbox` plugin receives email through **Cloudflare Email Routing** and the kit's `email`
 Worker entry. Each organisation picks a **local part** (`receipts`), and mail to
 `receipts@<routed domain>` — or `receipts+anything@` — is checked, stored and parsed. Other plugins
-subscribe to parsed messages (`inbox:consumers`). Rules for the code:
-`apps/web/src/plugins/inbox/CLAUDE.md`; the kit side: `docs/DEPLOY.md` § Inbound email.
+subscribe to parsed messages (`inbox:consumers`). Rules for the code: the package's `README.md`
+(`packages/plugin-inbox/README.md` in an app); the kit side: `docs/DEPLOY.md` § Inbound email.
 
 `$ARGUMENTS` picks the mode. With none: run **Status** below, then ask which mode they need.
 

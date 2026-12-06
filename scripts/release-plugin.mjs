@@ -7,18 +7,28 @@
  *
  * For each plugin named it folds `plugins/<id>/docs/upgrades/unreleased.md` into `<X.Y.Z>.md`
  * (`version`, `previous` = that plugin's own last note, `date`), resets `unreleased.md`, stamps
- * `version` in that plugin's `rocketflare-plugin.json` and its anchor `plugin.json`, and prepends
- * one `## <id> <X.Y.Z> — <date>` section per plugin to `CHANGELOG.md`. Nothing else is touched: a
- * plugin not named keeps its version and needs no note.
+ * `version` in that plugin's version files, and prepends one `## <id> <X.Y.Z> — <date>` section
+ * per plugin to `CHANGELOG.md`. Nothing else is touched: a plugin not named keeps its version and
+ * needs no note.
+ *
+ * Two plugin shapes, told apart by the folder:
+ * - a PACKAGE plugin (kit 1.0: `plugin.json` beside `package.json`): the version files are
+ *   `package.json` and `plugin.json`, and `release.json` (the kit's manifest of the package's
+ *   files) must be current before the release and is carried to the new version in place
+ *   (`lib/package-release.mjs`): the two files' hashes, the digest and the two versions. A stale
+ *   one refuses the release, naming the kit command that rebuilds it (`pnpm plugin export`).
+ * - a TREE plugin (kit 0.x: `rocketflare-plugin.json`): that manifest and its anchor `plugin.json`.
+ *   Tree plugins go once every plugin here is a package; delete the tree branches then.
  *
  * The tag is `<id>-vX.Y.Z` (`freeagent-v3.15.0`). `-v` rather than `@`, because
  * `pnpm plugin add <repo>@<ref>` splits on its last `@`. The kit's resolver (0.47.0 and later)
  * reads either form and takes the newer release of each plugin, so the last lockstep tag (3.14.0)
  * stays valid and a plugin's first own release continues its version line from there.
  *
- * `--check` is the tag gate: the manifest and the anchor carry the version, the note exists with
- * an unbroken `previous`, `unreleased.md` reads `previous: <version>`, and the changelog has the
- * section. Run it before pushing a tag.
+ * `--check` is the tag gate: the version files carry the version, the note exists with an unbroken
+ * `previous`, `unreleased.md` reads `previous: <version>`, the changelog has the section, and for a
+ * package its `release.json` lists exactly the package's files as they are, at that version. Run it
+ * before pushing a tag.
  *
  * Repository-owned, not a copy of the kit's `release.mjs` (which still cuts lockstep releases); it
  * reuses the vendored `lib/upgrade-lib.mjs` for note parsing and version order.
@@ -28,6 +38,13 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  exportCommand,
+  PACKAGE_MANIFEST,
+  RELEASE_FILE,
+  releaseProblems,
+  restampRelease,
+} from './lib/package-release.mjs'
 import { compareVersions, noteProblems, parseNote, VERSION_RE } from './lib/upgrade-lib.mjs'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -54,21 +71,37 @@ const TOP_LEVEL_VERSION = /^( {2}"version":\s*)"[^"]+"/m
 /** `<id>-vX.Y.Z`, the tag one plugin's own release carries. */
 export const pluginTag = (id, version) => `${id}-v${version}`
 
-/** The plugin directory for `id`, read from the manifests (`plugins/<id>` by convention). */
-function pluginDir(id) {
+/**
+ * `{ dir, kind }` for the plugin `id` (`plugins/<id>` by convention), read from each folder's
+ * manifest: `package` (`plugin.json` beside `package.json`, no `rocketflare-plugin.json`) or
+ * `tree` (`rocketflare-plugin.json`). Null when none declares it.
+ */
+export function findPlugin(id) {
   for (const entry of readdirSync(abs('plugins'), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const file = `plugins/${entry.name}/${MANIFEST}`
-    if (!existsSync(abs(file))) continue
-    if (JSON.parse(read(file)).id === id) return `plugins/${entry.name}`
+    const dir = `plugins/${entry.name}`
+    const kind = existsSync(abs(`${dir}/${MANIFEST}`))
+      ? 'tree'
+      : existsSync(abs(`${dir}/${PACKAGE_MANIFEST}`)) && existsSync(abs(`${dir}/package.json`))
+        ? 'package'
+        : null
+    if (!kind) continue
+    const file = `${dir}/${kind === 'tree' ? MANIFEST : PACKAGE_MANIFEST}`
+    if (JSON.parse(read(file)).id === id) return { dir, kind }
   }
   return null
 }
 
-/** The anchor `plugin.json` a manifest names, repository-relative, or null. */
+/** The anchor `plugin.json` a tree manifest names, repository-relative, or null. */
 function anchorOf(dir) {
   const declared = JSON.parse(read(`${dir}/${MANIFEST}`)).anchor
   return typeof declared === 'string' && declared !== '' ? `${dir}/${declared}` : null
+}
+
+/** The files that carry a plugin's version, repository-relative. */
+function versionFiles({ dir, kind }) {
+  if (kind === 'package') return [`${dir}/package.json`, `${dir}/${PACKAGE_MANIFEST}`]
+  return [`${dir}/${MANIFEST}`, anchorOf(dir)].filter(Boolean)
 }
 
 /** Every `X.Y.Z.md` in a plugin's notes, oldest first. */
@@ -152,10 +185,20 @@ function release(specs, { date, dryRun }) {
       warn(`error: ${id} is named twice`)
       return 2
     }
-    const dir = pluginDir(id)
-    if (!dir) {
-      warn(`error: no plugins/*/${MANIFEST} declares the id '${id}'`)
+    const plugin = findPlugin(id)
+    if (!plugin) {
+      warn(`error: no plugins/*/${PACKAGE_MANIFEST} (or ${MANIFEST}) declares the id '${id}'`)
       return 1
+    }
+    const { dir } = plugin
+    // A package's release.json must describe the package as it stands before it is moved on:
+    // carried forward in place, a stale one would ship stale.
+    if (plugin.kind === 'package') {
+      const stale = releaseProblems(abs(dir), dir)
+      if (stale.length > 0) {
+        warn(`error: ${id} is not ready to release:`, ...stale.map(p => `  ${p}`))
+        return 1
+      }
     }
     const notesDir = `${dir}/docs/upgrades`
     const notePath = `${notesDir}/${version}.md`
@@ -199,13 +242,19 @@ function release(specs, { date, dryRun }) {
       warn(`error: the folded note would not pass the release check:`, ...problems.map(p => `  ${p}`))
       return 1
     }
-    const anchor = anchorOf(dir)
-    const stamps = [`${dir}/${MANIFEST}`, ...(anchor ? [anchor] : [])].map(file => ({
-      file,
-      text: stampVersion(file, version),
-    }))
+    const stamps = versionFiles(plugin).map(file => ({ file, text: stampVersion(file, version) }))
+    if (plugin.kind === 'package') {
+      const from = JSON.parse(read(`${dir}/package.json`)).version
+      const texts = Object.fromEntries(stamps.map(s => [path.basename(s.file), s.text]))
+      stamps.push({
+        file: `${dir}/${RELEASE_FILE}`,
+        text: restampRelease(read(`${dir}/${RELEASE_FILE}`), { id, from, version, texts }),
+      })
+    }
     jobs.push({
       id,
+      dir,
+      kind: plugin.kind,
       version,
       previous,
       notePath,
@@ -254,6 +303,12 @@ function release(specs, { date, dryRun }) {
     '',
     'Next:',
     `  node scripts/release-plugin.mjs --check ${tags.join(' ')}`,
+    ...(jobs.some(j => j.kind === 'package')
+      ? [
+          "  and, for each package, from a kit checkout (it also proves plugin.json's `uses`):",
+          ...jobs.filter(j => j.kind === 'package').map(j => `    ${exportCommand(j.dir)} --check`),
+        ]
+      : []),
     `  commit "Release ${jobs.map(j => `${j.id} ${j.version}`).join(', ')}", open a PR, merge it`,
     '  then tag the merge commit and push each tag ON ITS OWN (GitHub starts no workflow for a',
     '  push of more than three tags at once):',
@@ -272,16 +327,24 @@ export function checkTags(tags) {
       continue
     }
     const [, id, version] = m
-    const dir = pluginDir(id)
-    if (!dir) {
+    const plugin = findPlugin(id)
+    if (!plugin) {
       problems.push(`${tag}: no plugin declares the id '${id}'`)
       continue
     }
-    for (const file of [`${dir}/${MANIFEST}`, anchorOf(dir)].filter(Boolean)) {
+    const { dir } = plugin
+    for (const file of versionFiles(plugin)) {
       const declared = JSON.parse(read(file)).version
       if (declared !== version)
         problems.push(`${tag}: ${file} version is ${declared}, the tag is ${version}`)
     }
+    if (plugin.kind === 'package')
+      problems.push(
+        ...releaseProblems(abs(dir), dir, { version })
+          // The version files are reported above already.
+          .filter(p => !/ version is .*, expected /.test(p))
+          .map(p => `${tag}: ${p}`)
+      )
     const notesDir = `${dir}/docs/upgrades`
     const versions = releasedVersions(notesDir)
     const at = versions.indexOf(version)

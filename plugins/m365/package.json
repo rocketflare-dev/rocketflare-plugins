@@ -1,0 +1,29 @@
+{
+  "name": "@rocketflare/plugin-m365",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./server": "./src/server.ts",
+    "./contracts": "./src/contracts/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@rocketflare/kit-contracts": "workspace:*",
+    "@rocketflare/kit-sdk": "workspace:*",
+    "@rocketflare/plugin-connectors": "workspace:*",
+    "jose": "^6.2.14"
+  },
+  "peerDependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@rocketflare/kit-core": "workspace:*",
+    "@rocketflare/kit-testkit": "workspace:*",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
+  }
+}

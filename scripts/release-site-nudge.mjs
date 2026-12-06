@@ -7,7 +7,8 @@
  * and a release that never reaches it is invisible to everybody reading the site.
  *
  * It runs in the kit (`.rocketflare.json` with no `app` block) and in the plugins monorepo (a
- * `plugins/<id>/rocketflare-plugin.json`), and exits silently anywhere else — an app's version is
+ * `plugins/<id>/` holding `plugin.json` beside `package.json` — a package plugin — or a legacy
+ * tree plugin's `rocketflare-plugin.json`), and exits silently anywhere else — an app's version is
  * its own business. The plugins repository carries a copy of this file and `lib/nudge-lib.mjs`.
  *
  * Advisory: it writes `additionalContext` (what Claude reads) and exits 0. Never fails a commit on
@@ -35,12 +36,28 @@ function repoKind() {
   if (existsSync(manifest)) {
     return JSON.parse(readFileSync(manifest, 'utf8')).app == null ? 'kit' : null
   }
+  return pluginVersionFiles().length > 0 ? 'plugins' : null
+}
+
+/**
+ * The file that carries each plugin's version, repository-relative: a package plugin's
+ * `package.json` (its `plugin.json` is stamped alongside it), else a tree plugin's
+ * `rocketflare-plugin.json`. Drop the tree case once every plugin here is a package.
+ */
+function pluginVersionFiles() {
   const plugins = path.join(REPO_ROOT, 'plugins')
-  if (!existsSync(plugins)) return null
-  const hasPlugin = readdirSync(plugins, { withFileTypes: true }).some(
-    d => d.isDirectory() && existsSync(path.join(plugins, d.name, 'rocketflare-plugin.json'))
-  )
-  return hasPlugin ? 'plugins' : null
+  if (!existsSync(plugins)) return []
+  const has = (dir, file) => existsSync(path.join(plugins, dir, file))
+  return readdirSync(plugins, { withFileTypes: true })
+    .filter(d => d.isDirectory())
+    .map(d =>
+      has(d.name, 'rocketflare-plugin.json')
+        ? `plugins/${d.name}/rocketflare-plugin.json`
+        : has(d.name, 'plugin.json') && has(d.name, 'package.json')
+          ? `plugins/${d.name}/package.json`
+          : null
+    )
+    .filter(Boolean)
 }
 
 function git(args) {
@@ -80,10 +97,7 @@ function main() {
   if (kind === 'plugins') {
     // Each plugin releases on its own (`<id>-vX.Y.Z`, rocketflare-dev/rocketflare#181), so a
     // release commit is one that moves a plugin manifest's version, not the root package.json.
-    const moved = readdirSync(path.join(REPO_ROOT, 'plugins'), { withFileTypes: true })
-      .filter(d => d.isDirectory())
-      .map(d => `plugins/${d.name}/rocketflare-plugin.json`)
-      .filter(file => existsSync(path.join(REPO_ROOT, file)))
+    const moved = pluginVersionFiles()
       .map(file => ({ id: file.split('/')[1], change: versionMove(file) }))
       .filter(m => m.change)
     if (moved.length === 0) return

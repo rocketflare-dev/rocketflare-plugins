@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "id": "analytics",
+  "label": "Analytics",
+  "description": "Dashboards, a tenant-scoped semantic layer and MCP tools for your app, built on drizzle-cube.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-analytics",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.50.0",
+  "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/analytics/api/**",
+      "apps/web/src/plugins/analytics/ui/pages/**",
+      "apps/web/src/plugins/analytics/dashboards/**",
+      "apps/cli/src/plugins/analytics/**"
+    ],
+    "tests": [
+      "apps/web/src/plugins/analytics/tests/api/routes/**",
+      "apps/web/src/plugins/analytics/tests/ui/helpers/**",
+      "apps/web/src/plugins/analytics/tests/ui/routes/**"
+    ],
+    "assembly": {
+      "server": "apps/web/src/plugins/analytics/server.ts",
+      "ui": "apps/web/src/plugins/analytics/ui.ts",
+      "cli": "apps/cli/src/plugins/analytics/index.ts"
+    }
+  },
+  "shapeExceptions": [
+    {
+      "rule": "role-name",
+      "file": "packages/plugin-analytics/src/cubes/tenant-users.ts",
+      "reason": "Frozen reporting measures (ownerCount, adminCount, memberCount) count memberships per built-in role; saved dashboards name them, and they decide no access."
+    }
+  ],
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliError",
+      "CliPlugin",
+      "CommandContext",
+      "EXIT_ERROR",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
+    "@rocketflare/kit-contracts/errors": ["ERROR_CODES"],
+    "@rocketflare/kit-contracts/org/groups": [
+      "GroupRef",
+      "groupRefSchema",
+      "resourceVisibilitySchema",
+      "SetVisibilityRequest",
+      "setVisibilityRequestSchema"
+    ],
+    "@rocketflare/kit-contracts/org/tenants": ["MembershipRole", "slugify"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/access": ["AccessScope", "sharedWithMyGroups", "VisibilityResource"],
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx", "ToolMcpOptions"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/db": [
+      "allTables",
+      "HookCtx",
+      "pgErrorCode",
+      "rows",
+      "SeedCtx",
+      "transaction"
+    ],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": [
+      "createRouter",
+      "DetachedCtx",
+      "requestCtx",
+      "RequestCtx",
+      "validate"
+    ],
+    "@rocketflare/kit-sdk/jobs": [
+      "jobCtx",
+      "JobCtx",
+      "JobHandler",
+      "perTenantTask",
+      "ScheduledTask",
+      "TenantCronCtx"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "activityEvents",
+      "groupMembers",
+      "groups",
+      "groupTypes",
+      "RESOURCE_VISIBILITY_VALUES",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/types": [
+      "Database",
+      "KitConfig",
+      "KitSchema",
+      "PluginContext",
+      "PluginLogger"
+    ],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "AccessBadge",
+      "api",
+      "ApiError",
+      "ConfirmModal",
+      "EmptyState",
+      "FieldError",
+      "fieldErrorFor",
+      "formatDate",
+      "LoadingIndicator",
+      "Modal",
+      "notifyUnauthorized",
+      "PageHeader",
+      "SectionPanel",
+      "setUnauthorizedHandler",
+      "showToast",
+      "SkeletonRows",
+      "timeAgo",
+      "useGroups",
+      "usePermissions",
+      "useToastStore",
+      "VisibilityModal"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-testkit/integration": [
+      "callMcpTool",
+      "createExecutionContext",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestTenantWithUser",
+      "createTestUser",
+      "IDS",
+      "json",
+      "jsonResponse",
+      "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "renderWithProviders",
+      "request",
+      "requestBody",
+      "RouteTable",
+      "runCron",
+      "SCHEDULED_TASKS",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubFetch",
+      "unauthorizedResponse",
+      "waitOnExecutionContext"
+    ],
+    "@rocketflare/kit-testkit/unit": [
+      "makeAgentToolContext",
+      "makeCronCtx",
+      "makeJobCtx",
+      "makeRequestCtx"
+    ]
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "@testing-library/react": "^16.3.3",
+      "d3": "^7.9.0",
+      "drizzle-cube": "0.12.2",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "react-grid-layout": "^2.2.4",
+      "react-is": "^19.3.0",
+      "react-router": "^7.18.5",
+      "recharts": "^3.10.1",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": ["15 * * * *"],
+  "apiPrefixes": ["/cubejs-api"],
+  "dev": {
+    "aliases": {
+      "@nivo/heatmap": "src/ui/lib/nivo-heatmap.tsx"
+    }
+  },
+  "vars": [],
+  "workerExports": [],
+  "schema": {
+    "tables": ["analytics_pages", "analytics_page_groups", "analytics_tenant_activity_daily_facts"],
+    "rlsExcluded": []
+  },
+  "migrations": [
+    "analytics_pages — one dashboard per row, tenant-scoped, jsonb config, RLS policy",
+    "analytics_page_groups — which groups a `visibility: 'groups'` dashboard is shared with",
+    "analytics_tenant_activity_daily_facts — activity pre-aggregated to (tenant, day, user), UNIQUE NULLS NOT DISTINCT, RLS policy"
+  ]
+}

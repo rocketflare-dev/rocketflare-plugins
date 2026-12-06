@@ -23,7 +23,15 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkDocs, exitCodeFor, formatReport, hookFingerprint, hookMessage, parseNumstatLine, parseNumstatLog } from './docs-stale-lib.mjs'
+import {
+  checkDocs,
+  exitCodeFor,
+  formatReport,
+  hookFingerprint,
+  hookMessage,
+  parseNumstatLine,
+  parseNumstatLog,
+} from './docs-stale-lib.mjs'
 import { flagsOf, loadContentModule, repoRoot } from './lib.mjs'
 
 /** `GUIDE_STATE_FILE` moves it (the plugin's tests do, so they never touch a checkout's real one). */
@@ -37,11 +45,20 @@ const known = new Set(['--changed', '--json', '--quiet', '--hook', '--color', '-
 const unknown = [...flags].filter(f => !known.has(f))
 
 function realGit(root) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
   const lines = out => out.split('\n').filter(Boolean)
   return {
     // The index can still list a file deleted on disk (an unstaged delete): never read one.
-    listFiles: () => lines(git('ls-files', '--cached', '--others', '--exclude-standard')).filter(f => existsSync(path.join(root, f))),
+    listFiles: () =>
+      lines(git('ls-files', '--cached', '--others', '--exclude-standard')).filter(f =>
+        existsSync(path.join(root, f))
+      ),
     readFile: file => readFileSync(path.join(root, file), 'utf8'),
     resolveCommit: ref => {
       try {
@@ -50,10 +67,17 @@ function realGit(root) {
         return null
       }
     },
-    commitsSince: sha => parseNumstatLog(git('log', '--no-renames', '--numstat', '--format=@@%H', `${sha}..HEAD`)),
+    commitsSince: sha =>
+      parseNumstatLog(git('log', '--no-renames', '--numstat', '--format=@@%H', `${sha}..HEAD`)),
     workingChanges: () => {
-      const tracked = lines(git('diff', '--no-renames', '--numstat', 'HEAD')).map(parseNumstatLine).filter(c => c !== null)
-      const untracked = lines(git('ls-files', '--others', '--exclude-standard')).map(p => ({ path: p, added: null, deleted: null }))
+      const tracked = lines(git('diff', '--no-renames', '--numstat', 'HEAD'))
+        .map(parseNumstatLine)
+        .filter(c => c !== null)
+      const untracked = lines(git('ls-files', '--others', '--exclude-standard')).map(p => ({
+        path: p,
+        added: null,
+        deleted: null,
+      }))
       return [...tracked, ...untracked]
     },
   }
@@ -62,8 +86,12 @@ function realGit(root) {
 /** The guide's name from its config — the nudge never says "docs". */
 function guideLabel(root, content) {
   try {
-    const raw = JSON.parse(readFileSync(path.join(root, content.GUIDE_CONTENT_DIR, content.GUIDE_CONFIG_FILE), 'utf8'))
-    return typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim() : content.GUIDE_DEFAULT_LABEL
+    const raw = JSON.parse(
+      readFileSync(path.join(root, content.GUIDE_CONTENT_DIR, content.GUIDE_CONFIG_FILE), 'utf8')
+    )
+    return typeof raw.label === 'string' && raw.label.trim()
+      ? raw.label.trim()
+      : content.GUIDE_DEFAULT_LABEL
   } catch {
     return content.GUIDE_DEFAULT_LABEL
   }
@@ -80,7 +108,9 @@ function readState() {
 async function main() {
   if (unknown.length > 0) {
     if (hook) return 0
-    console.error(`docs-stale: unknown flag(s) ${unknown.join(', ')} — use ${[...known].join(', ')}, --root <dir>`)
+    console.error(
+      `docs-stale: unknown flag(s) ${unknown.join(', ')} — use ${[...known].join(', ')}, --root <dir>`
+    )
     return 2
   }
   const root = repoRoot()

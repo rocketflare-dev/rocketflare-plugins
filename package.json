@@ -2,11 +2,12 @@
   "name": "rocketflare-plugins",
   "license": "MIT",
   "private": true,
-  "description": "The first-party plugins for Rocketflare — copied into an app, never installed from npm. Each plugin carries its own version (rocketflare-plugin.json) and is tagged <id>-vX.Y.Z.",
+  "description": "The first-party plugins for Rocketflare — each a plugin package (package.json + plugin.json + release.json) copied into an app by `pnpm plugin add`, never installed from npm. Each plugin carries its own version and is tagged <id>-vX.Y.Z; the 3.x tree-plugin tags install on kit 0.52.x only.",
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
     "release": "node scripts/release-plugin.mjs",
-    "release:check": "node scripts/release-plugin.mjs --check"
+    "release:check": "node scripts/release-plugin.mjs --check",
+    "release:test": "node --test scripts/tests/"
   }
 }

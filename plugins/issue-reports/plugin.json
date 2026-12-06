@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "issue-reports",
+  "label": "Issue reports",
+  "description": "Anyone on the team talks a bug or an idea through with an agent, which turns it into a GitHub issue a developer can pick up.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-issue-reports",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.29.0",
+  "uses": {
+    "@rocketflare/kit-contracts/ai/interrupts": ["AgentRunInterrupt", "choicePayloadSchema"],
+    "@rocketflare/kit-contracts/ai/prompts": ["PromptDefinition"],
+    "@rocketflare/kit-contracts/plugins/api": ["paginatedResponse"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-contracts/registry/agents": [
+      "AgentRun",
+      "AgentRunWithEvents",
+      "agentStepEventDataSchema",
+      "isRunActive"
+    ],
+    "@rocketflare/kit-sdk/ai": [
+      "agentCtx",
+      "AgentCtx",
+      "AgentInterruptAnswer",
+      "AgentInterruptAsk",
+      "PluginAgent",
+      "recordUsage"
+    ],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx"],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": ["users"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema", "PluginConfig"],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "EmptyState",
+      "LoadingIndicator",
+      "MarkdownImageLink",
+      "PageHeader",
+      "PaginationControls",
+      "SectionPanel",
+      "SkeletonRows",
+      "timeAgo",
+      "useAgentContracts"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenantWithUser",
+      "json",
+      "request",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "TestEnv"
+    ]
+  },
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/issue-reports/api/**",
+      "apps/web/src/plugins/issue-reports/ui/pages/**"
+    ],
+    "tests": ["apps/web/src/plugins/issue-reports/tests/api/routes/**"],
+    "assembly": {
+      "server": "apps/web/src/plugins/issue-reports/server.ts",
+      "ui": "apps/web/src/plugins/issue-reports/ui.ts"
+    }
+  },
+  "requires": {
+    "surfaces": ["feature-agents"],
+    "plugins": []
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "react": "^19.3.1",
+      "react-router-dom": "^7.18.5",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [
+    {
+      "key": "ISSUE_REPORTS_GITHUB_REPO",
+      "example": "your-org/your-app",
+      "secret": true
+    },
+    {
+      "key": "ISSUE_REPORTS_GITHUB_TOKEN",
+      "secret": true
+    }
+  ],
+  "workerExports": [],
+  "skills": [],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": []
+}

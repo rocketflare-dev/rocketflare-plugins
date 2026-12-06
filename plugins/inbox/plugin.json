@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": "inbox",
+  "label": "Inbox",
+  "description": "Inbound email for your app: receipts, invoices and notices forwarded to an address on your domain arrive parsed, with their attachments.",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-inbox",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.48.0",
+  "scaffold": {
+    "files": [
+      "apps/web/src/plugins/inbox/api/**",
+      "apps/web/src/plugins/inbox/ui/pages/**",
+      "apps/cli/src/plugins/inbox/**"
+    ],
+    "tests": ["apps/web/src/plugins/inbox/tests/api/routes/**"],
+    "assembly": {
+      "server": "apps/web/src/plugins/inbox/server.ts",
+      "ui": "apps/web/src/plugins/inbox/ui.ts",
+      "cli": "apps/cli/src/plugins/inbox/index.ts"
+    }
+  },
+  "requires": {
+    "surfaces": ["feature-knowledge"],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
+    "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/auth": ["definePublic"],
+    "@rocketflare/kit-sdk/db": ["allTables", "isUniqueViolation"],
+    "@rocketflare/kit-sdk/email": [
+      "EMAIL_CATCH_ALL",
+      "emailCtx",
+      "EmailCtx",
+      "emailLocalPart",
+      "emailSubaddress",
+      "PluginEmailMessage"
+    ],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/jobs": ["jobCtx", "JobCtx", "JobHandler"],
+    "@rocketflare/kit-sdk/knowledge": [
+      "deleteIngestedDocument",
+      "ingestDocument",
+      "ingestDocumentFile"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "activityEvents",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginContext"],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ApiError",
+      "ConfirmModal",
+      "EmptyState",
+      "formatBytes",
+      "formatDateTime",
+      "PageHeader",
+      "PaginationControls",
+      "SectionPanel",
+      "SectionPanelSkeleton",
+      "SettingInput",
+      "SettingRow",
+      "SettingToggle",
+      "showToast",
+      "SkeletonRows",
+      "timeAgo",
+      "usePermissions"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-sdk/units": ["extensions"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubs"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeEmailCtx", "makeJobCtx", "makeToolCtx"]
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "vitest": "^5.0.5"
+    }
+  },
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "skills": ["inbox"],
+  "schema": {
+    "tables": ["inbox_settings", "inbox_messages", "inbox_attachments", "inbox_local_part_holds"],
+    "rlsExcluded": ["inbox_local_part_holds"]
+  },
+  "migrations": [
+    "inbox_settings — one row per tenant (unique tenant_id) plus a GLOBALLY unique local_part, the sender allow-list, require_authentication and confirmation_window_until; RLS policy",
+    "inbox_messages — one row per accepted message, raw bytes in R2; partial unique (tenant_id, message_id_header); a message split out of a forward links its parent (parent_message_id) and the top message of its tree (root_message_id), both self-FKs set null, with forwarded_by, forward_depth, source_sha256; the top message counts its tree in forward_tree_count; partial unique (tenant_id, parent_message_id, source_sha256); forwarded_count; RLS policy",
+    "inbox_attachments — one row per kept part, cascading with its message, bytes in R2; unique (tenant_id, message_id, sha256); expanded_message_id (FK set null) for an embedded message split into its own row; RLS policy",
+    "inbox_local_part_holds — the registry of local parts organisations have held, local_part primary key, holder_tenant_id (no foreign key: it outlives the organisation), released_at; no RLS, it answers across tenants"
+  ]
+}

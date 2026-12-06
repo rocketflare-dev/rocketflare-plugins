@@ -85,7 +85,7 @@ from `/meta` or the `analytics_discover` tool; never guess them.
 ## Mode: ask a question (`ask`)
 
 1. **Find the members.** Call MCP `discover` with the topic if MCP is connected, or read `/meta`
-   (below), or read `apps/web/src/plugins/analytics/cubes/*.ts`.
+   (below), or read `packages/plugin-analytics/src/cubes/*.ts`.
 2. **Build the smallest query** that answers the question. Then decide: filter or group by time?
    Top N? (order plus limit)
 3. **Validate** with MCP `validate` or `POST /cubejs-api/v1/dry-run`, then **run** it (`load`).

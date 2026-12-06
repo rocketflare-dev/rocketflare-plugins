@@ -53,7 +53,8 @@ jobs:
             | sort -V > "$RUNNER_TEMP/kit-tags.txt"
           newest="$(tail -n 1 "$RUNNER_TEMP/kit-tags.txt")"
           if [ -z "$newest" ]; then echo "::error::the kit has no X.Y.Z release tag"; exit 1; fi
-          for manifest in plugins/*/rocketflare-plugin.json; do
+          for manifest in plugins/*/rocketflare-plugin.json plugins/*/plugin.json; do
+            [ -f "$manifest" ] || continue
             floor="$(node -p "require('./$manifest').minKit ?? ''")"
             if ! grep -qxF "$floor" "$RUNNER_TEMP/kit-tags.txt"; then
               echo "::error file=$manifest::minKit '$floor' is not a released kit version (newest is $newest)"
@@ -64,12 +65,12 @@ jobs:
           echo "kit ref: $ref (newest release $newest)"
           echo "kit_ref=$ref" >> "$GITHUB_OUTPUT"
 
-  plugins:
-    needs: kit
+  # **The kit-1.0 leg.** Every plugin here is a package (`plugin.json` beside `package.json`, on
+  # `@rocketflare/kit-sdk`), which installs only on the unreleased 1.0 kit, so they are proved
+  # against kit `main` until 1.0.0 is tagged; then this leg takes `needs.kit.outputs.kit_ref`, the
+  # newest release, again. Their 3.x tags (tree plugins) keep working on kit 0.52.x only.
+  plugins-kit-main:
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/analytics", "plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/guide", "plugins/global-search"]'
-      kit_ref: ${{ needs.kit.outputs.kit_ref }}
-    # kit_repo: https://github.com/rocketflare-dev/rocketflare.git  # the default
-    # secrets:
-    #   kit_token: ${{ secrets.KIT_READ_TOKEN }}   # only if the kit repository is private
+      plugin_subdirs: '["plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics"]'
+      kit_ref: main

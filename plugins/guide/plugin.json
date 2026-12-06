@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "id": "guide",
+  "label": "User guide",
+  "description": "An in-app user guide about your app, written by your coding agent, kept in step with the code, and answered from by \"Ask the Guide\".",
+  "version": "4.0.0",
+  "package": "@rocketflare/plugin-guide",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "minKit": "0.48.0",
+  "uses": {
+    "@rocketflare/kit-contracts/ai/config": ["DEFAULT_MODELS"],
+    "@rocketflare/kit-contracts/ai/embeddings": ["SEARCH_MAX_LIMIT"],
+    "@rocketflare/kit-contracts/ai/prompts": ["PromptDefinition"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-sdk/access": ["AccessScope"],
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx"],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/chat": ["streamChat", "StreamChatOptions"],
+    "@rocketflare/kit-sdk/db": ["allTables"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/jobs": [
+      "cronCtx",
+      "CronCtx",
+      "jobCtx",
+      "JobCtx",
+      "JobHandler",
+      "ScheduledTask"
+    ],
+    "@rocketflare/kit-sdk/knowledge": [
+      "ingestPlatformDocument",
+      "PlatformEmbeddingsError",
+      "prunePlatformDocuments",
+      "searchKnowledge"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": [
+      "KitConfig",
+      "KitSchema",
+      "PluginBindings",
+      "PluginConfig",
+      "PluginContext",
+      "PluginPlatform"
+    ],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "ApiError",
+      "EmptyState",
+      "LoadingIndicator",
+      "notifyUnauthorized"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "withPages"],
+    "@rocketflare/kit-testkit/integration": [
+      "aguiFrames",
+      "aguiTypes",
+      "createExecutionContext",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenantWithUser",
+      "customEvents",
+      "json",
+      "request",
+      "runCron",
+      "scriptPlatformChat",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "stubs",
+      "TestEnv"
+    ],
+    "@rocketflare/kit-testkit/unit": ["makeJobCtx"]
+  },
+  "scaffold": {
+    "files": ["apps/web/src/plugins/guide/api/**", "apps/web/src/plugins/guide/ui/pages/**"],
+    "tests": [
+      "apps/web/src/plugins/guide/tests/api/routes/**",
+      "apps/web/src/plugins/guide/tests/config/**"
+    ],
+    "assembly": {
+      "server": "apps/web/src/plugins/guide/server.ts",
+      "ui": "apps/web/src/plugins/guide/ui.ts"
+    }
+  },
+  "requires": {
+    "surfaces": ["feature-knowledge"],
+    "plugins": []
+  },
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "react": "^19.3.1",
+      "react-router-dom": "^7.18.5",
+      "vitest": "^5.0.5",
+      "zod": "^4.6.7"
+    }
+  },
+  "bindings": [],
+  "crons": ["20 4 * * *"],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "skills": ["guide"],
+  "claudeHooks": {
+    "Stop": [
+      {
+        "command": "node \"$CLAUDE_PROJECT_DIR/.claude/skills/guide/scripts/docs-stale.mjs\" --changed --quiet --hook",
+        "timeout": 30
+      }
+    ]
+  },
+  "hostFiles": [
+    {
+      "path": "docs/guide",
+      "from": "seed/docs/guide"
+    },
+    {
+      "path": "apps/web/src/host/guide/content.generated.ts",
+      "from": "seed/host/content.generated.ts"
+    }
+  ],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": []
+}
