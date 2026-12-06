@@ -33,6 +33,8 @@ pages and their tests are scaffold the app owns. 3.x stays the tree plugin for k
   the request's actor.
 - The table, its columns, the routes, the extension keys, the provider and command contracts and
   the query keys are unchanged: no migration.
+- `plugin.json` names the kit releases the plugin supports as `"kit": ">=1.0.0 <2"` in place
+  of `minKit`, as kit 1.0 reads it.
 
 ## How to apply
 

@@ -6,10 +6,8 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-global-search",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.31.0",
+  "kit": ">=1.0.0 <2",
   "uses": {
-    "@rocketflare/kit-contracts/ai/embeddings": ["documentPath", "SEARCH_MAX_LIMIT"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/access": ["AccessScope"],
     "@rocketflare/kit-sdk/ai": ["listAgents"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
@@ -80,7 +78,9 @@
       "setupTestDatabase",
       "stubFetch"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeJobCtx"]
+    "@rocketflare/kit-testkit/unit": ["makeJobCtx"],
+    "@rocketflare/kit-contracts/ai/embeddings": ["documentPath", "SEARCH_MAX_LIMIT"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "scaffold": {
     "files": [

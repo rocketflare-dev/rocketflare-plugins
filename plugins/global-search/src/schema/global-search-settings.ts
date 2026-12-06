@@ -10,7 +10,7 @@
  * URL changes without a new key (a key belongs to one endpoint).
  */
 
-// Relative, not `@/db/schema/kit`: drizzle-kit bundles this file itself and resolves no tsconfig path.
+// A package entry, never an `@/` alias: drizzle-kit bundles this file itself and resolves no tsconfig path.
 import {
   tenantIsolation,
   tenantRef,

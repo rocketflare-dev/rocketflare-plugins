@@ -9,14 +9,14 @@
  *
  * From `apps/web/src/plugins/global-search/ui/routes.ts`, which it replaces:
  *
- * The UI half's MOUNT (`rocketflare-plugin.json` `scaffold.mounts.ui`): the results page's route
+ * The UI half's MOUNT (`plugin.json` `scaffold.assembly.ui`): the results page's route
  * and the Settings → Search tab — the one file through which the plugin's engine (`./index.ts`,
  * the `UiPlugin`) reaches its pages. The pages are scaffold — the example an app rewrites — so the
  * boundary is one import wide.
  *
  * **It ships in the MAIN bundle**, as `./index.ts` does (that file imports this one statically):
  * wiring only, each page arrives as `lazy(() => import(...))`, and the only host module it may
- * import is `@/plugins/api/ui-wiring`.
+ * import is `@rocketflare/kit-sdk/ui-wiring`.
  */
 
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline'
