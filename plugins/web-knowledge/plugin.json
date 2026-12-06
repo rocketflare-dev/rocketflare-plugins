@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-web-knowledge",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.51.0",
+  "kit": ">=1.0.0 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/web-knowledge/api/**",
@@ -28,13 +28,6 @@
     "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-cli/plugins/api": [
-      "CliPlugin",
-      "CommandContext",
-      "formatDate",
-      "requireClient"
-    ],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
     "@rocketflare/kit-sdk/events": ["recordActivityAs"],
@@ -61,6 +54,12 @@
       "usePermissions"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "withPages"],
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliPlugin",
+      "CommandContext",
+      "formatDate",
+      "requireClient"
+    ],
     "@rocketflare/kit-testkit/integration": [
       "createTestSession",
       "createTestTenant",
@@ -80,7 +79,8 @@
       "setupTestDatabase",
       "stubFetch"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeAgentToolContext", "makeToolCtx"]
+    "@rocketflare/kit-testkit/unit": ["makeAgentToolContext", "makeToolCtx"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {
