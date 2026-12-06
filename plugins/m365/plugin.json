@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.29.0",
+  "kit": ">=1.0.0 <2",
   "scaffold": {
     "files": [],
     "tests": []
@@ -16,7 +16,6 @@
     "plugins": ["connectors"]
   },
   "uses": {
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
     "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
     "@rocketflare/kit-testkit/integration": [
@@ -29,7 +28,8 @@
       "request",
       "sessionCookieHeader",
       "setupTestDatabase"
-    ]
+    ],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {},
   "bindings": [],
