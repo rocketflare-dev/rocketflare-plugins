@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-analytics",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "minKit": "0.50.0",
+  "kit": ">=1.0.0 <2",
   "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
   "scaffold": {
     "files": [
@@ -38,27 +38,6 @@
     "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-cli/plugins/api": [
-      "CliError",
-      "CliPlugin",
-      "CommandContext",
-      "EXIT_ERROR",
-      "formatDate",
-      "neutralise",
-      "renderTable",
-      "requireClient"
-    ],
-    "@rocketflare/kit-contracts/errors": ["ERROR_CODES"],
-    "@rocketflare/kit-contracts/org/groups": [
-      "GroupRef",
-      "groupRefSchema",
-      "resourceVisibilitySchema",
-      "SetVisibilityRequest",
-      "setVisibilityRequestSchema"
-    ],
-    "@rocketflare/kit-contracts/org/tenants": ["MembershipRole", "slugify"],
-    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-sdk/access": ["AccessScope", "sharedWithMyGroups", "VisibilityResource"],
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx", "ToolMcpOptions"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
@@ -132,6 +111,17 @@
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
     "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliError",
+      "CliPlugin",
+      "CommandContext",
+      "EXIT_ERROR",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
     "@rocketflare/kit-testkit/integration": [
       "callMcpTool",
       "createExecutionContext",
@@ -163,7 +153,17 @@
       "makeCronCtx",
       "makeJobCtx",
       "makeRequestCtx"
-    ]
+    ],
+    "@rocketflare/kit-contracts/errors": ["ERROR_CODES"],
+    "@rocketflare/kit-contracts/org/groups": [
+      "GroupRef",
+      "groupRefSchema",
+      "resourceVisibilitySchema",
+      "SetVisibilityRequest",
+      "setVisibilityRequestSchema"
+    ],
+    "@rocketflare/kit-contracts/org/tenants": ["MembershipRole", "slugify"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {
     "apps/web": {

@@ -175,7 +175,7 @@ beforeAll(async () => {
 })
 
 const readers = (): Array<[string, () => Reader, boolean]> => [
-  // `bypass` is `isAdminLevel`, so support is NOT narrowed — deliberately: it is admin-level
+  // `bypass` is `seesAllRows`, so support is NOT narrowed — deliberately: it is admin-level
   // everywhere else in the kit and it is a membership row the customer can see.
   ['the creator', () => creator, true],
   ['somebody in the group', () => inGroup, true],
