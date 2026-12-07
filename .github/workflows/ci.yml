@@ -3,7 +3,7 @@
 # The steps live in the KIT — `.github/workflows/plugin-ci.yml` — so that a change to how
 # compatibility is proved reaches every plugin through one file. For each plugin below it clones
 # the kit, installs this checkout as a plugin (after the plugins its `requires.plugins` names),
-# generates and applies the migrations the host owns, and runs the kit's whole gate.
+# generates and applies the migrations the host owns, and runs the kit's gate over the tests a plugin can change.
 #
 # **Against the NEWEST kit release only** (rocketflare-dev/rocketflare#180, #181). There is no
 # `minKit` floor job: a floor is proven on the day it is raised, because the kit it names is the
@@ -16,9 +16,7 @@
 # array — no new job.
 name: CI
 on:
-  pull_request:
-  push:
-    branches: [main]
+  pull_request: # a merge to main re-runs nothing: the pull request proved the tree
   workflow_dispatch:
     inputs:
       kit_ref:

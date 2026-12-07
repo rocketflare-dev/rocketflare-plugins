@@ -204,10 +204,10 @@ to a released tag orphans them.
 ## CI
 
 `.github/workflows/ci.yml` calls the kit's reusable `plugin-ci.yml` **once for the whole
-repository**, passing `plugin_subdirs`, on every push and pull request. For each plugin it clones
+repository**, passing `plugin_subdirs`, on every pull request (a merge to `main` re-runs nothing). For each plugin it clones
 the kit (`main` until 1.0.0 is tagged, then the **newest** release), installs this checkout into it (after the plugins its
 `requires.plugins` names), generates and applies the migrations the host owns, and runs the kit's
-whole gate. There is no floor job: every kit tag re-proves each plugin's latest release. A
+gate over the tests a plugin can change. There is no floor job: every kit tag re-proves each plugin's latest release. A
 `plugin.json` without a `kit` range fails the run.
 
 **The plugin matrix** (rocketflare-dev/rocketflare#180) proves the RELEASED plugins, from both
