@@ -64,12 +64,11 @@ jobs:
           echo "kit ref: $ref (newest release $newest)"
           echo "kit_ref=$ref" >> "$GITHUB_OUTPUT"
 
-  # **The kit-1.0 leg.** Every plugin here is a package (`plugin.json` beside `package.json`, on
-  # `@rocketflare/kit-sdk`), which installs only on the unreleased 1.0 kit, so they are proved
-  # against kit `main` until 1.0.0 is tagged; then this leg takes `needs.kit.outputs.kit_ref`, the
-  # newest release, again. Their 3.x tags (tree plugins) keep working on kit 0.52.x only.
-  plugins-kit-main:
+  # Every plugin here is a package (`plugin.json` beside `package.json`, on `@rocketflare/kit-sdk`),
+  # proved against the newest kit release. Their 3.x tags (tree plugins) keep working on kit 0.52.x only.
+  plugins:
+    needs: kit
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
       plugin_subdirs: '["plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics"]'
-      kit_ref: main
+      kit_ref: ${{ needs.kit.outputs.kit_ref }}

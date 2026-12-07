@@ -9,6 +9,51 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 4.0.0 — 2026-12-07
+
+analytics is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-analytics/` (`@rocketflare/plugin-analytics`), and the dashboard routes, the three pages, the example dashboard templates, the CLI commands, the assemblies and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.50 to 0.52.
+[Porting note](plugins/analytics/docs/upgrades/4.0.0.md).
+
+## connectors 4.0.0 — 2026-12-07
+
+connectors is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-connectors/` (`@rocketflare/plugin-connectors`), and the routes, the consent callback, the two pages, the CLI commands and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52.
+[Porting note](plugins/connectors/docs/upgrades/4.0.0.md).
+
+## freeagent 4.0.0 — 2026-12-07
+
+freeagent is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-freeagent/` (`@rocketflare/plugin-freeagent`), and the authed routes, the two pages, the CLI commands and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52.
+[Porting note](plugins/freeagent/docs/upgrades/4.0.0.md).
+
+## global-search 4.0.0 — 2026-12-07
+
+global-search is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-global-search/` (`@rocketflare/plugin-global-search`), and the route, the two pages and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52.
+[Porting note](plugins/global-search/docs/upgrades/4.0.0.md).
+
+## guide 4.0.0 — 2026-12-07
+
+guide is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-guide/` (`@rocketflare/plugin-guide`), and the routes, the reader's pages, the assembly and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52.
+[Porting note](plugins/guide/docs/upgrades/4.0.0.md).
+
+## inbox 4.0.0 — 2026-12-07
+
+inbox is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-inbox/` (`@rocketflare/plugin-inbox`), and the authed routes, the two pages, the CLI commands and the route tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52.
+[Porting note](plugins/inbox/docs/upgrades/4.0.0.md).
+
+## issue-reports 4.0.0 — 2026-12-07
+
+issue-reports is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-issue-reports/` (`@rocketflare/plugin-issue-reports`), and the status route, the two pages and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52.
+[Porting note](plugins/issue-reports/docs/upgrades/4.0.0.md).
+
+## m365 4.0.0 — 2026-12-07
+
+m365 is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: `packages/plugin-m365/` (`@rocketflare/plugin-m365`), with no scaffold. 3.x stays the tree plugin for kit 0.48 to 0.52.
+[Porting note](plugins/m365/docs/upgrades/4.0.0.md).
+
+## web-knowledge 4.0.0 — 2026-12-07
+
+web-knowledge is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-web-knowledge/` (`@rocketflare/plugin-web-knowledge`), and the routes, the settings page, the CLI command and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52.
+[Porting note](plugins/web-knowledge/docs/upgrades/4.0.0.md).
+
 ## web-knowledge 3.18.1 — 2026-12-05
 
 The plugin's order tests (`tests/api/routes/web-knowledge-order.test.ts`) match the start of the kit's validation message (`Invalid json…`) instead of the whole string. Kit 1.0 names the failing fields in that message; the tests now pass on 0.52.x and on 1.0. No behaviour change.
