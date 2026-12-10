@@ -22,7 +22,7 @@ sees what and its known gaps. They are also published at
 
 | Plugin | What it adds | Needs |
 |---|---|---|
-| [**analytics**](plugins/analytics/README.md) | Dashboards, tenant-scoped drizzle-cube cubes at `/cubejs-api` and `/mcp`, an hourly fact table, CLI, and four `analytics-*` agent skills. Opt-in: a fresh copy does not have it | kit 1.0 |
+| [**analytics**](plugins/analytics/README.md) | Dashboards, tenant-scoped drizzle-cube cubes at `/cubejs-api` and `/mcp`, an hourly fact table, CLI, and four `analytics-*` agent skills. Opt-in: a fresh copy does not have it | kit 1.2 from its next release (4.0.x: kit 1.0) |
 | [**web-knowledge**](plugins/web-knowledge/README.md) | `web_search` and `fetch_page` tools for agents and chat on each organisation's own key (Tavily, Brave, Exa, Serper, Firecrawl), Settings → Web search | kit 1.0 |
 | [**connectors**](plugins/connectors/README.md) | Organisation connections: admin consent once, then hourly directory and calendar sync; Settings → Connections, My calendar, CLI and the `connectors` setup skill | kit 1.0 and a provider |
 | [**m365**](plugins/m365/README.md) | Microsoft 365 as a `connectors` provider: Entra admin consent, app-only Graph delta sync of users, groups and calendars | kit 1.0 and `connectors` |

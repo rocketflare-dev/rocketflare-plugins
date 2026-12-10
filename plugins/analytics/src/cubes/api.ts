@@ -1,11 +1,13 @@
 /**
  * The drizzle-cube API (D19): `/cubejs-api/v1/{load,meta,sql,batch,dry-run}`, served by one router
- * mounted at `/cubejs-api` in `../index.ts` behind the kit's auth middleware.
+ * mounted at `/cubejs-api` in `../server.ts` behind the kit's auth middleware. The mount is a
+ * loader: this module, and drizzle-cube with it, is imported on the first request, so no module
+ * Worker startup reaches may import it statically (`tests/config/analytics-startup.test.ts`).
  *
  * **Engine, not scaffold.** It is the plugin's own query surface — the one its cube tools answer
  * exactly as, the one its own dashboard components (`../ui/components/`) call, and the one whose
  * tenant scoping the plugin proves (`../tests/api/cube-isolation.test.ts`) — not an example an app
- * rewrites. So it lives beside the cubes, and `../index.ts` mounts it directly rather than through
+ * rewrites. So it lives beside the cubes, and `../server.ts` mounts it directly rather than through
  * the scaffold's mount.
  *
  * Thin all the same: the guard, the batch limit, the security context and the statement timeout

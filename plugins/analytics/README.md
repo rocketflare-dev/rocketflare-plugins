@@ -12,8 +12,8 @@ isolation cases through `extensions`, without importing this package's internals
 
 ## Install
 
-Needs a Rocketflare 1.x kit (a package plugin on `@rocketflare/kit-sdk`; 3.x is the tree plugin
-for kit 0.50 to 0.52). No other plugin, no bindings and no secrets. It is opt-in: the bootstrap
+Needs kit 1.2 or later (a package plugin on `@rocketflare/kit-sdk` that hands the kit a router
+loader; 4.0.x runs on kit 1.0 and 1.1, and 3.x is the tree plugin for kit 0.50 to 0.52). No other plugin, no bindings and no secrets. It is opt-in: the bootstrap
 does not install it.
 
 ```bash
@@ -102,6 +102,8 @@ files are the app's:
 registers absolute `/cubejs-api/v1/…` paths), it is the query surface the cube tools answer
 exactly as, and its tenant scoping is what `tests/api/cube-isolation.test.ts` proves. So the
 engine mounts it itself and names it in `apiPrefixes`; the assembly attaches only `/api/analytics`.
+The engine mounts it as a loader, and the `tools` slot imports the cube tools when first called, so
+drizzle-cube is not part of Worker startup (`tests/config/analytics-startup.test.ts`).
 
 **The registries read the caller's units.** `allCubes(ctx)`, `factTables(ctx)` and
 `DASHBOARD_TEMPLATES(ctx)` are this package's own entries plus every installed unit's
@@ -145,6 +147,9 @@ never listed or copied.
 - Every cube filters on `tenantIdOf(ctx)` inside its own `sql()`; drizzle-cube adds no second line
   of defence. A cube with no isolation case fails `cube-isolation.test.ts`'s coverage assertion.
 - Nothing reads a registry at module scope: the units arrive with the context.
+- No module a server-side entry reaches imports a drizzle-cube runtime module statically: drizzle-cube
+  is reached only through `cubes/api.ts` (behind the mount's loader) and `tools/cube-tools.ts`
+  (behind `tools`).
 - Tables, job types, events and routes are namespaced with the plugin's id (`analytics_*`,
   `analytics.*`, `/api/analytics`); `/cubejs-api` is the one protocol prefix, declared in
   `apiPrefixes`.

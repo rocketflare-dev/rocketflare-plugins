@@ -32,11 +32,9 @@ import {
   analyticsShared,
   DASHBOARD_SUBJECT,
 } from './contracts/index'
-import { cubeApiRouter } from './cubes/api'
 import { handleAnalyticsRefreshFacts } from './jobs/refresh-facts'
 import { onTenantCreated, seedDemo } from './services/hooks'
 import { refreshFactTablesTask } from './services/scheduled'
-import { analyticsCubeTools } from './tools/cube-tools'
 import { analyticsPageVisibility } from './visibility'
 
 export const analyticsEngine = {
@@ -49,8 +47,11 @@ export const analyticsEngine = {
    *
    * There is no `/mcp` mount: the app owns `/mcp`, and an MCP client reaches the cubes through the
    * `tools` below, under the app's own sign-in, exposure, scopes, limits and call log.
+   *
+   * The router is a loader: the kit imports it on the first `/cubejs-api` request, so drizzle-cube
+   * (its compiler and Hono adapter, about 0.8 MB) is not part of Worker startup.
    */
-  mounts: [['/cubejs-api', cubeApiRouter]],
+  mounts: [['/cubejs-api', () => import('./cubes/api').then(m => m.cubeApiRouter)]],
   /**
    * The prefix the kit's own router table does not already own (`/api` does). It matters in three
    * places: the SPA catch-all answers a JSON 404 under it instead of `index.html`, the Vite dev
@@ -63,9 +64,13 @@ export const analyticsEngine = {
    * drizzle-cube's own MCP tools — `analytics_discover`, `analytics_validate`, `analytics_load` —
    * for MCP clients and agent runs, never the chat panel (`./tools/cube-tools.ts`). They compile
    * against the same semantic layer and security context as `/cubejs-api`. `toolCtx` adapts the
-   * runtime's context here, once, as the other adapters below.
+   * runtime's context here, once, as the other adapters below. The module (and drizzle-cube's
+   * `mcp` entry with it) is imported on the first call, never at Worker startup.
    */
-  tools: ctx => analyticsCubeTools(toolCtx(ctx)),
+  tools: async ctx => {
+    const { analyticsCubeTools } = await import('./tools/cube-tools')
+    return analyticsCubeTools(toolCtx(ctx))
+  },
   jobHandlers: { [ANALYTICS_REFRESH_FACTS_JOB]: handleAnalyticsRefreshFacts },
   /** The hourly per-tenant rebuild. The expression is also `plugin.json`'s `crons`. */
   scheduledTasks: { '15 * * * *': [refreshFactTablesTask] },
