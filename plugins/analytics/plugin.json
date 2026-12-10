@@ -110,7 +110,7 @@
       "VisibilityModal"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
-    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources", "lazyHandler"],
     "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
     "@rocketflare/kit-cli/plugins/api": [
       "CliError",

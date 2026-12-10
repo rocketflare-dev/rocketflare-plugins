@@ -9,11 +9,20 @@
 import { withRoutes } from '@rocketflare/kit-sdk/assembly'
 import { analyticsExtensions as contribute } from '@rocketflare/plugin-analytics/contracts'
 import { analyticsEngine } from '@rocketflare/plugin-analytics/server'
-import { analyticsPagesRouter } from './api/routes/analytics-pages'
 import { analyticsDashboardTemplates } from './dashboards'
 
 export const analyticsServer = withRoutes(analyticsEngine, {
-  mounts: [['/api/analytics', analyticsPagesRouter]],
+  /**
+   * A loader: the kit imports the dashboards router on the first `/api/analytics` request, after
+   * its auth, so the routes and the dashboard service are not built at Worker startup. Nothing the
+   * server barrel reaches may import `./api/` statically.
+   */
+  mounts: [
+    [
+      '/api/analytics',
+      () => import('./api/routes/analytics-pages').then(m => m.analyticsPagesRouter),
+    ],
+  ],
   /**
    * The plugin's own dashboard templates, contributed to its own extension key exactly as another
    * plugin contributes one. They are examples (scaffold, `./dashboards/`), so the engine's

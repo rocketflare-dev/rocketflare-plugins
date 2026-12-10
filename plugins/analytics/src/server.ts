@@ -26,16 +26,23 @@
 
 import { toolCtx } from '@rocketflare/kit-sdk/ai'
 import type { ServerPlugin } from '@rocketflare/kit-sdk/plugin-types'
+import { lazyHandler } from '@rocketflare/kit-sdk/units'
 import {
   ANALYTICS_REFRESH_FACTS_JOB,
   ANALYTICS_SUBJECT,
   analyticsShared,
   DASHBOARD_SUBJECT,
 } from './contracts/index'
-import { handleAnalyticsRefreshFacts } from './jobs/refresh-facts'
-import { onTenantCreated, seedDemo } from './services/hooks'
-import { refreshFactTablesTask } from './services/scheduled'
+import { refreshFactTablesTask } from './tasks'
 import { analyticsPageVisibility } from './visibility'
+
+/**
+ * The bodies load on first use (`lazyHandler`, kit 1.2), so the fact-table rebuild and the default
+ * dashboards are not part of Worker startup: only the keys, the cron and the adapters below are.
+ */
+const hooks = () => import('./services/hooks')
+const onTenantCreated = lazyHandler(hooks, 'onTenantCreated')
+const seedDemo = lazyHandler(hooks, 'seedDemo')
 
 export const analyticsEngine = {
   shared: analyticsShared,
@@ -71,7 +78,12 @@ export const analyticsEngine = {
     const { analyticsCubeTools } = await import('./tools/cube-tools')
     return analyticsCubeTools(toolCtx(ctx))
   },
-  jobHandlers: { [ANALYTICS_REFRESH_FACTS_JOB]: handleAnalyticsRefreshFacts },
+  jobHandlers: {
+    [ANALYTICS_REFRESH_FACTS_JOB]: lazyHandler(
+      () => import('./jobs/refresh-facts'),
+      'handleAnalyticsRefreshFacts'
+    ),
+  },
   /** The hourly per-tenant rebuild. The expression is also `plugin.json`'s `crons`. */
   scheduledTasks: { '15 * * * *': [refreshFactTablesTask] },
   /**

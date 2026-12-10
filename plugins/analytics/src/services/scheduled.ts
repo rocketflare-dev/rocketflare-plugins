@@ -1,5 +1,6 @@
 /**
- * The hourly fact-table rebuild (D19), contributed to the host's cron dispatcher through
+ * The hourly fact-table rebuild (D19), registered in `../tasks.ts` (which loads this module on the
+ * task's first run) and contributed to the host's cron dispatcher through
  * `ServerPlugin.scheduledTasks` (D31). The cron EXPRESSION lives in `plugin.json` `crons` and is
  * added to `[triggers].crons` in both wrangler tomls by `pnpm provision cloudflare <env>` — a
  * plugin never edits a toml, so an install prints that step rather than doing it.
@@ -12,8 +13,7 @@
  * the rows are derived data that the next run repairs — and the kit runs every other
  * organisation whatever happens to one.
  */
-import type { ScheduledTask, TenantCronCtx } from '@rocketflare/kit-sdk/jobs'
-import { perTenantTask } from '@rocketflare/kit-sdk/jobs'
+import type { TenantCronCtx } from '@rocketflare/kit-sdk/jobs'
 import { refreshAllFactTables } from './fact-tables'
 
 /** Rebuild every fact table for the organisation this turn of the cron is for. */
@@ -31,9 +31,3 @@ export async function refreshFactTables(ctx: TenantCronCtx): Promise<void> {
     'analytics.refreshFactTables: some fact tables failed to rebuild'
   )
 }
-
-/** What `ServerPlugin.scheduledTasks` registers. */
-export const refreshFactTablesTask: ScheduledTask = perTenantTask(
-  'analytics.refreshFactTables',
-  refreshFactTables
-)

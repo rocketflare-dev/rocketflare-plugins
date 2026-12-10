@@ -103,7 +103,10 @@ registers absolute `/cubejs-api/v1/…` paths), it is the query surface the cube
 exactly as, and its tenant scoping is what `tests/api/cube-isolation.test.ts` proves. So the
 engine mounts it itself and names it in `apiPrefixes`; the assembly attaches only `/api/analytics`.
 The engine mounts it as a loader, and the `tools` slot imports the cube tools when first called, so
-drizzle-cube is not part of Worker startup (`tests/config/analytics-startup.test.ts`).
+drizzle-cube is not part of Worker startup (`tests/config/analytics-startup.test.ts`). The
+assembly's `/api/analytics` mount is a loader too, and the refresh job, the hourly task and the two
+hooks are `lazyHandler`s (kit 1.2), so the dashboards service, the fact-table rebuild and the
+default dashboards load on first use: startup holds the declarations, the contracts and the schema.
 
 **The registries read the caller's units.** `allCubes(ctx)`, `factTables(ctx)` and
 `DASHBOARD_TEMPLATES(ctx)` are this package's own entries plus every installed unit's
@@ -150,6 +153,8 @@ never listed or copied.
 - No module a server-side entry reaches imports a drizzle-cube runtime module statically: drizzle-cube
   is reached only through `cubes/api.ts` (behind the mount's loader) and `tools/cube-tools.ts`
   (behind `tools`).
+- A new job, task or hook body is registered with `lazyHandler(() => import('./x'), 'name')` from
+  `@rocketflare/kit-sdk/units`, never imported statically into `server.ts` or `tasks.ts`.
 - Tables, job types, events and routes are namespaced with the plugin's id (`analytics_*`,
   `analytics.*`, `/api/analytics`); `/cubejs-api` is the one protocol prefix, declared in
   `apiPrefixes`.

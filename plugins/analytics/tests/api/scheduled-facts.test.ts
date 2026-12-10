@@ -35,7 +35,8 @@ import { and, eq } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'
 import { tenantActivityDailyFacts } from '../../src/schema/facts'
 import { analyticsEngine as analyticsServer } from '../../src/server'
-import { refreshFactTables, refreshFactTablesTask } from '../../src/services/scheduled'
+import { refreshFactTables } from '../../src/services/scheduled'
+import { refreshFactTablesTask } from '../../src/tasks'
 
 const db = setupTestDatabase()
 
