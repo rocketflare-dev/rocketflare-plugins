@@ -20,7 +20,7 @@
     "@rocketflare/kit-contracts": "workspace:*",
     "@rocketflare/kit-sdk": "workspace:*",
     "d3": "^7.9.0",
-    "drizzle-cube": "0.12.2",
+    "drizzle-cube": "0.17.2",
     "react-grid-layout": "^2.2.4",
     "react-is": "^19.3.0",
     "recharts": "^3.10.1"

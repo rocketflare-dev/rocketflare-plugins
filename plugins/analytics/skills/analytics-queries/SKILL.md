@@ -28,7 +28,7 @@ a tenant id, and you never could. Any member may query (`read Analytics`).
    - Never paste a key into a file that gets committed, and never echo a full key in a transcript.
 3. The plugin is healthy: the `analytics` skill, **Health** mode.
 
-## The query language (0.12.2)
+## The query language (0.17.2)
 
 A query is JSON. Field names are always `CubeName.member`, exactly two parts. Get the real names
 from `/meta` or the `analytics_discover` tool; never guess them.
@@ -60,7 +60,7 @@ from `/meta` or the `analytics_discover` tool; never guess them.
 - **Filter operators:**
   - comparison: `equals`, `notEquals`, `gt`, `gte`, `lt`, `lte`, `between`, `notBetween`
   - text: `contains`, `notContains`, `startsWith`, `notStartsWith`, `endsWith`, `notEndsWith`,
-    `like`, `ilike`, `regex`
+    `like`, `notLike`, `ilike`, `regex`, `notRegex`
   - sets and nulls: `in`, `notIn`, `set`, `notSet`, `isEmpty`, `isNotEmpty`
   - dates: `inDateRange`, `beforeDate`, `afterDate`
   - arrays: `arrayContains`, `arrayOverlaps`, `arrayContained`

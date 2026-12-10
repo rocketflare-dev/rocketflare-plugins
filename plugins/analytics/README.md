@@ -153,7 +153,7 @@ never listed or copied.
 
 ## Upgrading drizzle-cube (by hand, every time)
 
-drizzle-cube is pinned (0.12.2), and its MCP tools are pinned with it.
+drizzle-cube is pinned (0.17.2), and its MCP tools are pinned with it.
 `tests/config/cube-tools-pinned.test.ts` fails on any new, removed or changed tool and on a version
 other than the one recorded. On a bump: run that test and read what changed; add a new tool to
 `CUBE_TOOLS` (title, annotations, `readsContent`) or to `EXCLUDED_CUBE_TOOLS` with the reason;

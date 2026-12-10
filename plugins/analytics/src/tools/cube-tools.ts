@@ -72,7 +72,7 @@ export const CUBE_TOOLS: Record<
  */
 export const EXCLUDED_CUBE_TOOLS: Record<string, string> = {
   chart:
-    'An MCP App (an interactive UI resource) — only offered by drizzle-cube with `app: true`; the ' +
+    'An MCP App (an interactive UI resource) — only offered by drizzle-cube with `app`; the ' +
     "app's MCP server serves tools, not UI resources.",
 }
 
