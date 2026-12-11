@@ -17,7 +17,7 @@ loader; 4.0.x runs on kit 1.0 and 1.1, and 3.x is the tree plugin for kit 0.50 t
 does not install it.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@analytics-v4.0.0 --subdir plugins/analytics
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@analytics-v4.1.0 --subdir plugins/analytics
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-analytics-4.0.0 && pnpm db:migrate
 ```

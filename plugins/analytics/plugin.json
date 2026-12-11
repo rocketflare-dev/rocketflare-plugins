@@ -3,7 +3,7 @@
   "id": "analytics",
   "label": "Analytics",
   "description": "Dashboards, a tenant-scoped semantic layer and MCP tools for your app, built on drizzle-cube.",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "package": "@rocketflare/plugin-analytics",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "kit": ">=1.2.0 <2",
