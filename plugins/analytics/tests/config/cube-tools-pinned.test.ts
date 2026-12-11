@@ -13,7 +13,7 @@
  *     import { SemanticLayerCompiler } from 'drizzle-cube/server'
  *     import { readFileSync, writeFileSync } from 'node:fs'
  *     const t = getCubeTools({ semanticLayer: new SemanticLayerCompiler({ engineType: 'postgres' }),
- *       getSecurityContext: () => ({}), toolPrefix: '', app: true, prompts: [], resources: [] })
+ *       getSecurityContext: () => ({}), toolPrefix: '', app: { html: '<html></html>' }, prompts: [], resources: [] })
  *     const { version } = JSON.parse(readFileSync('node_modules/drizzle-cube/package.json', 'utf8'))
  *     const tools = t.definitions.map(({ name, description, inputSchema }) =>
  *       ({ name, description, inputSchema }))
@@ -33,13 +33,16 @@ import {
 } from '../../src/tools/cube-tools'
 import pinned from '../fixtures/drizzle-cube-mcp-tools.json'
 
-/** Every tool the installed library can offer — `app: true` adds the ones behind its MCP App. */
+/**
+ * Every tool the installed library can offer — `app` (its HTML passed in, from 0.13.0) adds the
+ * ones behind its MCP App.
+ */
 function libraryTools() {
   return getCubeTools({
     semanticLayer: new SemanticLayerCompiler({ engineType: 'postgres' }),
     getSecurityContext: () => ({}),
     toolPrefix: '',
-    app: true,
+    app: { html: '<html></html>' },
     prompts: [],
     resources: [],
   }).definitions.map(d => ({

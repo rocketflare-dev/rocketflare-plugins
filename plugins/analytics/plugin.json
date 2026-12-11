@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-analytics",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.2.0 <2",
   "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
   "scaffold": {
     "files": [
@@ -110,7 +110,7 @@
       "VisibilityModal"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
-    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
+    "@rocketflare/kit-sdk/units": ["extensions", "extensionSources", "lazyHandler"],
     "@rocketflare/kit-contracts/plugins/api": ["JobOf"],
     "@rocketflare/kit-cli/plugins/api": [
       "CliError",
@@ -170,7 +170,7 @@
       "@heroicons/react": "^2.2.0",
       "@testing-library/react": "^16.3.3",
       "d3": "^7.9.0",
-      "drizzle-cube": "0.12.2",
+      "drizzle-cube": "0.17.2",
       "drizzle-orm": "^0.45.4",
       "react": "^19.3.1",
       "react-grid-layout": "^2.2.4",
