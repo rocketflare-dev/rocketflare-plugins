@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 4.1.0 — 2026-12-11
+
+drizzle-cube moves from 0.12.2 to 0.17.2, which takes its 2 MB MCP App HTML out of the Worker's startup graph (0.12.2's `drizzle-cube/mcp` imported it statically; from 0.13.0 the caller passes it in), and drizzle-cube itself now loads on first use, taking about 0.8 MB of code out of every cold start, with the same tools, cubes and routes. The dashboards router, the refresh job, the hourly task and the hooks load on first use too, halving what the plugin adds to startup (about 58 kB of code to 29 kB). This release needs kit 1.2, whose mounts take a router loader and whose slots take `lazyHandler`.
+[Porting note](plugins/analytics/docs/upgrades/4.1.0.md).
+
 ## analytics 4.0.0 — 2026-12-07
 
 analytics is a plugin package on `@rocketflare/kit-sdk` for kit 1.x: the engine is `packages/plugin-analytics/` (`@rocketflare/plugin-analytics`), and the dashboard routes, the three pages, the example dashboard templates, the CLI commands, the assemblies and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.50 to 0.52.
