@@ -11,7 +11,7 @@
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
       "version": "4.0.0",
-      "digest": "9e51a4afb11550cb3c22996e1d40549982e78b13bc5ebc0efe682d71ed335b2e",
+      "digest": "a470b93a844824947d05826a88dfe2d0c6081a766a21ca106474ba4f09d387a7",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -45,8 +45,8 @@
         "src/services/requests.ts": "362f2c33d671e1a4374f71ea26664b399f2805c63b6870d2f45d8387531565b0",
         "src/services/settings.ts": "a6dd4ebf35f478bc882d2bf08d8a6ddbc1823dafb438b74e7b404ed59d184fe9",
         "src/tools/errors.ts": "3fb29aeaacf9236a0fba36c65b5d708a21684428e466f23775bbcd1d2d8ab95f",
-        "src/tools/fetch-page.ts": "2533118c5ec49b2e2c3821e1f4acb72e12022579418da133a1072e1fd2c20c45",
-        "src/tools/web-search.ts": "17fa1dc644fc2c71222e88a26d99162151e74fa69c7528d2150b9500036cce79",
+        "src/tools/fetch-page.ts": "9b0af40643728a792834ae59aeec48510912036c75c7e959965901c9fda64369",
+        "src/tools/web-search.ts": "a2824d691ca9dcbce1c7144126c7a299db214b37fa80ea336ed87ca1a55986ab",
         "src/tools/web-tools.ts": "e57be1fde500d9727db882877217bc71870b024260958c14a171d863059cd16d",
         "src/ui/hooks/useWebSearchSettings.ts": "e4e63041551611847e89ef333c8511f6d5a621868ac6f3589e7de1c0620e7bf6",
         "src/ui/index.ts": "c75d087fe923dd519fd7336cd2dbe1bed8d9c8dc92674bc8633e47f107596496",

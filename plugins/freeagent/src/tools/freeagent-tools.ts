@@ -95,6 +95,7 @@ function toolError(err: unknown): string {
 export function companyTool(ctx: ToolCtx): Tool<Record<string, never>> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.company,
+    label: 'Checking the FreeAgent connection',
     description:
       "The organisation's FreeAgent connection: company name, currency, environment, when the books " +
       'were last synced, and how many accounts, transactions (and unexplained ones), invoices and bills are mirrored.',
@@ -135,6 +136,7 @@ export type SearchTransactionsInput = z.infer<typeof searchTransactionsInputSche
 export function searchTransactionsTool(ctx: ToolCtx): Tool<SearchTransactionsInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.searchTransactions,
+    label: 'Searching FreeAgent transactions',
     description:
       'Search bank transactions in FreeAgent by date range, signed amount (money out is negative), ' +
       'description text, or unexplained only. Answers each transaction URL (use it with ' +
@@ -206,6 +208,7 @@ export type ListCategoriesInput = z.infer<typeof listCategoriesInputSchema>
 export function listCategoriesTool(ctx: ToolCtx): Tool<ListCategoriesInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.listCategories,
+    label: 'Looking up FreeAgent categories',
     description:
       'List FreeAgent accounting categories (nominal codes): URL, description, code, group and ' +
       'automatic VAT rate. Use a category URL with freeagent_explain_transaction or freeagent_create_bill.',
@@ -262,6 +265,7 @@ function documentsTool(ctx: ToolCtx, kind: 'invoices' | 'bills'): Tool<ListDocum
   const t = table as typeof freeagentInvoices
   return defineTool({
     name: kind === 'invoices' ? FREEAGENT_TOOL_NAMES.listInvoices : FREEAGENT_TOOL_NAMES.listBills,
+    label: kind === 'invoices' ? 'Looking up FreeAgent invoices' : 'Looking up FreeAgent bills',
     description:
       kind === 'invoices'
         ? 'List sales invoices from FreeAgent, newest first: reference, client, dates, total, paid, still due, and whether overdue.'
@@ -316,6 +320,7 @@ export function explainTransactionTool(
 ): Tool<ExplainTransactionToolInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.explainTransaction,
+    label: 'Preparing a transaction explanation',
     description:
       'Explain a bank transaction in FreeAgent (WRITES to the books; a person approves first): the ' +
       'transaction URL from freeagent_search_transactions, a category URL from freeagent_list_categories, ' +
@@ -346,6 +351,7 @@ export function createBillTool(
 ): Tool<CreateBillToolInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.createBill,
+    label: 'Preparing a FreeAgent bill',
     description:
       'Create a supplier bill in FreeAgent (WRITES to the books; a person approves first): the ' +
       'supplier contact URL, a reference, dated and due dates, and one or more items each with a ' +

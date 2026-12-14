@@ -55,6 +55,7 @@ export function renderPassages(
 export function searchGuideTool(ctx: GuideSearchCtx, options: SearchGuideToolOptions): Tool {
   return defineTool({
     name: SEARCH_GUIDE_TOOL,
+    label: `Searching the ${options.label}`,
     description:
       `Search the ${options.label} of ${options.appName} — the app's own explanation of how to ` +
       'use it: its screens, workflows, settings and administration. Returns the most relevant ' +

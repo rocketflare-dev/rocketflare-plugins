@@ -11,7 +11,7 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.0",
-      "digest": "d1a0ce4da8728e55c56845bbf549c359f1febecb22215afda7a30b089ecdec96",
+      "digest": "bb6e4df0cc0ef349b6e674434fdc4a2757eacf2ce572d880673e1bcd63e69d87",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -55,7 +55,7 @@
         "src/services/tokens.ts": "478f232b2e4315665493285050b2b6e46b7ccc10c836912a1c10c55418c6bc5c",
         "src/services/writes.ts": "33e535f3297722e3cacb103f5b49d1a81db2c56a098c1f63550454a89562dc0e",
         "src/testing/index.ts": "e63ea3c255bc9e1efd28a0082a725557e1b081e1f9eb2da104f2003ee8905501",
-        "src/tools/freeagent-tools.ts": "d562c6259ac9fcc97eca8760ac4bfbeda0f64b860a6f376692780249afb9fe7d",
+        "src/tools/freeagent-tools.ts": "1f1362e446def88825c33f93fecf8ada90fe4c77b304300e38faf47ed2e37206",
         "src/ui/hooks/useCallbackToast.ts": "b535e7ad6833cf951761e9072568adefdb3afa63e86d07163f4a96f0b7ad37a6",
         "src/ui/hooks/useFreeAgent.ts": "286d28da1e10f4663f1fdf8313b6f9cefad5e11b1eb182480c668993aa09143d",
         "src/ui/index.ts": "d9e158020640f0d3c5b1b40489b4c9607b7e463fa670218e8ebc78021fb42536",

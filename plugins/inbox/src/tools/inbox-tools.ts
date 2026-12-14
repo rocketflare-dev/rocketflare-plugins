@@ -41,6 +41,7 @@ export type ListInboxMessagesInput = z.infer<typeof listInboxMessagesInputSchema
 export function listInboxMessagesTool(ctx: ToolCtx): Tool<ListInboxMessagesInput> {
   return defineTool({
     name: LIST_INBOX_MESSAGES_TOOL,
+    label: 'Looking up inbox messages',
     description:
       'List email received by this workspace’s inbox (forwarded receipts, invoices, notices), ' +
       'newest first: sender, subject, dates and attachment count. Use inbox_get_message to read one.',
@@ -110,6 +111,7 @@ export type GetInboxMessageInput = z.infer<typeof getInboxMessageInputSchema>
 export function getInboxMessageTool(ctx: ToolCtx): Tool<GetInboxMessageInput> {
   return defineTool({
     name: GET_INBOX_MESSAGE_TOOL,
+    label: 'Reading an inbox message',
     description:
       'Read one inbound email: headers, its plain-text body (windowed by offset/maxChars) and the ' +
       'names and types of its attachments.',
