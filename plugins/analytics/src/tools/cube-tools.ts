@@ -43,24 +43,28 @@ type LibraryToolName = 'discover' | 'validate' | 'load'
  * so every one is `mcp:read` and listed under the default "all read-only tools" exposure.
  *
  * `readsContent` is whether the answer carries this organisation's data: `discover` and `validate`
- * answer the cube definitions and the query itself, `load` answers rows.
+ * answer the cube definitions and the query itself, `load` answers rows. `label` is what the kit
+ * chat shows a person while the tool runs.
  */
 export const CUBE_TOOLS: Record<
   LibraryToolName,
-  { title: string; mcp: ToolMcpOptions; readsContent: boolean }
+  { title: string; label: string; mcp: ToolMcpOptions; readsContent: boolean }
 > = {
   discover: {
     title: 'Discover analytics data',
+    label: 'Exploring the analytics data',
     readsContent: false,
     mcp: { title: 'Discover analytics data', annotations: { openWorldHint: false } },
   },
   validate: {
     title: 'Validate an analytics query',
+    label: 'Checking an analytics query',
     readsContent: false,
     mcp: { title: 'Validate an analytics query', annotations: { openWorldHint: false } },
   },
   load: {
     title: 'Run an analytics query',
+    label: 'Running an analytics query',
     readsContent: true,
     mcp: { title: 'Run an analytics query', annotations: { openWorldHint: false } },
   },
@@ -152,6 +156,7 @@ function cubeTool(
 ): Tool<Record<string, unknown>> {
   return defineTool({
     name: cubeToolName(name),
+    label: CUBE_TOOLS[name].label,
     description: describeCubeTool(definition.description),
     schema: z.fromJSONSchema(
       definition.inputSchema as Parameters<typeof z.fromJSONSchema>[0]
