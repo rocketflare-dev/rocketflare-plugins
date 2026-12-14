@@ -44,6 +44,7 @@ export function webSearchTool(
   const provider = WEB_SEARCH_PROVIDER_INFO[search.provider]
   return defineTool({
     name: WEB_SEARCH_TOOL,
+    label: 'Searching the web',
     description:
       `Search the public web (via ${provider.name}) for current information that is not in this ` +
       'workspace’s knowledge base: news, recent releases, public documentation, prices. ' +

@@ -45,10 +45,11 @@ export const ANALYTICS_REFRESH_FACTS_JOB = 'analytics.refresh-facts'
 /**
  * The refresh job's payload. **One tenant, always** — a job a tenant API key can enqueue must never
  * rebuild somebody else's rows. `table` narrows it to one fact table (the CLI's `--table`).
+ * A Postgres table name, so at most 63 characters: a job payload carries identifiers, never text.
  */
 export const analyticsRefreshFactsPayloadSchema = z.object({
   tenantId: z.string().uuid(),
-  table: z.string().min(1).optional(),
+  table: z.string().min(1).max(63).optional(),
 })
 export type AnalyticsRefreshFactsPayload = z.infer<typeof analyticsRefreshFactsPayloadSchema>
 

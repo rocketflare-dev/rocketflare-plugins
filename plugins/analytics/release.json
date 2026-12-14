@@ -11,7 +11,7 @@
     "plugin-analytics": {
       "name": "@rocketflare/plugin-analytics",
       "version": "4.1.0",
-      "digest": "c412931bc11425a8b24c870e8af76137118b951ab608e4ac9f453d046e192856",
+      "digest": "d827abfec3572a23616559ce6cab23fe23292d688c972f44b793f6120916da08",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -48,7 +48,7 @@
         "skills/analytics/SKILL.md": "de0065a6228ff11363a37bf84ab13923317764045bdc4a940f39e456723f8e02",
         "src/assets.d.ts": "0c4b1c9153dcca2c666240a3b3e96b59c05f34c239a4a7278898704af47e6a3e",
         "src/contracts/contracts.ts": "dd38074652f87d21a5365e4f159fd222fea9c10eb191475da9ee4ff84c0f62f8",
-        "src/contracts/index.ts": "9d271381addb2db1579ed36a295df3eeb7791484db3c278506dbb5a8579f5f49",
+        "src/contracts/index.ts": "885af641e3d1ce4f4349ceb5f1f8b21af7d23834f6a9849e1dfa6230ae1f03db",
         "src/cubes/CLAUDE.md": "7f93ad1f1aac6a1f8b536be81bb1435c904f2d609952c8dbb46d6a79953610ba",
         "src/cubes/activity-events.ts": "89f829830c8a019417361bf901b1a0c796abed925a68cf2c60560b13baed319e",
         "src/cubes/api.ts": "35032a4be1ef3a6f805be6ecb3c620f179e8b89980dd9e518bac9c6a0c5ec062",
@@ -83,7 +83,7 @@
         "src/services/sql-result.ts": "b567346c54277b286c801ec0b918829d7e3b120c6c9fb38162d0db6d52fd9b9d",
         "src/tasks.ts": "72e9d14f607a31bfefe7c1dca2cd81365768614ca76762bc1b63034d16e700f1",
         "src/testing.ts": "98785e738ecc6316643381ac8d68008589134a56e9ee3ea5984db0550d92fbd5",
-        "src/tools/cube-tools.ts": "d5fa7da2dcdba135baf339e48dd1ef6c8cccee0f9f1010ead058bdb97f6d78a7",
+        "src/tools/cube-tools.ts": "eb8fc58f9070dce43b349e60ec8cd9edb2b44a668947271d51cd1e2cdd724161",
         "src/ui/CLAUDE.md": "34b5673fc973564eeebbc0984fcc8ffbada824be3965a4366826e66ae45aef36",
         "src/ui/components/CubeClientProvider.tsx": "d4fed5fe50559aa0c8d5a30949ce3d0ecb34234a841302d5287e0ff046d40bc7",
         "src/ui/components/DashboardFormModal.tsx": "7b4b696da3c8af3b00ed5dd525e8c5ec29ef209a41e3a0b990219a767221c2a6",

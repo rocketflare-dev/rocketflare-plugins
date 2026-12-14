@@ -59,6 +59,7 @@ export function fetchPageTool(
   const window = ctx.maxDocumentChars ?? FETCH_PAGE_DEFAULT_CHARS
   return defineTool({
     name: FETCH_PAGE_TOOL,
+    label: 'Reading a web page',
     description:
       'Read one public web page as text: a URL web_search returned or one the user gave you. ' +
       'Long pages come back ' +
