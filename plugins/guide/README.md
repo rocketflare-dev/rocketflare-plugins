@@ -13,7 +13,7 @@ or the `[ai]` binding): without one the reader works but search and "Ask the Gui
 admins see a banner. No table, binding or other plugin.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@guide-v4.0.0 --subdir plugins/guide
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@guide-v4.0.1 --subdir plugins/guide
 pnpm plugin add … --apply
 ```
 

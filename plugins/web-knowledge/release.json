@@ -5,21 +5,21 @@
   "plugin": {
     "id": "web-knowledge",
     "name": "@rocketflare/plugin-web-knowledge",
-    "version": "4.0.0"
+    "version": "4.0.1"
   },
   "packages": {
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
-      "version": "4.0.0",
-      "digest": "a470b93a844824947d05826a88dfe2d0c6081a766a21ca106474ba4f09d387a7",
+      "version": "4.0.1",
+      "digest": "6c19b8738dceee05b906d3bd48e020083e88af7fe24075fa369901e2ede91344",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "dc4a6201806d25e1d0641b5a239ec67b059dbe08abe91661f20e0bd148c4fddd",
-        "package.json": "0f44b93317c0c743438fd1a64c1bd1ebc4aa6418a3ebeba2ef0ceb8700c4feb6",
-        "plugin.json": "7041dc908e46a33fff681c0405025e6634ce6623c127cfa7fd1a724e98087242",
+        "README.md": "6106198f5aa1ab87a07cdb6d04b4a3171195c6b3347b205655e48b6ebd806414",
+        "package.json": "06f796af64744329b56a695409914d28344de3d43d97c4887d0dadd20c5ef64c",
+        "plugin.json": "c8106618d2c715c6cc6be720cc189262a2c7130ed4d78a0ac38b98be7d14cdd2",
         "scaffold/apps/cli/src/plugins/web-knowledge/index.ts": "120d58237a0db3c9f7cc25d30e3bf39e344b723103722846f3524f740be747bf",
         "scaffold/apps/web/src/plugins/web-knowledge/api/routes.ts": "5b3623c0beabce7460dda3f2c2cdf929627b7c02eafe093599e9d243740be2be",
         "scaffold/apps/web/src/plugins/web-knowledge/server.ts": "074311e0b06e80f141fca92cf09edc528b6002db61544b0b7ba8c999186a437f",

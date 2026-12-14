@@ -3,7 +3,7 @@
   "id": "guide",
   "label": "User guide",
   "description": "An in-app user guide about your app, written by your coding agent, kept in step with the code, and answered from by \"Ask the Guide\".",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "package": "@rocketflare/plugin-guide",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "kit": ">=1.0.0 <2",

@@ -5,21 +5,21 @@
   "plugin": {
     "id": "freeagent",
     "name": "@rocketflare/plugin-freeagent",
-    "version": "4.0.0"
+    "version": "4.0.1"
   },
   "packages": {
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
-      "version": "4.0.0",
-      "digest": "bb6e4df0cc0ef349b6e674434fdc4a2757eacf2ce572d880673e1bcd63e69d87",
+      "version": "4.0.1",
+      "digest": "76af20d0aaf827f22b8a79f7b3e770a151ef1a961889fd61a78dffe094894afc",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "f77c5d4adc345a8c6d3038e260e3186613028d067f3fa58003ae39fe979f126b",
-        "package.json": "5cd65e8532479b624fa75f6618d18cc87da5ef59485a1d39a3efad0d9f88f46e",
-        "plugin.json": "ed29a1630773425ced2e41d4fe53d5d710850ba9111a333313636510eec563bf",
+        "README.md": "e2c0a1d5d4bb5a6269e27cbb1e9b0eb819ebbfd3d17e8cc1e133ca53c5f2ecee",
+        "package.json": "f0a049cdaf4e32825be7c416fb070c504533097ecb32966d325516870e0a0b72",
+        "plugin.json": "fc76b0503576865d996ed4e74aeb495279f308dacc997ded283132fde3f6b3db",
         "scaffold/apps/cli/src/plugins/freeagent/index.ts": "08f38f035378a55fdbbc0285886cabec410aa62385016456194b54ed1db69753",
         "scaffold/apps/web/src/plugins/freeagent/api/routes.ts": "3211ca22108cc8b043000ca289e3e367181355f499789cd3145365d7353c51cb",
         "scaffold/apps/web/src/plugins/freeagent/server.ts": "98648cffddea78475f0e2ebdf73a6f53aeb40d7141c6735ab9ed9bf1188f1ff9",

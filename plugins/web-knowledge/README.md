@@ -12,7 +12,7 @@ for kit 0.51 and 0.52), `OAUTH_ENCRYPTION_KEY` set in the app (without it, savin
 `encryption_key_missing`), and one provider API key per organisation. No binding or other plugin.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v4.0.0 --subdir plugins/web-knowledge
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v4.0.1 --subdir plugins/web-knowledge
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-web-knowledge-4.0.0 && pnpm db:migrate
 ```

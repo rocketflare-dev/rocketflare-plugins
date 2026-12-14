@@ -9,6 +9,31 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 4.1.1 — 2026-12-14
+
+Two changes from the kit 1.2 to 1.6.1 audit; nothing an app's code calls changes.
+[Porting note](plugins/analytics/docs/upgrades/4.1.1.md).
+
+## freeagent 4.0.1 — 2026-12-14
+
+Each of the seven chat tools declares a `label`, what the kit chat shows a person while it runs ("Searching FreeAgent transactions", "Preparing a FreeAgent bill"). Kit 1.6 shows a tool without one by a label guessed from its name, which reads only list and search names and showed `freeagent_company`, `freeagent_explain_transaction` and `freeagent_create_bill` as wire names. `label` is never sent to the model and has been part of the kit's `Tool` since 1.0.
+[Porting note](plugins/freeagent/docs/upgrades/4.0.1.md).
+
+## guide 4.0.1 — 2026-12-14
+
+`search_guide` declares a chat `label`, "Searching the <label>" from the guide's configured label ("Searching the User guide"). Kit 1.6 showed it by its wire name: its label guess reads no verb in `search_guide`. `label` is never sent to the model and has been part of the kit's `Tool` since 1.0.
+[Porting note](plugins/guide/docs/upgrades/4.0.1.md).
+
+## inbox 4.0.1 — 2026-12-14
+
+Both chat tools declare a `label`: "Looking up inbox messages" and "Reading an inbox message". Kit 1.6 guessed "Looking up messages" for the first and showed `inbox_get_message` by its own name, as its guess only reads a verb after the plugin's word. `label` is never sent to the model and has been part of the kit's `Tool` since 1.0.
+[Porting note](plugins/inbox/docs/upgrades/4.0.1.md).
+
+## web-knowledge 4.0.1 — 2026-12-14
+
+`web_search` and `fetch_page` declare a chat `label`: "Searching the web" and "Reading a web page". Kit 1.6 showed both by their wire names: its label guess reads no verb in either. `label` is never sent to the model and has been part of the kit's `Tool` since 1.0.
+[Porting note](plugins/web-knowledge/docs/upgrades/4.0.1.md).
+
 ## analytics 4.1.0 — 2026-12-11
 
 drizzle-cube moves from 0.12.2 to 0.17.2, which takes its 2 MB MCP App HTML out of the Worker's startup graph (0.12.2's `drizzle-cube/mcp` imported it statically; from 0.13.0 the caller passes it in), and drizzle-cube itself now loads on first use, taking about 0.8 MB of code out of every cold start, with the same tools, cubes and routes. The dashboards router, the refresh job, the hourly task and the hooks load on first use too, halving what the plugin adds to startup (about 58 kB of code to 29 kB). This release needs kit 1.2, whose mounts take a router loader and whose slots take `lazyHandler`.
