@@ -33,7 +33,7 @@ with the redirect URI `{APP_URL}/api/hooks/freeagent/callback`, `OAUTH_ENCRYPTIO
 bootstrap sets it) and the kit's `JOBS_QUEUE`.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@freeagent-v4.0.0 --subdir plugins/freeagent
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@freeagent-v4.0.1 --subdir plugins/freeagent
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-freeagent-4.0.0 && pnpm db:migrate
 ```

@@ -5,21 +5,21 @@
   "plugin": {
     "id": "inbox",
     "name": "@rocketflare/plugin-inbox",
-    "version": "4.0.0"
+    "version": "4.0.1"
   },
   "packages": {
     "plugin-inbox": {
       "name": "@rocketflare/plugin-inbox",
-      "version": "4.0.0",
-      "digest": "b4a3d12f7fd6f4387ca5b771b8421df99e665ac8e2b9eaccfe4fd8fea119ae19",
+      "version": "4.0.1",
+      "digest": "23971011004d8d85ed5ca6446be65292cad6cd6b209914c5608c9c878c38478c",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "d77e07886c8fd1b631c77a988db5ba4d7f28058292e952a1cefe496eef225af7",
-        "package.json": "05eaaf86bdcb5d23e037faafe7d5051ed3d893a76f0f9f93d1db07fc71579baa",
-        "plugin.json": "47f54754c281280a98f6dc1d5f256732c524d4daf5dbfcd98096dd4430129d91",
+        "README.md": "b3199c49095cc2833397936538c1f8a33ab0cefabd3859c097e05764eda541b9",
+        "package.json": "5b46fdd3bc64a32a8034afb85c022bb364ac70036294d8df7878ec01315c9376",
+        "plugin.json": "6a8269913e67164caa1f6bd4801968f099b881eb1288f4b16a1da5d1316fb387",
         "scaffold/apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",
         "scaffold/apps/web/src/plugins/inbox/api/routes.ts": "5385c9a06540dc4d2ffe68a3807225902b5ecfacb0129179ed02f0a0970ae19c",
         "scaffold/apps/web/src/plugins/inbox/server.ts": "a1e380396bf5d68ebf6efc867b158ad4ca2de7b12864f60889e66953c4fbd106",
