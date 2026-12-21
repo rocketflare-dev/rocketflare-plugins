@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@rocketflare/kit-core": "workspace:*",
+    "@rocketflare/kit-testkit": "workspace:*",
     "@tanstack/react-query": "^5.105.1",
     "drizzle-orm": "^0.45.4",
     "typescript": "^7.0.2",

@@ -24,7 +24,8 @@ import { receiveMessage } from './services/receive'
 import { getInboxMessageTool, listInboxMessagesTool } from './tools/inbox-tools'
 
 /** Behind the kill switch: each refuses while `inbox` is off for the organisation (`./gated`). */
-export { readInboxAttachment, readInboxHtml } from './gated'
+export { forgetInboxMessagesFrom, readInboxAttachment, readInboxHtml } from './gated'
+export type { ForgetStorage } from './services/forget'
 export type { InboxAttachmentRef, InboxConsumer, InboxParsedMessage } from './services/parse'
 
 export const inboxEngine = {

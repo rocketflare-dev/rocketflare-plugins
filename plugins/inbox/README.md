@@ -54,7 +54,7 @@ mail through `./server` and `./contracts`.
 
 | Folder | What lives there |
 |---|---|
-| `src/` | the engine; at its root the entries `server.ts` (the `ServerPlugin`: the catch-all email handler, the parse job, the tools, the grants, and the consumer contract re-exported for other plugins), `public.ts` (the scaffold's door) and `gated.ts` (the two readers behind the kill switch) |
+| `src/` | the engine; at its root the entries `server.ts` (the `ServerPlugin`: the catch-all email handler, the parse job, the tools, the grants, and the consumer contract re-exported for other plugins), `public.ts` (the scaffold's door) and `gated.ts` (the readers and `forgetInboxMessagesFrom`, behind the kill switch) |
 | `src/contracts/` | `inboxShared` (subjects `InboxMessage`, `InboxSettings`), the schemas the routes, pages and CLI parse, `inboxExtensions`, the limits |
 | `src/jobs/` | the `inbox.parse` handler, an adapter over `services/parse.ts` |
 | `src/schema/` | the four `inbox_*` tables |
@@ -70,7 +70,7 @@ mail through `./server` and `./contracts`.
 Public is what `package.json` `exports` lists; every other module is private. A plugin has no
 kit-internal tier.
 
-- `./server`: `./src/server.ts`, the engine's `ServerPlugin` (`inboxEngine`, its authed routes left to the scaffold), `InboxConsumer`, `InboxParsedMessage` and the gated readers
+- `./server`: `./src/server.ts`, the engine's `ServerPlugin` (`inboxEngine`, its authed routes left to the scaffold), `InboxConsumer`, `InboxParsedMessage`, the gated readers and `forgetInboxMessagesFrom`
 - `./public`: `./src/public.ts`, what the scaffold's routes and tests call
 - `./ui`: `./src/ui/index.ts`, the engine's UI half (no pages); only the UI assembly imports it, and it ships in the main bundle
 - `./ui/public`: `./src/ui/public.ts`, the hooks the pages call; lazy, never in the main bundle
@@ -124,6 +124,14 @@ export const receiptsEngine = {
 
 Declare `requires: { plugins: ["inbox"] }` in your `plugin.json`. `readInboxAttachment` and
 `readInboxHtml` answer 404 `domain_unavailable` while inbox is turned off for the organisation.
+
+A unit that erases a person calls `forgetInboxMessagesFrom(ctx, tenantId, address,
+ctx.storage())` (`./server`, gated the same way): it deletes every message in that organisation
+whose `From:` (or, without one, envelope sender) is the address, case-insensitively, with its
+attachments, knowledge documents and stored objects, and answers how many. It checks no role (the
+caller decides who may erase), logs nothing and writes no activity row, so the address is not kept
+by the erasure itself. Mail the address only forwarded stays. Run it from a job for a sender with
+many messages.
 
 ## Who sees what
 
