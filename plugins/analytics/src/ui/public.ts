@@ -27,3 +27,13 @@ export {
   useUpdateAnalyticsPage,
 } from './hooks/useAnalyticsPages'
 export { useDashboardDateFilter } from './hooks/useDashboardDateFilter'
+export {
+  notebookTitleFromPrompt,
+  useAnalyticsNotebook,
+  useAnalyticsNotebooks,
+  useAutosaveNotebook,
+  useCreateAnalyticsNotebook,
+  useDeleteAnalyticsNotebook,
+  useSetNotebookVisibility,
+  useUpdateAnalyticsNotebook,
+} from './hooks/useNotebooks'

@@ -178,6 +178,11 @@ describe('cube isolation: two tenants', () => {
 
   it('every dashboard-template portlet query executes for a tenant', async () => {
     const a = await seedTenant(A_EVENTS, 2)
+    // A contributed template reads its own unit's rows: give the tenant the rows each contributed
+    // isolation case seeds, so "has something to show" holds for those templates too.
+    for (const c of contributedCubeIsolationCases(host)) {
+      await c.seed?.(db, { tenantId: a.tenant.id, userId: a.user.id })
+    }
     for (const template of listTemplates(host)) {
       for (const portlet of template.config.portlets) {
         const query = JSON.parse(portlet.query ?? '{}')

@@ -19,6 +19,10 @@ The `analytics` plugin adds a **semantic layer** to this app. It is built on
 - **Dashboards**: one row per dashboard in `analytics_pages`, rendered by drizzle-cube's React
   components at `/analytics` (list), `/analytics/:pageId` (view and edit) and `/analytics/explore`
   (query builder). They can be restricted to groups (D29).
+- **Notebooks**: drizzle-cube's agentic notebook at `/analytics/notebooks`. A person asks in plain
+  words and an agent on the organisation's own chat model queries the cubes as that person and
+  builds the charts. A notebook is saved in `analytics_notebooks`, private to its author until they
+  share it; its spend counts as chat, labelled `analytics`.
 - **Fact tables**: pre-aggregated tables rebuilt every hour at `:15` by a cron. One example ships:
   `analytics_tenant_activity_daily_facts`.
 - **CLI**: `rocketflare analytics pages list | check-facts | refresh-facts`.
@@ -33,7 +37,8 @@ templates, the CLI commands) is under `apps/web/src/plugins/analytics/` and
 | The person wants to… | Use |
 |---|---|
 | add or change a metric, add a cube over a new table, add a fact table, contribute a cube from another plugin | **`analytics-cubes`** |
-| ask a question of the data, call the API from a script, debug a query, connect Claude Code, Claude or ChatGPT through the app's MCP server | **`analytics-queries`** |
+| ask a question of the data in plain words: open **Notebooks** (`/analytics/notebooks`); it needs a chat model, so with none configured it answers `ai_not_configured` | stay here |
+| ask a question of the data from code, call the API from a script, debug a query, connect Claude Code, Claude or ChatGPT through the app's MCP server | **`analytics-queries`** |
 | create, edit, share, restrict, reset or template a dashboard | **`analytics-dashboards`** |
 | understand what is there, or check it works | stay here: **Explain** or **Health** below |
 
@@ -54,6 +59,9 @@ templates, the CLI commands) is under `apps/web/src/plugins/analytics/` and
    - Everyone in the organisation (owner, admin, support, member) may read dashboards and query
      cubes.
    - Owner, admin and support may create, edit, share, reset and delete dashboards.
+   - Everyone may start a notebook. It is its author's (and admins') until the author shares it
+     with groups they are in or the organisation; only its author, or someone who may manage
+     dashboards, changes, shares or deletes it.
    - Only owners and admins may see fact-table status and trigger a rebuild.
 3. **The safety rule to state every time cubes come up:** every cube filters its own rows by
    tenant, and nothing else does. drizzle-cube adds no second line of defence. A cube without the

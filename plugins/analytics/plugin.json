@@ -6,7 +6,7 @@
   "version": "4.1.1",
   "package": "@rocketflare/plugin-analytics",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.2.0 <2",
+  "kit": ">=1.14.0 <2",
   "skills": ["analytics", "analytics-cubes", "analytics-queries", "analytics-dashboards"],
   "scaffold": {
     "files": [
@@ -41,6 +41,13 @@
     "@rocketflare/kit-sdk/access": ["AccessScope", "sharedWithMyGroups", "VisibilityResource"],
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx", "ToolMcpOptions"],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/chat": [
+      "ChatClient",
+      "ChatDelta",
+      "ChatParams",
+      "openChat",
+      "OpenedChat"
+    ],
     "@rocketflare/kit-sdk/db": [
       "allTables",
       "HookCtx",
@@ -49,10 +56,12 @@
       "SeedCtx",
       "transaction"
     ],
+    "@rocketflare/kit-sdk/errors": ["ApiError"],
     "@rocketflare/kit-sdk/events": ["recordActivityAs"],
     "@rocketflare/kit-sdk/http": [
       "createRouter",
       "DetachedCtx",
+      "rateLimit",
       "requestCtx",
       "RequestCtx",
       "validate"
@@ -104,7 +113,9 @@
       "showToast",
       "SkeletonRows",
       "timeAgo",
+      "useAuth",
       "useGroups",
+      "useMyGroups",
       "usePermissions",
       "useToastStore",
       "VisibilityModal"
@@ -142,6 +153,7 @@
       "RouteTable",
       "runCron",
       "SCHEDULED_TASKS",
+      "scriptPlatformChat",
       "sessionCookieHeader",
       "setupTestDatabase",
       "stubFetch",
@@ -163,7 +175,8 @@
       "setVisibilityRequestSchema"
     ],
     "@rocketflare/kit-contracts/org/tenants": ["MembershipRole", "slugify"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-testkit/fixtures/ai": ["FakeChatClient"]
   },
   "dependencies": {
     "apps/web": {
@@ -191,12 +204,20 @@
   "vars": [],
   "workerExports": [],
   "schema": {
-    "tables": ["analytics_pages", "analytics_page_groups", "analytics_tenant_activity_daily_facts"],
+    "tables": [
+      "analytics_pages",
+      "analytics_page_groups",
+      "analytics_notebooks",
+      "analytics_notebook_groups",
+      "analytics_tenant_activity_daily_facts"
+    ],
     "rlsExcluded": []
   },
   "migrations": [
     "analytics_pages — one dashboard per row, tenant-scoped, jsonb config, RLS policy",
     "analytics_page_groups — which groups a `visibility: 'groups'` dashboard is shared with",
+    "analytics_notebooks — one agentic notebook per row, tenant-scoped, jsonb config, visibility (private by default), RLS policy",
+    "analytics_notebook_groups — which groups a `visibility: 'groups'` notebook is shared with",
     "analytics_tenant_activity_daily_facts — activity pre-aggregated to (tenant, day, user), UNIQUE NULLS NOT DISTINCT, RLS policy"
   ]
 }

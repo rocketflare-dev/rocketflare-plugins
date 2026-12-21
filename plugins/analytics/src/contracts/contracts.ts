@@ -100,3 +100,61 @@ export type FactTableStatus = z.infer<typeof factTableStatusSchema>
 export const factTableStatusListResponseSchema = z.object({
   items: z.array(factTableStatusSchema),
 })
+
+// ---- Notebooks --------------------------------------------------------------------------------
+
+export const ANALYTICS_NOTEBOOK_TITLE_MAX = 120
+
+/** A drizzle-cube `NotebookConfig` (blocks and chat messages), kept whole: the library owns it. */
+export const notebookConfigSchema = z.record(z.string(), z.unknown())
+
+export const analyticsNotebookSummarySchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  createdBy: z.string().uuid().nullable(),
+  /** Who made it, for the list; null once that person has left. */
+  createdByName: z.string().nullable(),
+  /** `groups` with no `groups` below = its author and admins only, what a new notebook is. */
+  visibility: resourceVisibilitySchema,
+  groups: z.array(groupRefSchema),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
+})
+export type AnalyticsNotebookSummary = z.infer<typeof analyticsNotebookSummarySchema>
+
+export const analyticsNotebookSchema = analyticsNotebookSummarySchema.extend({
+  config: notebookConfigSchema,
+})
+export type AnalyticsNotebook = z.infer<typeof analyticsNotebookSchema>
+
+export const analyticsNotebookListResponseSchema = z.object({
+  items: z.array(analyticsNotebookSummarySchema),
+})
+
+export const createAnalyticsNotebookRequestSchema = z.object({
+  title: z.string().trim().min(1).max(ANALYTICS_NOTEBOOK_TITLE_MAX),
+})
+export type CreateAnalyticsNotebookRequest = z.infer<typeof createAnalyticsNotebookRequestSchema>
+
+export const updateAnalyticsNotebookRequestSchema = z
+  .object({
+    title: z.string().trim().min(1).max(ANALYTICS_NOTEBOOK_TITLE_MAX).optional(),
+    config: notebookConfigSchema.optional(),
+  })
+  .refine(v => v.title !== undefined || v.config !== undefined, {
+    message: 'At least one field must be provided',
+  })
+export type UpdateAnalyticsNotebookRequest = z.infer<typeof updateAnalyticsNotebookRequestSchema>
+
+// ---- Notebook agent chat ----------------------------------------------------------------------
+
+export const NOTEBOOK_CHAT_MESSAGE_MAX = 8000
+export const NOTEBOOK_CHAT_HISTORY_MAX = 50
+
+/** `POST /cubejs-api/v1/agent/chat`: what drizzle-cube's notebook client sends. */
+export const notebookChatRequestSchema = z.object({
+  message: z.string().min(1).max(NOTEBOOK_CHAT_MESSAGE_MAX),
+  sessionId: z.string().max(200).optional(),
+  history: z.array(z.record(z.string(), z.unknown())).max(NOTEBOOK_CHAT_HISTORY_MAX).optional(),
+})
+export type NotebookChatRequest = z.infer<typeof notebookChatRequestSchema>

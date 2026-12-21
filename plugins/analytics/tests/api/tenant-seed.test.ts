@@ -31,7 +31,8 @@ describe('tenant creation seeds dashboards', () => {
     expect(res.status).toBe(201)
     const { id } = await json<{ id: string }>(res)
     const rows = await db.select().from(analyticsPages).where(eq(analyticsPages.tenantId, id))
-    expect(rows.map(r => r.templateKey)).toEqual(['tenant-overview'])
-    expect(rows[0]?.createdByUserId).toBeNull()
+    // A plugin that contributes templates seeds them too: assert this plugin's own entry only.
+    expect(rows.map(r => r.templateKey)).toContain('tenant-overview')
+    expect(rows.every(r => r.createdByUserId === null)).toBe(true)
   })
 })

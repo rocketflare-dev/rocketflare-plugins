@@ -3,7 +3,9 @@
 Dashboards, a tenant-scoped semantic layer and MCP tools for a Rocketflare app, built on
 [drizzle-cube](https://www.drizzle-cube.dev). Everyone in an organisation gets **Analytics** in the
 side nav: dashboards over the organisation's own data (`/analytics`), a query builder over the
-cubes (`/analytics/explore`), dashboards restricted to groups, and an hourly fact table. The same
+cubes (`/analytics/explore`), dashboards restricted to groups, notebooks where a person asks
+questions in plain words and an agent on the organisation's own chat model answers from the cubes
+(`/analytics/notebooks`), and an hourly fact table. The same
 cubes answer `/cubejs-api/v1` (the Cube.js-compatible query API) and three tools offered to MCP
 clients and agent runs (`analytics_discover`, `analytics_validate`, `analytics_load`). Every cube
 filters on the reader's organisation inside its own SQL, and a test proves it for every cube,
@@ -12,8 +14,9 @@ isolation cases through `extensions`, without importing this package's internals
 
 ## Install
 
-Needs kit 1.2 or later (a package plugin on `@rocketflare/kit-sdk` that hands the kit a router
-loader; 4.0.x runs on kit 1.0 and 1.1, and 3.x is the tree plugin for kit 0.50 to 0.52). No other plugin, no bindings and no secrets. It is opt-in: the bootstrap
+Needs kit 1.14 or later from its next release (the notebooks' model comes from the kit's
+`openChat`); 4.1.x runs on kit 1.2 to 1.13, 4.0.x on kit 1.0 and 1.1, and 3.x is the tree plugin
+for kit 0.50 to 0.52. No other plugin, no bindings and no secrets. It is opt-in: the bootstrap
 does not install it.
 
 ```bash
@@ -28,17 +31,20 @@ tomls gain the `15 * * * *` cron and `/cubejs-api`, `/cubejs-api/*` in `[assets]
 run_worker_first`. Nothing goes into `vite.config.ts`: the dev server proxies `/cubejs-api` because
 it is an `apiPrefixes` entry, and the `@nivo/heatmap` stub is the manifest's `dev.aliases`. Then
 `pnpm dev`, sign in and open **Analytics**: a new organisation has the Organisation Overview
-dashboard; one created before the install gets it the first time the list is opened. Release notes:
+dashboard; one created before the install gets it the first time the list is opened. Notebooks
+answer with the organisation's chat model, so they need one configured (or the platform's); with
+none, the notebook's chat answers 503 `ai_not_configured`. Release notes:
 `docs/upgrades/` beside this package.
 
 | Area | What you get |
 |---|---|
-| UI | **Analytics** in the side nav and a Home quick link; `/analytics`, `/analytics/explore`, `/analytics/:pageId` |
+| UI | **Analytics** and **Notebooks** in the side nav and a Home quick link; `/analytics`, `/analytics/explore`, `/analytics/:pageId`, `/analytics/notebooks`, `/analytics/notebooks/:id` |
 | Semantic layer | `Users`, `TenantUsers` ("Members"), `ActivityEvents` (admin-level readers only) and `TenantActivityDaily`, plus every contributed cube |
-| API | `/api/analytics` (dashboards: list, read, create, update, delete, reset, restrict to groups; fact-table status and rebuild, admin-level), `/cubejs-api/v1/{meta,load,sql,dry-run,explain,batch}` (at most 50 queries per batch, 20 s per statement) |
+| API | `/api/analytics` (dashboards: list, read, create, update, delete, reset, restrict to groups; notebooks: list, read, create, update, share, delete; fact-table status and rebuild, admin-level), `/cubejs-api/v1/{meta,load,sql,dry-run,explain,batch}` (at most 50 queries per batch, 20 s per statement), `/cubejs-api/v1/agent/chat` (the notebook's agent, 20 requests a minute per person) |
+| Notebooks | drizzle-cube's agentic notebook over the organisation's chat model (`openChat`): its spend is recorded as chat, labelled `analytics`, under the chat and unit budgets; the agent's queries run as the reader |
 | MCP and agents | `analytics_discover`, `analytics_validate`, `analytics_load` (`surfaces: ['mcp', 'agents']`, never the chat panel) |
 | Background | `analytics_tenant_activity_daily_facts`, rebuilt per organisation by the `15 * * * *` cron (`perTenantTask`); the `analytics.refresh-facts` job rebuilds one organisation on demand |
-| Data | `analytics_pages`, `analytics_page_groups`, `analytics_tenant_activity_daily_facts`, all tenant-scoped with row-level security |
+| Data | `analytics_pages`, `analytics_page_groups`, `analytics_notebooks`, `analytics_notebook_groups`, `analytics_tenant_activity_daily_facts`, all tenant-scoped with row-level security |
 | CLI | `rocketflare analytics pages list \| check-facts \| refresh-facts` |
 | Skills | `analytics` (start here), `analytics-cubes`, `analytics-queries`, `analytics-dashboards` |
 
@@ -58,12 +64,12 @@ for `analyticsExtensions`, `./testing` for the `CubeIsolationCase` type).
 
 | Folder | What lives there |
 |---|---|
-| `src/` | the engine; at its root the entries `server.ts` (the `ServerPlugin`: the `/cubejs-api` mount, the tools, the job, the cron, the grants, dashboards as a visibility resource, the hooks) and `public.ts`, `extensions.ts` (the four registries other units fill, zod-narrowed per unit list), `visibility.ts` and `testing.ts` |
+| `src/` | the engine; at its root the entries `server.ts` (the `ServerPlugin`: the `/cubejs-api` mount, the tools, the job, the cron, the grants, dashboards and notebooks as visibility resources, the hooks) and `public.ts`, `extensions.ts` (the four registries other units fill, zod-narrowed per unit list), `visibility.ts` and `testing.ts` |
 | `src/contracts/` | the `SharedPlugin`, the two CASL subjects (`Dashboard`, `Analytics`), the `analytics.refresh-facts` job, the wire contracts, `analyticsExtensions` and the extension keys |
 | `src/cubes/` | one file per cube, `security.ts` (the security context and `tenantIdOf`), `api.ts` (the `/cubejs-api` router), `index.ts` (`allCubes(ctx)`, `cubesFor(ctx, features)`); `CLAUDE.md` before writing a cube |
 | `src/jobs/` | `refresh-facts.ts`, the `analytics.refresh-facts` handler |
-| `src/schema/` | the three tables; `facts/` holds the fact tables |
-| `src/services/` | `pages.ts` (one `…As(ctx, …)` service per dashboard route), `cube-api.ts` (`serveCubeApiAs`), `semantic-layer.ts` (the one compiler both doors use), `cube-limits.ts`, `dashboard-templates.ts` (the template registry and seeding), `fact-tables/` (registry, rebuild, freshness), `hooks.ts`, `scheduled.ts` |
+| `src/schema/` | the dashboard and notebook tables; `facts/` holds the fact tables |
+| `src/services/` | `pages.ts` and `notebooks.ts` (one `…As(ctx, …)` service per route), `notebook-chat.ts` (the notebook's agent stream) and `agent-provider.ts` (drizzle-cube's `LLMProvider` over the kit's `ChatClient`), `cube-api.ts` (`serveCubeApiAs`), `semantic-layer.ts` (the one compiler both doors use), `cube-limits.ts`, `dashboard-templates.ts` (the template registry and seeding), `fact-tables/` (registry, rebuild, freshness), `hooks.ts`, `scheduled.ts` |
 | `src/tools/` | `cube-tools.ts`, drizzle-cube's MCP tools offered through `tools` |
 | `src/ui/` | the engine's UI half (`index.ts`, no pages), the components and hooks the pages call (`public.ts`, `public-light.ts`), the drizzle-cube theme, the `@nivo/heatmap` stub (`lib/`) |
 | `skills/` | the four agent skills `plugin add` installs under `.claude/skills/` |
@@ -76,7 +82,7 @@ Public is what `package.json` `exports` lists; every other module is private. A 
 kit-internal tier.
 
 - `./server`: `./src/server.ts`, the engine's `ServerPlugin` (no dashboard routes) and the contribution helpers (`analyticsExtensions`, `ANALYTICS_EXTENSION_KEYS`, `AnalyticsContribution`)
-- `./public`: `./src/public.ts`, what the scaffold's routes and tests call (the page services, the template type, the tables)
+- `./public`: `./src/public.ts`, what the scaffold's routes and tests call (the page and notebook services, the template type, the tables)
 - `./ui`: `./src/ui/index.ts`, the engine's UI half (no pages); only the UI assembly imports it, and it ships in the main bundle
 - `./ui/public`: `./src/ui/public.ts`, the hooks and components a page is built from (drizzle-cube included; lazy)
 - `./ui/public-light`: `./src/ui/public-light.ts`, the same without the dashboard components, for the list page
@@ -94,7 +100,7 @@ files are the app's:
 - `apps/web/src/plugins/analytics/ui.ts`: the UI assembly, `withPages(analyticsUiEngine, { routes, nav, homeLinks })`, every page lazy
 - `apps/web/src/plugins/analytics/api/routes/analytics-pages.ts`: `/api/analytics`, thin over `./public`
 - `apps/web/src/plugins/analytics/dashboards/**`: the example templates (pure data the browser may import; `DASHBOARD_PATTERNS.md` is the layout guide)
-- `apps/web/src/plugins/analytics/ui/pages/{DashboardListPage,DashboardViewPage,QueryBuilderPage}.tsx`
+- `apps/web/src/plugins/analytics/ui/pages/{DashboardListPage,DashboardViewPage,QueryBuilderPage}.tsx`, and the notebooks' `NotebookListPage`, `NotebookViewPage` and `NotebookComposer.tsx` (whose suggested questions are about the plugin's own cubes: an app with cubes of its own rewrites them)
 - `apps/web/src/plugins/analytics/tests/{api,ui}/routes/**`: the tests that drive them
 - `apps/cli/src/plugins/analytics/index.ts`: the CLI commands
 
@@ -130,6 +136,22 @@ organisation's `analytics_pages`; `GET /api/analytics/pages` does the same on ev
 `(tenant_id, slug)` unique index), so a swallowed hook failure and a template added later both
 reach a tenant on its first view. A template behind a feature the organisation does not have is
 never listed or copied.
+
+**Notebooks run the library's loop on the kit's model.** drizzle-cube's `handleAgentChat` drives
+the turns; `/cubejs-api/v1/agent/chat` hands it `kitChatProvider` over the client
+`openChat(c, { unitId: 'analytics' }).run` gives it. Before the stream, the kit refuses as JSON:
+404 when analytics is closed to the reader, 429 `ai_budget_exceeded` when a chat cap or the
+plugin's own cap is spent, 503 with no model. Inside it, the kit records each call's spend and
+checks the caps again before the next call; a cap crossed mid-answer ends the stream with one
+`error` event saying the budget is spent. The agent's tools query the cubes under the reader's
+security context, through the same semantic layer and statement timeout as `/cubejs-api`.
+
+**A notebook is private until shared.** Its saved config holds the answers (tool results and the
+model's text), computed under its author's access, which a cube's group filter may narrow. So a
+new notebook is `groups` with no grants: its author and admin-level readers see it. Its author, or
+anyone who may `manage Dashboard`, shares it with groups (a member, only groups they are in) or the
+organisation; a reader it is shared with may open it and ask questions, but not change, share or
+delete it. A notebook the reader may not see answers 404, as a dashboard does.
 
 ## Where a new thing goes
 
