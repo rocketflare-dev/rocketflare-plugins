@@ -6,7 +6,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { globalSearchEngine } from '../../src/server'
-import { InvalidSearchProviderError, installedProviders } from '../../src/services/registry'
+import {
+  claimedSources,
+  InvalidSearchProviderError,
+  installedProviders,
+} from '../../src/services/registry'
 
 const own = { id: 'global-search', extensions: globalSearchEngine.extensions }
 
@@ -39,5 +43,40 @@ describe('the installed providers', () => {
     expect(() => installedProviders({ units: [thief] as never })).toThrow(
       InvalidSearchProviderError
     )
+  })
+})
+
+describe('claimsSources', () => {
+  const people = globalSearchEngine.extensions['global-search.providers'][0]
+  const unit = (claims: unknown, id = 'acme') => ({
+    id,
+    extensions: {
+      'global-search.providers': [
+        {
+          ...people,
+          id: `${id}:things`,
+          kinds: [{ kind: `${id}-thing`, label: 'Things', order: 30 }],
+          claimsSources: claims,
+        },
+      ],
+    },
+  })
+
+  it('is the union of what every installed provider claims; none claims nothing', () => {
+    expect(claimedSources({ units: [own] as never })).toEqual(new Set())
+    const units = [own, unit(['acme:ticket', 'acme:note']), unit(['beta:case'], 'beta')]
+    expect(claimedSources({ units: units as never })).toEqual(
+      new Set(['acme:ticket', 'acme:note', 'beta:case'])
+    )
+  })
+
+  it('refuses an empty source, one over 200 characters and more than 50', () => {
+    for (const claims of [[''], ['x'.repeat(201)], Array.from({ length: 51 }, (_, i) => `s${i}`)]) {
+      expect(() => installedProviders({ units: [unit(claims)] as never })).toThrow(
+        InvalidSearchProviderError
+      )
+    }
+    const edge = ['x'.repeat(200), ...Array.from({ length: 49 }, (_, i) => `s${i}`)]
+    expect(claimedSources({ units: [unit(edge)] as never }).size).toBe(50)
   })
 })

@@ -8,6 +8,9 @@
  * passage (`documentPath(id, { offset, q })`: the viewer scrolls to the offset and highlights the
  * query). A passage only the dense half found counts `DENSE_ONLY_WEIGHT` in the fusion.
  *
+ * A document whose `source` some installed provider claims (`claimsSources`) is left out: that
+ * provider shows the record itself, so the knowledge copy would be a duplicate.
+ *
  * `searchKnowledge` falls back to keyword search when the tenant has no embeddings provider and
  * says so (`semantic: 'unavailable'`), which this provider reports. An embeddings OUTAGE throws,
  * and the fan-out reports the provider as `error`.
@@ -15,6 +18,7 @@
 import { documentPath, SEARCH_MAX_LIMIT } from '@rocketflare/kit-contracts/ai/embeddings'
 import { searchKnowledge } from '@rocketflare/kit-sdk/knowledge'
 import { DENSE_ONLY_WEIGHT } from '../contracts/index'
+import { claimedSources } from '../services/registry'
 import type { SearchProvider } from '../types'
 
 export const DOCUMENTS_PROVIDER_ID = 'global-search:documents'
@@ -40,9 +44,11 @@ export const documentsProvider: SearchProvider = {
       signal: input.signal,
     })
     input.reportSemantic?.(semantic)
+    const claimed = claimedSources(ctx)
     const best = new Map<string, (typeof hits)[number]>()
     for (const hit of hits) {
       if (hit.platform) continue
+      if (hit.source && claimed.has(hit.source)) continue
       if (!best.has(hit.documentId)) best.set(hit.documentId, hit)
     }
     return [...best.values()].map(hit => ({

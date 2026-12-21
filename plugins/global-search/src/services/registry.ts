@@ -127,3 +127,11 @@ export function installedProviders(ctx: ProvidersCtx): SearchProvider[] {
   cache.set(ctx.units, providers)
   return providers
 }
+
+/**
+ * The knowledge-base sources some installed provider claims as its own records (`claimsSources`).
+ * The documents provider leaves them out; an app's own document search may do the same.
+ */
+export function claimedSources(ctx: ProvidersCtx): Set<string> {
+  return new Set(installedProviders(ctx).flatMap(p => p.claimsSources ?? []))
+}

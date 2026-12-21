@@ -34,7 +34,7 @@ notes: `docs/upgrades/` beside this package.
 | Area | What you get |
 |---|---|
 | UI | The header search box (`UiPlugin.header`, centre) and the ⌘K palette: instant **Go to** and **Commands** rows, grouped server results, keyboard navigation, recent items. `/search/all` with kind facets. **Settings → Search** for owners and admins |
-| Providers | `global-search:people` (`manage TenantMember`), `global-search:agents` (`read AgentRun`), `global-search:chats` (the reader's own; `read Conversation`), `global-search:documents` (tenant documents through `searchKnowledge`, one hit per document, deep-linked to its best passage; `read Document`) |
+| Providers | `global-search:people` (`manage TenantMember`), `global-search:agents` (`read AgentRun`), `global-search:chats` (the reader's own; `read Conversation`), `global-search:documents` (tenant documents through `searchKnowledge`, one hit per document, deep-linked to its best passage, leaving out the sources another provider claims; `read Document`) |
 | Extension points | `extensions['global-search.providers']` (server) and `extensions['global-search.commands']` (UI), both validated with zod at runtime |
 | Ranking | Reciprocal Rank Fusion (k = 60) keyed by `href`; optional re-ranking of the top 50 by a Cohere, Voyage AI, Fireworks AI or compatible `/rerank` endpoint |
 | API | `GET /api/global-search?q&kinds&limit`, `GET /api/global-search/providers`, `GET/PUT /api/global-search/settings`, `POST /api/global-search/settings/test` |
@@ -134,7 +134,10 @@ ids are unique and each `kind` belongs to one provider. `href` is an in-app path
 `//…` or a URL): it is both the link and the fusion key. Pass `signal` to `fetch` and to
 `searchKnowledge`. A hybrid provider may set `halves` and a `weight` (0.5 for a hit only the
 dense half found) and call `reportSemantic`. Snippets carrying `Label: value` fields declare
-`snippetLabels`. A registration that does not parse is refused loudly: the route answers 500 and
+`snippetLabels`. A unit that also indexes its records into the knowledge base (so chat and agents
+find them) names those `documents.source` values in `claimsSources` (`['my-plugin:ticket']`): the
+built-in documents provider then leaves those documents out, so the record is found once, as the
+record (`claimedSources(ctx)` in `./public` reads the union). A registration that does not parse is refused loudly: the route answers 500 and
 the log names the contributing units; the scaffold's route test fails the host's gate first. Match
 an entity by name with an escaped `ILIKE` over the tenant's rows, exact matches first, and add a
 two-tenant test.

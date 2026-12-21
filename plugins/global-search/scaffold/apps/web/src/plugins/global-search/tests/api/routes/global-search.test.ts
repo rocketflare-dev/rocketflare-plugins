@@ -11,6 +11,7 @@
  * - a throwing provider and an invalid answer are `error` / `invalid_response`, never a 5xx;
  * - a third-party provider registered through `extensions` (no import of this plugin) shows up,
  *   and an invalid registration fails the route loudly;
+ * - a knowledge source a provider claims (`claimsSources`) leaves the documents provider;
  * - a re-ranker that cannot be reached leaves the fused order and says why — no 5xx;
  * - the settings routes: admin-only, the key sealed and never echoed.
  */
@@ -129,6 +130,23 @@ beforeAll(async () => {
     externalId: 'pelican-2',
     title: 'Pelican secrets of the other organisation',
     text: 'Pelicans of the other organisation nest inland.',
+  })
+  // A record another unit indexes into knowledge (a ticket) and an ordinary document, side by side.
+  await ingestDocument(ctx, {
+    tenantId,
+    userId: null,
+    source: 'acme:ticket',
+    externalId: 'cormorant-ticket',
+    title: 'Cormorant feeder ticket',
+    text: 'The cormorant feeder by the jetty is broken.',
+  })
+  await ingestDocument(ctx, {
+    tenantId,
+    userId: null,
+    source: 'global-search:test',
+    externalId: 'cormorant-notes',
+    title: 'Cormorant field notes',
+    text: 'Cormorants dry their wings on the jetty.',
   })
 })
 
@@ -402,6 +420,41 @@ describe('providers registered through extensions', () => {
     const owner = await search(ownerCookie, { q: 'pelican' })
     expect(owner.items.map(h => h.provider)).toContain('acme:traces')
     expect(calls).toEqual([ownerId])
+  })
+
+  it('leaves the knowledge copy of a claimed source out of documents, and keeps the rest', async () => {
+    const titles = async () =>
+      (await search(ownerCookie, { q: 'cormorant', kinds: 'document' })).items.map(h => h.title)
+    // Nobody claims `acme:ticket` yet: its knowledge copy is an ordinary document hit.
+    expect(await titles()).toEqual(
+      expect.arrayContaining(['Cormorant feeder ticket', 'Cormorant field notes'])
+    )
+    extra.sources = ['acme']
+    extra.contributions = [
+      acme({
+        id: 'acme:tickets',
+        kinds: [{ kind: 'ticket', label: 'Tickets', order: 20 }],
+        claimsSources: ['acme:ticket'],
+        async search() {
+          return [
+            {
+              kind: 'ticket',
+              title: 'Cormorant feeder broken',
+              snippet: null,
+              ref: 'T-2',
+              href: '/acme/T-2',
+            },
+          ]
+        },
+      }),
+    ]
+    const docs = await titles()
+    expect(docs).not.toContain('Cormorant feeder ticket')
+    expect(docs).toContain('Cormorant field notes')
+    // The record is found as the record.
+    const all = await search(ownerCookie, { q: 'cormorant' })
+    expect(all.items.map(h => h.title)).toContain('Cormorant feeder broken')
+    expect(all.items.map(h => h.title)).not.toContain('Cormorant feeder ticket')
   })
 
   it('reports a slow provider as a timeout and answers anyway', async () => {
