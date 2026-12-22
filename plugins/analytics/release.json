@@ -5,21 +5,21 @@
   "plugin": {
     "id": "analytics",
     "name": "@rocketflare/plugin-analytics",
-    "version": "4.1.1"
+    "version": "4.2.0"
   },
   "packages": {
     "plugin-analytics": {
       "name": "@rocketflare/plugin-analytics",
-      "version": "4.1.1",
-      "digest": "8c107d248a5aed75391d8d6a3202981261e37c12446e7a0c97766dc9987bc428",
+      "version": "4.2.0",
+      "digest": "f5520909e278b66fce85fd75eb4640355a9164a91a944e762d0e97e8f579641f",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "ff70b684e4c8349ab3629e52a18dbba8c1324524ccdeaa57125c1d43615a86a7",
-        "package.json": "1eea7a01b3c1573337dd08fb6453dd44da5cc6d2e0ae5e6c3f0a095bf6f53152",
-        "plugin.json": "57b2b6e36585a182f378edb04c5f31d9a78432876973d1ff17fd4ac88c3fc612",
+        "README.md": "0f01b10df8a125fc865f512b40aa5637e3328fcc4c7ed9e316f78b34b4f2d5f8",
+        "package.json": "0cfd6ff87272738e24ccebed962822dd816a761fcb092b18de39faf370f6fe32",
+        "plugin.json": "03036d4bacf2bd0aa6e003bcf70dad084d760fb7499b3ae490fa1d187b3bd812",
         "scaffold/apps/cli/src/plugins/analytics/index.ts": "ba7f3f2791480ce42636091dbe6606d23cf396ac0c10ff29e28e930250bb9faf",
         "scaffold/apps/web/src/plugins/analytics/api/routes/analytics-pages.ts": "b76e59a0265538df66d4441294627202c8d40a0f0acc06a439db7e0ad39f8184",
         "scaffold/apps/web/src/plugins/analytics/dashboards/CLAUDE.md": "7b98af8ed79ef2e0756411b52775a28ced41c3fb160952b3d7fe207e04c35e0b",

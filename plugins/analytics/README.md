@@ -14,13 +14,13 @@ isolation cases through `extensions`, without importing this package's internals
 
 ## Install
 
-Needs kit 1.14 or later from its next release (the notebooks' model comes from the kit's
-`openChat`); 4.1.x runs on kit 1.2 to 1.13, 4.0.x on kit 1.0 and 1.1, and 3.x is the tree plugin
+Needs kit 1.14 or later from 4.2.0 (the notebooks' model comes from the kit's `openChat`);
+4.1.x runs on kit 1.2 to 1.13, 4.0.x on kit 1.0 and 1.1, and 3.x is the tree plugin
 for kit 0.50 to 0.52. No other plugin, no bindings and no secrets. It is opt-in: the bootstrap
 does not install it.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@analytics-v4.1.1 --subdir plugins/analytics
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@analytics-v4.2.0 --subdir plugins/analytics
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-analytics-4.0.0 && pnpm db:migrate
 ```
