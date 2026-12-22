@@ -20,7 +20,7 @@ if an organisation saves a re-ranker key (without it, saving a key answers 503
 `encryption_key_missing`).
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@global-search-v4.0.0 --subdir plugins/global-search
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@global-search-v4.1.0 --subdir plugins/global-search
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-global-search-4.0.0 && pnpm db:migrate
 ```

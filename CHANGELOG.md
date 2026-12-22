@@ -9,6 +9,21 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## analytics 4.2.0 — 2026-12-22
+
+Notebooks: drizzle-cube's agentic notebook, answered by the organisation's own chat model and saved per person. This release needs kit 1.14, whose `openChat` (`@rocketflare/kit-sdk/chat`) hands a library's model loop the organisation's chat model and meters it.
+[Porting note](plugins/analytics/docs/upgrades/4.2.0.md).
+
+## global-search 4.1.0 — 2026-12-22
+
+A search provider may declare `claimsSources`: the knowledge-base `documents.source` values it shows as its own records. A unit that indexes its records into knowledge, so chat and agents find them, was found twice in ⌘K and on the Search page: once as the record and once as its knowledge copy under Documents. The built-in documents provider now leaves out every document whose source an installed provider claims; the knowledge copy stays for chat and agents.
+[Porting note](plugins/global-search/docs/upgrades/4.1.0.md).
+
+## inbox 4.1.0 — 2026-12-22
+
+`forgetInboxMessagesFrom(ctx, tenantId, address, storage)`, exported from `./server` behind the kill switch like the readers, forgets every message from one address in one organisation: its knowledge documents, its rows (attachments cascade) and its stored objects. It is for a unit that erases a person on request, which until now could not reach the mail inbox kept of them.
+[Porting note](plugins/inbox/docs/upgrades/4.1.0.md).
+
 ## analytics 4.1.1 — 2026-12-14
 
 Two changes from the kit 1.2 to 1.6.1 audit; nothing an app's code calls changes.

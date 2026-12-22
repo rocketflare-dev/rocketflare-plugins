@@ -32,7 +32,7 @@ sends the address to the Worker, the kit's `FILES` (R2) and `JOBS_QUEUE` binding
 knowledge surface (`feature-knowledge`) for indexing.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@inbox-v4.0.1 --subdir plugins/inbox
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@inbox-v4.1.0 --subdir plugins/inbox
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-inbox-4.0.0 && pnpm db:migrate
 ```
