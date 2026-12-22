@@ -14,8 +14,21 @@
  * tests read. It is not the door OTHER plugins use — that is the package's `./server`.
  */
 
-export { analyticsPageGroups, analyticsPages } from './schema'
+export {
+  analyticsNotebookGroups,
+  analyticsNotebooks,
+  analyticsPageGroups,
+  analyticsPages,
+} from './schema'
 export type { DashboardTemplate } from './services/dashboard-templates'
+export {
+  createAnalyticsNotebookAs,
+  deleteAnalyticsNotebookAs,
+  getAnalyticsNotebookAs,
+  listAnalyticsNotebooksAs,
+  setAnalyticsNotebookVisibilityAs,
+  updateAnalyticsNotebookAs,
+} from './services/notebooks'
 export {
   analyticsFactStatusAs,
   createAnalyticsPageAs,

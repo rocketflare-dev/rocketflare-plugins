@@ -50,16 +50,17 @@ describe('GET /api/analytics/pages', () => {
       await db.select().from(analyticsPages).where(eq(analyticsPages.tenantId, o.tenant.id))
     ).toHaveLength(0)
     const first = await listPages(o.cookie)
-    expect(first.map(p => p.slug)).toEqual(['tenant-overview'])
-    expect(first[0]).toMatchObject({
+    // A plugin that contributes templates seeds them too: this plugin's own entry is asserted.
+    expect(first.map(p => p.slug)).toContain('tenant-overview')
+    expect(first.find(p => p.slug === 'tenant-overview')).toMatchObject({
       templateKey: 'tenant-overview',
       isDefault: true,
       name: 'Organisation Overview',
       tenantId: o.tenant.id,
     })
-    expect(first[0]?.config.portlets.length).toBeGreaterThan(0)
+    expect(first.find(p => p.slug === 'tenant-overview')?.config.portlets.length).toBeGreaterThan(0)
     const second = await listPages(o.cookie)
-    expect(second).toHaveLength(1)
+    expect(second).toHaveLength(first.length)
   })
 
   it('members can list and read; unauthenticated → 401', async () => {
@@ -211,26 +212,23 @@ describe('templates and fact status', () => {
     const o = await owner()
     const res = await request('/api/analytics/templates', { headers: o.cookie })
     expect(res.status).toBe(200)
-    expect(await json(res)).toEqual({
-      items: [
-        {
-          key: 'tenant-overview',
-          name: 'Organisation Overview',
-          description: expect.any(String),
-        },
-      ],
+    const listed = await json<{ items: Array<{ key: string; name: string }> }>(res)
+    expect(listed.items).toContainEqual({
+      key: 'tenant-overview',
+      name: 'Organisation Overview',
+      description: expect.any(String),
     })
     // Nothing listed yet → recreate creates; second call resets.
     const first = await request('/api/analytics/templates/recreate', {
       method: 'POST',
       headers: o.cookie,
     })
-    expect(await json(first)).toEqual({ created: 1, reset: 0 })
+    expect(await json(first)).toEqual({ created: listed.items.length, reset: 0 })
     const second = await request('/api/analytics/templates/recreate', {
       method: 'POST',
       headers: o.cookie,
     })
-    expect(await json(second)).toEqual({ created: 0, reset: 1 })
+    expect(await json(second)).toEqual({ created: 0, reset: listed.items.length })
   })
 
   it('GET /facts/status is admin+ and reports every fact table', async () => {

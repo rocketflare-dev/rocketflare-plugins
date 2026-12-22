@@ -11,6 +11,7 @@
  * through the `global-search.providers` extension and never import this plugin.
  */
 export {
+  claimedSources,
   InvalidSearchProviderError,
   installedProviders,
   setExtraProvidersForTests,

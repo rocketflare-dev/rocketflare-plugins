@@ -8,7 +8,7 @@
  * same string the server puts in its `entity.changed` nudge and in `SharedPlugin.realtimeRoots`,
  * which is what makes the socket wiring free.
  *
- * One family, not four: pages, templates, the fact-table status and the cube meta all invalidate
+ * One family, not five: pages, notebooks, templates, the fact-table status and the cube meta all invalidate
  * together when somebody's access moves (D29), and a create/reset/recreate has to reach the list
  * and every open detail at once.
  */
@@ -20,6 +20,11 @@ export const analyticsKeys = {
     all: [ANALYTICS_DASHBOARDS_ENTITY, 'pages'] as const,
     list: [ANALYTICS_DASHBOARDS_ENTITY, 'pages', 'list'] as const,
     detail: (id: string) => [ANALYTICS_DASHBOARDS_ENTITY, 'pages', 'detail', id] as const,
+  },
+  notebooks: {
+    all: [ANALYTICS_DASHBOARDS_ENTITY, 'notebooks'] as const,
+    list: [ANALYTICS_DASHBOARDS_ENTITY, 'notebooks', 'list'] as const,
+    detail: (id: string) => [ANALYTICS_DASHBOARDS_ENTITY, 'notebooks', 'detail', id] as const,
   },
   templates: [ANALYTICS_DASHBOARDS_ENTITY, 'templates'] as const,
   factsStatus: [ANALYTICS_DASHBOARDS_ENTITY, 'facts-status'] as const,

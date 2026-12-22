@@ -13,6 +13,8 @@
  * merges at runtime but not at the type level on drizzle-orm 0.45.2 — it silently strips `with:`
  * from that table's query results app-wide (see `apps/web/src/plugins/schema.ts`).
  */
+export * from './analytics-notebook-groups'
+export * from './analytics-notebooks'
 export * from './analytics-page-groups'
 export * from './analytics-pages'
 export * from './facts'

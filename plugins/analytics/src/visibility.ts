@@ -13,12 +13,18 @@
  *
  * `sharedWithMyGroups` comes from `@rocketflare/kit-sdk/access`, the LEAF half of the kit's access
  * module: a visibility resource needs the SQL at module scope.
+ *
+ * Notebooks are a second entry with the same rules, and one difference in their default: a new
+ * notebook is `groups` with no grants, so it is its author's (and admins') until shared
+ * (`./schema/analytics-notebooks.ts` says why).
  */
 
 import type { AccessScope, VisibilityResource } from '@rocketflare/kit-sdk/access'
 import { sharedWithMyGroups } from '@rocketflare/kit-sdk/access'
 import { groups, groupTypes } from '@rocketflare/kit-sdk/schema-symbols'
 import { and, count, eq, inArray, type SQL, sql } from 'drizzle-orm'
+import { analyticsNotebookGroups } from './schema/analytics-notebook-groups'
+import { analyticsNotebooks } from './schema/analytics-notebooks'
 import { analyticsPageGroups } from './schema/analytics-page-groups'
 import { analyticsPages } from './schema/analytics-pages'
 
@@ -84,6 +90,80 @@ export const analyticsPageVisibility: VisibilityResource = {
         and(
           eq(analyticsPageGroups.tenantId, tenantId),
           inArray(analyticsPageGroups.groupId, groupIds)
+        )
+      )
+    return row?.n ?? 0
+  },
+}
+
+// ---- Notebooks --------------------------------------------------------------------------------
+
+export const ANALYTICS_NOTEBOOK_VISIBILITY = 'analytics:notebook'
+
+export function visibleAnalyticsNotebooks(scope: AccessScope): SQL | undefined {
+  if (scope.bypass) return undefined
+  const owned = scope.userId
+    ? sql`${analyticsNotebooks.createdByUserId} = ${scope.userId}`
+    : sql`false`
+  const shared = sharedWithMyGroups(
+    scope,
+    'analytics_notebook_groups',
+    'notebook_id',
+    sql`${analyticsNotebooks.id}`
+  )
+  return sql`(${analyticsNotebooks.visibility} = 'tenant' or ${owned} or ${shared})`
+}
+
+export const analyticsNotebookVisibility: VisibilityResource = {
+  key: ANALYTICS_NOTEBOOK_VISIBILITY,
+  noun: 'notebook',
+  usageKey: 'notebooks',
+  predicate: visibleAnalyticsNotebooks,
+  setGroups: async (tx, tenantId, resourceId, input, groupIds) => {
+    await tx
+      .update(analyticsNotebooks)
+      .set({ visibility: input.visibility })
+      .where(and(eq(analyticsNotebooks.id, resourceId), eq(analyticsNotebooks.tenantId, tenantId)))
+    await tx
+      .delete(analyticsNotebookGroups)
+      .where(
+        and(
+          eq(analyticsNotebookGroups.tenantId, tenantId),
+          eq(analyticsNotebookGroups.notebookId, resourceId)
+        )
+      )
+    if (groupIds.length > 0) {
+      await tx
+        .insert(analyticsNotebookGroups)
+        .values(groupIds.map(groupId => ({ tenantId, notebookId: resourceId, groupId })))
+        .onConflictDoNothing()
+    }
+  },
+  grantRows: (db, tenantId, resourceIds) =>
+    db
+      .select({
+        resourceId: analyticsNotebookGroups.notebookId,
+        id: groups.id,
+        name: groups.name,
+        typeName: groupTypes.name,
+      })
+      .from(analyticsNotebookGroups)
+      .innerJoin(groups, eq(groups.id, analyticsNotebookGroups.groupId))
+      .innerJoin(groupTypes, eq(groupTypes.id, groups.groupTypeId))
+      .where(
+        and(
+          eq(analyticsNotebookGroups.tenantId, tenantId),
+          inArray(analyticsNotebookGroups.notebookId, resourceIds)
+        )
+      ),
+  countGrants: async (db, tenantId, groupIds) => {
+    const [row] = await db
+      .select({ n: count() })
+      .from(analyticsNotebookGroups)
+      .where(
+        and(
+          eq(analyticsNotebookGroups.tenantId, tenantId),
+          inArray(analyticsNotebookGroups.groupId, groupIds)
         )
       )
     return row?.n ?? 0

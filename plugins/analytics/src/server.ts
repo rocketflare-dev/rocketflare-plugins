@@ -8,7 +8,7 @@
  *
  * Read this file top to bottom and you have the whole server half: two mounts and the extra prefix
  * the cube API needs, drizzle-cube's MCP tools offered to MCP clients and agents, the fact-refresh job, the hourly cron, the two CASL subjects with their
- * grants, dashboards as a restrictable resource, and what a new organisation and the demo seed get.
+ * grants, dashboards and notebooks as restrictable resources, and what a new organisation and the demo seed get.
  *
  * **It is also the boundary.** The registration slots below are the KIT's shapes — a `JobHandler`,
  * a `ScheduledTask`, the hook signatures — while everything the plugin's own code is written
@@ -34,7 +34,7 @@ import {
   DASHBOARD_SUBJECT,
 } from './contracts/index'
 import { refreshFactTablesTask } from './tasks'
-import { analyticsPageVisibility } from './visibility'
+import { analyticsNotebookVisibility, analyticsPageVisibility } from './visibility'
 
 /**
  * The bodies load on first use (`lazyHandler`, kit 1.2), so the fact-table rebuild and the default
@@ -111,8 +111,8 @@ export const analyticsEngine = {
       can('read', ANALYTICS_SUBJECT)
     },
   },
-  /** Dashboards are restrictable to groups (D29) — see `./visibility.ts`. */
-  visibilityResources: [analyticsPageVisibility],
+  /** Dashboards and notebooks are restrictable to groups (D29) — see `./visibility.ts`. */
+  visibilityResources: [analyticsPageVisibility, analyticsNotebookVisibility],
   /**
    * Post-commit, idempotent, best-effort — each try/caught by the host, so neither may ever break
    * sign-up. The kit hands them its own shapes; `HookCtx` / `SeedCtx` is what the bodies read.

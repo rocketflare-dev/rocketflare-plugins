@@ -1,6 +1,6 @@
 /**
- * The readers another plugin calls (a receipts matcher, a ticketing bridge), behind the kill
- * switch (kit 0.48.0).
+ * The readers another plugin calls (a receipts matcher, a ticketing bridge), and the erasure a unit
+ * forgetting a person calls, behind the kill switch (kit 0.48.0).
  *
  * Each is the reader in `services/parse.ts`, with the same signature, wrapped in `definePublic`:
  * it answers 404 `domain_unavailable` while an admin has turned `inbox` off for `tenantId`'s
@@ -11,6 +11,7 @@
 import { definePublic } from '@rocketflare/kit-sdk/auth'
 import type { Database } from '@rocketflare/kit-sdk/types'
 import { INBOX_ID } from './contracts/index'
+import { forgetMessagesFrom } from './services/forget'
 import { readInboxAttachment as readAttachment, readInboxHtml as readHtml } from './services/parse'
 
 /**
@@ -32,3 +33,9 @@ function gated<C extends { db: Database }, A extends unknown[], R>(
 export const readInboxAttachment = gated(readAttachment)
 /** The HTML body of one message, or null when it has none. */
 export const readInboxHtml = gated(readHtml)
+/**
+ * Forget every message from one address (knowledge, rows, stored objects) in `tenantId`'s
+ * organisation: for a unit erasing a person. The caller decides who may; nothing is recorded with
+ * the address. Returns how many messages were forgotten.
+ */
+export const forgetInboxMessagesFrom = gated(forgetMessagesFrom)
