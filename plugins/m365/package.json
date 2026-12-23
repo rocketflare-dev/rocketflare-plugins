@@ -1,6 +1,6 @@
 {
   "name": "@rocketflare/plugin-m365",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@rocketflare/kit-core": "workspace:*",
     "@rocketflare/kit-testkit": "workspace:*",
+    "drizzle-orm": "^0.45.4",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
     "zod": "^4.6.7"

@@ -1,13 +1,12 @@
 /**
- * The plugin's query families. Each root is the same string the server nudges, so a colleague's
- * connect, a finished sync pass or a disconnect refreshes every open tab without a poll.
+ * The plugin's query families. Each root is the same string the server nudges, so a finished sync
+ * pass refreshes every open tab without a poll.
  */
-import { CONNECTORS_EVENTS_ENTITY, CONNECTORS_INSTALLATIONS_ENTITY } from '../contracts/index'
+import { CONNECTORS_CONNECTIONS_ENTITY, CONNECTORS_EVENTS_ENTITY } from '../contracts/index'
 
-export const connectorsInstallationKeys = {
-  all: [CONNECTORS_INSTALLATIONS_ENTITY] as const,
-  providers: () => [CONNECTORS_INSTALLATIONS_ENTITY, 'providers'] as const,
-  list: () => [CONNECTORS_INSTALLATIONS_ENTITY, 'list'] as const,
+export const connectorsConnectionKeys = {
+  all: [CONNECTORS_CONNECTIONS_ENTITY] as const,
+  list: () => [CONNECTORS_CONNECTIONS_ENTITY, 'list'] as const,
 }
 
 export const connectorsEventKeys = {
@@ -16,6 +15,6 @@ export const connectorsEventKeys = {
 }
 
 export const connectorsQueryKeys = {
-  [CONNECTORS_INSTALLATIONS_ENTITY]: connectorsInstallationKeys,
+  [CONNECTORS_CONNECTIONS_ENTITY]: connectorsConnectionKeys,
   [CONNECTORS_EVENTS_ENTITY]: connectorsEventKeys,
 } as const

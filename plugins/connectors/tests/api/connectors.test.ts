@@ -5,9 +5,10 @@
  * The connectors plugin's ENGINE on real Postgres, against a FAKE vendor (`../../src/testing.ts`):
  * the sync engine (paging, cursors, claims, full passes and their sweeps, throttling, revoked
  * consent), member matching, the reconcile when a member leaves, the cron — and a job that names
- * another tenant. It drives no route: the installation is activated through the services the consent
- * callback calls. What the routes and the public consent callback answer is
- * `./routes/connectors.test.ts`.
+ * another tenant. It drives no route: the organisation's connection is made the way the kit's test
+ * kit makes one (`connectAs`, no consent screen), and every call the engine makes to the vendor
+ * goes through the kit's client, so the fake vendor sees the credential, the pinned hosts and whom
+ * the call ran as. What the routes answer is `../../scaffold/…/routes/connectors.test.ts`.
  *
  * The provider registry is replaced with `fakeProvider` for this file, so the suite proves the
  * engine whether or not any real provider plugin is installed beside it.
@@ -15,6 +16,7 @@
 
 import { readFileSync } from 'node:fs'
 import { allTables } from '@rocketflare/kit-sdk/db'
+import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
 import { tenants } from '@rocketflare/kit-sdk/schema-symbols'
 import {
   createExecutionContext,
@@ -30,26 +32,30 @@ import {
   stubs,
   waitOnExecutionContext,
 } from '@rocketflare/kit-testkit/integration'
+import { type ConnectedAs, connectAs, fakeVendor } from '@rocketflare/kit-testkit/integrations'
 import { makeCronCtx, makeJobCtx } from '@rocketflare/kit-testkit/unit'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CONNECTORS_FLAG } from '../../src/contracts/index'
+import { CONNECTORS_FLAG, connectorsSyncPayloadSchema } from '../../src/contracts/index'
+import { syncCursor } from '../../src/jobs/sync'
 import { CursorExpiredError, RetryLaterError } from '../../src/providers'
 import {
   connectorsCalendarEvents,
-  connectorsConnections,
   connectorsDirectoryGroups,
   connectorsDirectoryUsers,
   connectorsGroupMembers,
-  connectorsInstallations,
   connectorsSyncCursors,
 } from '../../src/schema'
-import { activateInstallation, upsertPendingInstallation } from '../../src/services/installations'
+import { ensureOrganisationCursors } from '../../src/services/cursors'
 import { CONNECTORS_CRON, enqueueDueSyncs, SYNC_INTERVAL_MS } from '../../src/services/scheduled'
+import { requestSync, startConnection, startFirstSync, syncChanged } from '../../src/services/start'
 import { runSync } from '../../src/services/sync'
 import {
   empty,
   event,
+  FAKE_HOSTS,
+  FAKE_ROUTES,
+  fakeIntegration,
   fakeProvider,
   resetScript,
   script,
@@ -57,6 +63,8 @@ import {
 } from '../../src/testing'
 
 const db = setupTestDatabase()
+const vendor = fakeVendor({ hosts: FAKE_HOSTS, routes: FAKE_ROUTES })
+let connected: ConnectedAs
 
 // ---- Fixtures -------------------------------------------------------------------------------------
 
@@ -76,9 +84,28 @@ async function member(email: string, role: 'owner' | 'member', tenant: string) {
   return { id: user.id, cookie: sessionCookieHeader(await createTestSession(db, user.id, tenant)) }
 }
 
+/** A job context whose `integrations` hands out the REAL kit client for the organisation's connection. */
+/** The key the kit's test kit seals with, so the plugin and the kit's client open each other's values. */
+const KEY = 'testkit-integrations-key-0123456789-abcdefghijklmnopqrstuvwxyz'
+
 function jobCtx() {
-  const env = createTestEnv()
-  return { env, ctx: makeJobCtx({ db, env }) }
+  const env = createTestEnv({ OAUTH_ENCRYPTION_KEY: KEY })
+  const base = makeJobCtx({ db, env })
+  const ctx = {
+    ...base,
+    integrations: {
+      client: async (target: { tenantId: string }) =>
+        target.tenantId === tenantId
+          ? connected.client({ ranAs: 'system:connectors', userId: null })
+          : Promise.reject(new Error('not connected')),
+      resolveConnection: async () => ({
+        ok: false as const,
+        error: 'not_connected' as const,
+        hint: '',
+      }),
+    },
+  } as typeof base
+  return { env, ctx }
 }
 
 async function cursorsOf(tenant: string, resource: string) {
@@ -111,31 +138,25 @@ beforeAll(async () => {
   const bob = await member(bobEmail, 'member', tenantId)
   bobId = bob.id
   await member(`outsider-${suffix}@example.test`, 'owner', otherTenantId)
-  // Connected as the consent callback connects it (`completeConsentAs`): a pending installation
-  // the admin started, then activated with the organisation the provider proved.
-  const { config } = jobCtx().ctx
-  const pending = await upsertPendingInstallation(db, config, {
-    tenantId,
-    userId: ownerId,
-    provider: 'fake',
-    appMode: 'operator',
-  })
-  await activateInstallation(
+  // Connected as the kit's own tests connect: the connection, its installation and a sealed token,
+  // with no consent screen; the plugin then makes the organisation's cursors, as its tick does.
+  connected = await connectAs(
     db,
-    tenantId,
-    pending.id,
-    'fake',
-    // Its own external organisation: one is bound to one workspace, and the routes' file binds
-    // `EXTERNAL_TENANT`.
-    { externalTenantId: crypto.randomUUID(), displayName: 'Contoso' },
-    'app_only'
+    { id: tenantId },
+    { id: ownerId },
+    fakeIntegration,
+    { access: 'token-from-the-kit' },
+    { owner: 'org', vendor }
   )
+  await ensureOrganisationCursors(db, tenantId, connected.connection.id, ['users', 'groups'])
 })
 
 afterAll(async () => {
   setConnectorProvidersForTests(null)
-  // Disconnected, as the routes' file ends: the installation and everything synced through it.
-  await db.delete(connectorsInstallations).where(eq(connectorsInstallations.tenantId, tenantId))
+  // Removed, as the kit removes it: the installation, and by the composite foreign key everything
+  // synced through its connection.
+  const { integrationInstallations } = allTables(db)
+  await db.delete(integrationInstallations).where(eq(integrationInstallations.tenantId, tenantId))
   const { tenantFeatureOverrides } = allTables(db)
   await db
     .delete(tenantFeatureOverrides)
@@ -147,7 +168,10 @@ afterAll(async () => {
     )
 })
 
-beforeEach(() => resetScript(suffix, aliceEmail, bobEmail))
+beforeEach(() => {
+  resetScript(suffix, aliceEmail, bobEmail)
+  vendor.reset()
+})
 
 // ---- The engine --------------------------------------------------------------------------------------
 describe('sync engine', () => {
@@ -186,12 +210,17 @@ describe('sync engine', () => {
     expect(queued.sort()).toEqual(calendars.map(c => c.id).sort())
   })
 
-  it('caches the token across jobs rather than minting per run', async () => {
-    const mints = script.mints
+  it('R1 a sync reads through the kit’s client: pinned, credentialed, and recorded as the system, never a person', async () => {
     const [groups] = await cursorsOf(tenantId, 'groups')
     if (!groups) throw new Error('no groups cursor')
     expect(await drain(tenantId, groups.id)).toMatchObject({ kind: 'done' })
-    expect(script.mints).toBe(mints)
+    // Every call the source made went to the vendor's host, carried the kit's credential and ran as
+    // this plugin's system actor: the organisation's connection, never a person's.
+    expect(vendor.calls.length).toBeGreaterThan(0)
+    expect(vendor.calls.every(c => c.ranAs === 'system:connectors')).toBe(true)
+    expect(
+      vendor.calls.every(c => c.headers.get('authorization') === 'Bearer token-from-the-kit')
+    ).toBe(true)
     const members = await db
       .select()
       .from(connectorsGroupMembers)
@@ -246,20 +275,8 @@ describe('sync engine', () => {
   })
 
   it('an expired cursor restarts a FULL pass, whose end sweeps what it did not see', async () => {
-    const calendars = await db
-      .select({ cursor: connectorsSyncCursors, subject: connectorsConnections.subject })
-      .from(connectorsSyncCursors)
-      .innerJoin(
-        connectorsConnections,
-        eq(connectorsConnections.id, connectorsSyncCursors.connectionId)
-      )
-      .where(
-        and(
-          eq(connectorsSyncCursors.tenantId, tenantId),
-          eq(connectorsSyncCursors.resource, 'calendar')
-        )
-      )
-    const alice = calendars.find(c => c.subject === 'u-alice')?.cursor
+    const calendars = await cursorsOf(tenantId, 'calendar')
+    const alice = calendars.find(c => c.subject === 'u-alice')
     if (!alice) throw new Error('no alice cursor')
     // The full pass now returns a DIFFERENT event: e-a1 was deleted while the token was dead.
     script.events.set('u-alice', cursor =>
@@ -300,6 +317,32 @@ describe('sync engine', () => {
     const [after] = await cursorsOf(tenantId, 'users')
     expect(after).toMatchObject({ claimedUntil: null, lastError: null })
     expect(stubs(env).queue.messages).toHaveLength(1)
+  })
+
+  it('a long throttle from the kit’s client (rate_limited) re-schedules like Retry-After, not as a failure', async () => {
+    const [users] = await cursorsOf(tenantId, 'users')
+    if (!users) throw new Error('no users cursor')
+    script.failNext = new IntegrationError('rate_limited', 'throttled', { retryAfterSeconds: 90 })
+    const { ctx } = jobCtx()
+    expect(await runSync(ctx, { tenantId, cursorId: users.id })).toEqual({
+      kind: 'throttled',
+      retryAfterSeconds: 90,
+    })
+    expect((await cursorsOf(tenantId, 'users'))[0]).toMatchObject({ lastError: null })
+  })
+
+  it('a connection that needs reconnecting is the kit’s to fix: the cursor records it and the queue is not retried', async () => {
+    const [users] = await cursorsOf(tenantId, 'users')
+    if (!users) throw new Error('no users cursor')
+    script.failNext = new IntegrationError(
+      'needs_reconnect',
+      'The connection needs to be reconnected'
+    )
+    const { ctx } = jobCtx()
+    expect(await runSync(ctx, { tenantId, cursorId: users.id })).toMatchObject({
+      kind: 'auth_failed',
+    })
+    expect((await cursorsOf(tenantId, 'users'))[0]?.lastError).toContain('reconnected')
   })
 
   it('a second job for a claimed cursor leaves without touching it', async () => {
@@ -492,6 +535,191 @@ async function tick(env: ReturnType<typeof createTestEnv>, tenantIds: readonly s
     for (const spy of spies) spy.mockRestore()
   }
 }
+
+describe('the first sync of a new connection', () => {
+  it('R1 onConnected queues one job, ids only; the job makes the cursors and queues each for this organisation', async () => {
+    const hooked: { type: string; payload: Record<string, unknown> }[] = []
+    await startFirstSync(
+      {
+        tenantId,
+        enqueue: async input => {
+          hooked.push(input as never)
+        },
+      },
+      { id: connected.connection.id }
+    )
+    expect(hooked).toEqual([
+      {
+        type: 'connectors.sync',
+        payload: { tenantId, connectionId: connected.connection.id },
+      },
+    ])
+    const { env, ctx } = jobCtx()
+    const before = stubs(env).queue.messages.length
+    const queued = await startConnection(ctx, { tenantId, connectionId: connected.connection.id })
+    const sent = stubs(env)
+      .queue.messages.slice(before)
+      .map(m => (m.body as { payload: { tenantId: string; cursorId: string } }).payload)
+    expect(queued).toBe(sent.length)
+    expect(sent.length).toBeGreaterThanOrEqual(2)
+    expect(sent.every(p => p.tenantId === tenantId)).toBe(true)
+    const cursors = await db
+      .select({ id: connectorsSyncCursors.id })
+      .from(connectorsSyncCursors)
+      .where(eq(connectorsSyncCursors.integrationConnectionId, connected.connection.id))
+    expect(sent.map(p => p.cursorId).sort()).toEqual(cursors.map(c => c.id).sort())
+  })
+
+  it('R1 another organisation’s job for that connection starts nothing', async () => {
+    const { env, ctx } = jobCtx()
+    const before = stubs(env).queue.messages.length
+    expect(
+      await startConnection(ctx, {
+        tenantId: otherTenantId,
+        connectionId: connected.connection.id,
+      })
+    ).toBe(0)
+    expect(stubs(env).queue.messages).toHaveLength(before)
+  })
+})
+
+describe('a provider’s change notice', () => {
+  const usersCursor = async () => {
+    const [users] = await cursorsOf(tenantId, 'users')
+    if (!users) throw new Error('no users cursor')
+    return users
+  }
+
+  it('R1 requestSync queues one job, ids only, and the payload keeps its resource through the contract', async () => {
+    const hooked: { type: string; payload: Record<string, unknown> }[] = []
+    const ctx = { tenantId, enqueue: async (input: never) => void hooked.push(input) }
+    await requestSync(ctx, { connectionId: connected.connection.id, resource: 'users' })
+    await requestSync(ctx, {
+      connectionId: connected.connection.id,
+      resource: 'calendar',
+      mailbox: 'u-alice',
+    })
+    expect(hooked).toEqual([
+      {
+        type: 'connectors.sync',
+        payload: { tenantId, connectionId: connected.connection.id, resource: 'users' },
+      },
+      {
+        type: 'connectors.sync',
+        payload: {
+          tenantId,
+          connectionId: connected.connection.id,
+          resource: 'calendar',
+          mailbox: 'u-alice',
+        },
+      },
+    ])
+    // The first-sync payload is still the first-sync payload, and a notice is still a notice.
+    expect(connectorsSyncPayloadSchema.parse(hooked[0]?.payload)).toEqual(hooked[0]?.payload)
+    const first = { tenantId, connectionId: connected.connection.id }
+    expect(connectorsSyncPayloadSchema.parse(first)).toEqual(first)
+  })
+
+  it('R1 a notice advances that collection’s cursor now: only the changes arrive, through the kit’s client', async () => {
+    const before = await usersCursor()
+    script.users.set(before.cursor, {
+      items: [{ externalId: 'u-bob', jobTitle: 'Staff Engineer' }],
+      removed: [],
+      next: null,
+      final: 'users-delta-notice',
+    })
+    const { ctx } = jobCtx()
+    await syncCursor(
+      {
+        type: 'connectors.sync',
+        payload: { tenantId, connectionId: connected.connection.id, resource: 'users' },
+      } as never,
+      ctx
+    )
+    const [bob] = await db
+      .select()
+      .from(connectorsDirectoryUsers)
+      .where(
+        and(
+          eq(connectorsDirectoryUsers.tenantId, tenantId),
+          eq(connectorsDirectoryUsers.externalId, 'u-bob')
+        )
+      )
+    expect(bob?.jobTitle).toBe('Staff Engineer')
+    expect((await usersCursor()).cursor).toBe('users-delta-notice')
+    expect(vendor.calls.every(c => c.ranAs === 'system:connectors')).toBe(true)
+  })
+
+  it('R1 a notice for a mailbox syncs that mailbox; one for a mailbox that is not synced does nothing', async () => {
+    const { ctx } = jobCtx()
+    const alice = { tenantId, connectionId: connected.connection.id, resource: 'calendar' as const }
+    expect(await syncChanged(ctx, { ...alice, mailbox: 'u-alice' })).toMatchObject({ kind: 'done' })
+    // Carol has no mailbox cursor (no member matches her), and nobody at all has none either.
+    expect(await syncChanged(ctx, { ...alice, mailbox: 'u-carol' })).toMatchObject({
+      kind: 'skipped',
+    })
+    expect(await syncChanged(ctx, { ...alice, mailbox: 'u-nobody' })).toMatchObject({
+      kind: 'skipped',
+    })
+  })
+
+  it('R1 a notice never reaches another organisation’s connection', async () => {
+    const { ctx } = jobCtx()
+    const before = (await usersCursor()).lastSyncedAt
+    expect(
+      await syncChanged(ctx, {
+        tenantId: otherTenantId,
+        connectionId: connected.connection.id,
+        resource: 'users',
+      })
+    ).toMatchObject({ kind: 'skipped' })
+    expect((await usersCursor()).lastSyncedAt).toEqual(before)
+  })
+
+  it('R1 a notice for an organisation that turned connectors off, or a cursor mid-pass, is left to the hourly sync', async () => {
+    const { ctx } = jobCtx()
+    const notice = { tenantId, connectionId: connected.connection.id, resource: 'users' as const }
+    const users = await usersCursor()
+    await db
+      .update(connectorsSyncCursors)
+      .set({ claimedUntil: new Date(Date.now() + 60_000) })
+      .where(eq(connectorsSyncCursors.id, users.id))
+    expect(await syncChanged(ctx, notice)).toMatchObject({ kind: 'skipped' })
+    await db
+      .update(connectorsSyncCursors)
+      .set({ claimedUntil: null })
+      .where(eq(connectorsSyncCursors.id, users.id))
+
+    const { featureFlags, tenantFeatureOverrides } = allTables(db)
+    await db
+      .insert(featureFlags)
+      .values({ key: CONNECTORS_FLAG, state: 'on' })
+      .onConflictDoNothing()
+    await db
+      .insert(tenantFeatureOverrides)
+      .values({ tenantId, flagKey: CONNECTORS_FLAG, enabled: false })
+      .onConflictDoUpdate({
+        target: [tenantFeatureOverrides.tenantId, tenantFeatureOverrides.flagKey],
+        set: { enabled: false },
+      })
+    try {
+      const off = jobCtx().ctx
+      expect(await syncChanged(off, notice)).toEqual({
+        kind: 'skipped',
+        reason: 'connectors is off for this organisation',
+      })
+    } finally {
+      await db
+        .delete(tenantFeatureOverrides)
+        .where(
+          and(
+            eq(tenantFeatureOverrides.tenantId, tenantId),
+            eq(tenantFeatureOverrides.flagKey, CONNECTORS_FLAG)
+          )
+        )
+    }
+  })
+})
 
 // ---- Isolation ----------------------------------------------------------------------------------------
 

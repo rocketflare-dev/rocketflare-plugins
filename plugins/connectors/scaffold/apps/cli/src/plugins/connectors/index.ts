@@ -1,12 +1,12 @@
 /**
  * `rocketflare connectors …` — the plugin's CLI half.
  *
- *   rocketflare connectors status [--json]                        GET  /api/connectors/installations
- *   rocketflare connectors sync [--provider <id>] [--resource r]  POST /api/connectors/installations/:id/sync
+ *   rocketflare connectors status [--json]                        GET  /api/connectors/connections
+ *   rocketflare connectors sync [--provider <id>] [--resource r]  POST /api/connectors/connections/:id/sync
  *
- * Connecting is deliberately NOT here: admin consent is a browser round trip through the provider,
- * and a CLI that opened it would still need the browser to finish. `status` and `sync` are what an
- * operator reaches for from a shell. Every response is parsed with the shared schema the server
+ * Connecting is the kit's (Settings → Integrations, `rocketflare integrations …`): admin consent is a
+ * browser round trip through the provider. `status` and `sync` are what an operator reaches for from
+ * a shell, for what is synced through the connection. Every response is parsed with the shared schema the server
  * validated with, and failures throw `CliError` for the host's one error printer.
  */
 
@@ -23,23 +23,23 @@ import {
   CONNECTOR_RESOURCES,
   CONNECTORS_ID,
   type ConnectorResource,
-  connectorInstallationListResponseSchema,
+  connectorConnectionListResponseSchema,
   connectorsShared,
-  syncInstallationResponseSchema,
+  syncConnectionResponseSchema,
 } from '@rocketflare/plugin-connectors/contracts'
 
 export async function runConnectorsStatus(ctx: CommandContext): Promise<void> {
-  const { data, raw } = await requireClient(ctx).request('GET', '/api/connectors/installations', {
-    schema: connectorInstallationListResponseSchema,
+  const { data, raw } = await requireClient(ctx).request('GET', '/api/connectors/connections', {
+    schema: connectorConnectionListResponseSchema,
   })
   ctx.out.data(raw, () => {
-    if (data.items.length === 0) return 'No connections. Connect one in Settings → Connections.'
+    if (data.items.length === 0) return 'No connections. Connect one in Settings → Integrations.'
     return data.items
       .map(i =>
         [
-          `${neutralise(i.provider)}: ${i.status}${i.displayName ? ` — ${neutralise(i.displayName)}` : ''}`,
+          `${neutralise(i.provider)}: ${i.state} — ${neutralise(i.label)}`,
           `  people ${i.counts.users} (${i.counts.matchedUsers} members) · groups ${i.counts.groups} · calendars ${i.counts.mailboxes} · events ${i.counts.events}`,
-          ...(i.lastError ? [`  error: ${neutralise(i.lastError)}`] : []),
+          ...(i.problem ? [`  problem: ${neutralise(i.problem)}`] : []),
           renderTable(i.cursors, [
             { header: 'Resource', value: c => c.resource },
             { header: 'Cursors', value: c => String(c.count) },
@@ -67,29 +67,29 @@ export async function runConnectorsSync(
     })
   }
   const client = requireClient(ctx)
-  const { data } = await client.request('GET', '/api/connectors/installations', {
-    schema: connectorInstallationListResponseSchema,
+  const { data } = await client.request('GET', '/api/connectors/connections', {
+    schema: connectorConnectionListResponseSchema,
   })
   const targets = data.items.filter(
-    i => i.status !== 'pending' && (!options.provider || i.provider === options.provider)
+    i => i.state !== 'disconnected' && (!options.provider || i.provider === options.provider)
   )
   if (targets.length === 0) {
-    throw new CliError('No connected installation matches', {
+    throw new CliError('No connection matches', {
       exitCode: EXIT_ERROR,
       hint: 'run `rocketflare connectors status`',
     })
   }
   const results: { provider: string; queued: number }[] = []
-  for (const installation of targets) {
+  for (const connection of targets) {
     const body: { resource?: ConnectorResource } = options.resource
       ? { resource: options.resource as ConnectorResource }
       : {}
     const { data: queued } = await client.request(
       'POST',
-      `/api/connectors/installations/${installation.id}/sync`,
-      { body, schema: syncInstallationResponseSchema }
+      `/api/connectors/connections/${connection.id}/sync`,
+      { body, schema: syncConnectionResponseSchema }
     )
-    results.push({ provider: installation.provider, queued: queued.queued })
+    results.push({ provider: connection.provider, queued: queued.queued })
   }
   ctx.out.data(results, () =>
     results.map(r => `${neutralise(r.provider)}: queued ${r.queued} sync job(s)`).join('\n')
@@ -108,7 +108,7 @@ export const connectorsCli: CliPlugin<typeof connectorsShared> = {
       .action(action(ctx => runConnectorsStatus(ctx)))
     root
       .command('sync')
-      .description('enqueue a sync of every connected installation now')
+      .description('enqueue a sync of every connection now')
       .option('--provider <id>', 'only this provider (e.g. m365)')
       .option('--resource <resource>', `only one of: ${CONNECTOR_RESOURCES.join(', ')}`)
       .action(

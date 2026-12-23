@@ -1,5 +1,5 @@
 /**
- * The hourly tick: reconcile each active installation with its organisation's members, then
+ * The hourly tick: reconcile each syncable connection with its organisation's members, then
  * enqueue every cursor that is due. Contributed through `ServerPlugin.scheduledTasks`; the cron
  * expression is also `plugin.json`'s `crons`, which `pnpm provision cloudflare <env>` writes into
  * both tomls.
@@ -17,9 +17,11 @@ import type { JobInput, TenantCronCtx } from '@rocketflare/kit-sdk/jobs'
 import { perTenantTask } from '@rocketflare/kit-sdk/jobs'
 import { and, eq, isNull, lt, or } from 'drizzle-orm'
 import { CONNECTORS_FLAG, CONNECTORS_SYNC_JOB } from '../contracts/index'
-import { connectorProvider } from '../providers'
-import { connectorsConnections, connectorsInstallations, connectorsSyncCursors } from '../schema'
-import { reconcileInstallation } from './reconcile'
+import { connectorProviders } from '../providers'
+import { connectorsSyncCursors } from '../schema'
+import { ensureOrganisationCursors } from './cursors'
+import { listConnections } from './kit'
+import { reconcileConnection } from './reconcile'
 
 /**
  * Hourly, never faster: the tick reads Postgres even when nothing is installed, and a sub-hourly
@@ -37,41 +39,32 @@ export const SYNC_INTERVAL_MS = 45 * 60_000
 /** One organisation's tick: the cursors it enqueued. */
 export async function enqueueDueSyncs(ctx: TenantCronCtx, now = new Date()): Promise<number> {
   const { tenantId } = ctx
-  const installations = await ctx.db
-    .select({ id: connectorsInstallations.id, provider: connectorsInstallations.provider })
-    .from(connectorsInstallations)
-    .where(
-      and(
-        eq(connectorsInstallations.tenantId, tenantId),
-        eq(connectorsInstallations.status, 'active')
-      )
-    )
-  if (installations.length === 0) return 0
+  const providers = connectorProviders(ctx)
+  const connections = await listConnections(ctx, tenantId, { onlySyncable: true })
+  if (connections.length === 0) return 0
   if (!(await ctx.features(tenantId)).includes(CONNECTORS_FLAG)) return 0
 
   const jobs: JobInput[] = []
-  for (const installation of installations) {
-    const provider = connectorProvider(ctx, installation.provider)
+  for (const { connection } of connections) {
+    const provider = providers.get(connection.integrationId)
     if (!provider) continue
     try {
-      await reconcileInstallation(ctx.db, tenantId, installation.id, provider)
+      // A connection the kit's `onConnected` has not started (one migrated from 4.x, or whose first sync failed) gets its cursors here.
+      await ensureOrganisationCursors(ctx.db, tenantId, connection.id, ['users', 'groups'])
+      await reconcileConnection(ctx.db, tenantId, connection.id, provider)
     } catch (err) {
       ctx.logger.warn(
-        { tenantId, installationId: installation.id, err: String(err) },
+        { tenantId, connectionId: connection.id, err: String(err) },
         'connectors.cron: reconcile failed'
       )
     }
     const due = await ctx.db
       .select({ id: connectorsSyncCursors.id })
       .from(connectorsSyncCursors)
-      .innerJoin(
-        connectorsConnections,
-        eq(connectorsConnections.id, connectorsSyncCursors.connectionId)
-      )
       .where(
         and(
           eq(connectorsSyncCursors.tenantId, tenantId),
-          eq(connectorsConnections.installationId, installation.id),
+          eq(connectorsSyncCursors.integrationConnectionId, connection.id),
           or(
             isNull(connectorsSyncCursors.claimedUntil),
             lt(connectorsSyncCursors.claimedUntil, now)

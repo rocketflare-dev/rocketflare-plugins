@@ -17,23 +17,16 @@
 export { ConnectorAuthError, type ConnectorProvider } from './providers'
 export {
   connectorsCalendarEvents,
-  connectorsConnections,
   connectorsDirectoryGroups,
   connectorsDirectoryUsers,
   connectorsGroupMembers,
-  connectorsInstallations,
   connectorsSyncCursors,
 } from './schema'
 export {
   type DirectoryUserListQuery,
-  disconnectInstallationAs,
   listCalendarEventsAs,
-  listConnectorProvidersAs,
+  listConnectionsAs,
   listDirectoryUsersAs,
-  listInstallationsAs,
-  startInstallationAs,
-  syncInstallationAs,
+  syncConnectionAs,
 } from './services/connections'
-export { CONSENT_STATE_PURPOSE } from './services/consent'
-export { completeConsentAs } from './services/consent-callback'
 export { runSync } from './services/sync'

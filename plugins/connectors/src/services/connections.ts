@@ -5,176 +5,67 @@
  * Each takes `RequestCtx` WHOLE (never a `Pick` of it) and asserts its own action before it touches
  * a row, so a route rewritten in an app cannot drop the check. The order inside is the kit's: the
  * role first, then the id's shape, then the row, then its state — a 403 before a 404 never says an
- * installation exists. The body or query was validated by the route's `validate()` before any of
+ * connection exists. The body or query was validated by the route's `validate()` before any of
  * this runs, as it always was.
  *
- * The queries they call stay where they were (`./installations.ts`, `./events.ts`, `./sync.ts`):
+ * The queries they call stay where they were (`./kit.ts`, `./events.ts`, `./sync.ts`):
  * plain `(db, tenantId, …)` functions a job, the cron and these share.
  */
 
-import { recordActivityAs } from '@rocketflare/kit-sdk/events'
 import type { RequestCtx } from '@rocketflare/kit-sdk/http'
 import { pageWindow } from '@rocketflare/kit-sdk/http'
-import { signState } from '@rocketflare/kit-sdk/secrets'
 import type { Database } from '@rocketflare/kit-sdk/types'
 import { and, asc, count, eq } from 'drizzle-orm'
 import {
   type CalendarEventListQuery,
   CONNECTOR_SUBJECT,
-  CONNECTORS_INSTALLATIONS_ENTITY,
+  CONNECTORS_CONNECTIONS_ENTITY,
   CONNECTORS_SYNC_JOB,
-  type ConnectorProviderInfo,
-  type StartInstallationRequest,
-  type SyncInstallationRequest,
+  type SyncConnectionRequest,
 } from '../contracts/index'
-import { connectorProvider, connectorProviders, providerResources } from '../providers'
+import { connectorProvider } from '../providers'
 import { connectorsDirectoryUsers } from '../schema'
-import { CONSENT_STATE_PURPOSE, CONSENT_STATE_TTL_SECONDS, consentRedirectUri } from './consent'
+import { connectionCursorIds, ensureOrganisationCursors } from './cursors'
 import { listEvents } from './events'
-import {
-  credentialsFor,
-  deleteInstallation,
-  listInstallations,
-  loadInstallation,
-  reactivateInstallation,
-  upsertPendingInstallation,
-} from './installations'
-import { installationCursorIds } from './sync'
+import { listConnections, loadConnection, SYNCABLE_STATES } from './kit'
+import { reconcileConnection } from './reconcile'
+import { toConnectorConnection } from './status'
 
 /** The directory list's query, as `directoryUserListQuerySchema` parses it. */
 export interface DirectoryUserListQuery {
-  installationId: string
+  connectionId: string
   page: number
   pageSize: number
 }
 
-/**
- * What the installed provider plugins offer. Each audience is sent only what it can act on: the
- * operator's steps need the deployment's secrets, so they go to a global admin and nobody else.
- * Whether the app is configured is a boolean, never the credential.
- */
-export function listConnectorProvidersAs(ctx: RequestCtx) {
+/** The organisation's connections to the installed providers: state, counts, cursor progress. */
+export async function listConnectionsAs(ctx: RequestCtx) {
   ctx.guard('read', CONNECTOR_SUBJECT)
-  const isOperator = ctx.isGlobalAdmin
-  const items: ConnectorProviderInfo[] = [...connectorProviders(ctx).values()].map(p => ({
-    id: p.id,
-    label: p.label,
-    description: p.description,
-    operatorConfigured: p.operatorCredentials(ctx.config) !== null,
-    supportsByo: p.supportsByo,
-    resources: providerResources(p),
-    adminSteps: [...p.adminSteps],
-    operatorSteps: isOperator ? [...p.operatorSteps] : [],
-    permissions: [...p.permissions],
-    docsUrl: p.docsUrl,
-    redirectUri: consentRedirectUri(ctx.config.APP_URL, p.id),
-  }))
-  return { items, viewer: { isOperator } }
-}
-
-/** The organisation's installations: status, counts, cursor progress. */
-export async function listInstallationsAs(ctx: RequestCtx) {
-  ctx.guard('read', CONNECTOR_SUBJECT)
-  return { items: await listInstallations(ctx.db, ctx.tenantId) }
+  const rows = await listConnections(ctx, ctx.tenantId)
+  return { items: await Promise.all(rows.map(row => toConnectorConnection(ctx.db, row))) }
 }
 
 /**
- * Start the admin-consent round trip: the pending installation the signed state points at, and the
- * provider's consent URL. Records who started it (what was chosen, never a credential).
+ * "Sync now": enqueue the connection's cursors (one resource, or all), making them first if the
+ * connection has none yet. Answers how many were queued. The connection itself (connecting,
+ * reconnecting, removing) is the kit's, in Settings → Integrations.
  */
-export async function startInstallationAs(ctx: RequestCtx, body: StartInstallationRequest) {
-  ctx.guard('manage', CONNECTOR_SUBJECT)
-  const provider = connectorProvider(ctx, body.provider)
-  if (!provider) ctx.notFound(`No installed plugin provides "${body.provider}"`, 'provider_unknown')
-  if (body.appMode === 'byo' && !provider.supportsByo) {
-    ctx.badRequest(`${provider.label} does not support bring-your-own apps`, 'byo_unsupported')
-  }
-  if (body.appMode === 'operator' && !provider.operatorCredentials(ctx.config)) {
-    ctx.unavailable(
-      `The ${provider.label} app is not configured on this deployment — ask the operator, or connect your own app`,
-      'connector_not_configured'
-    )
-  }
-  const row = await upsertPendingInstallation(ctx.db, ctx.config, {
-    tenantId: ctx.tenantId,
-    userId: ctx.userId,
-    provider: provider.id,
-    appMode: body.appMode,
-    clientId: body.clientId,
-    clientSecret: body.clientSecret,
-  })
-  const credentials = await credentialsFor(ctx.config, provider, row)
-  if (!credentials)
-    ctx.unavailable('The app credentials could not be read', 'connector_not_configured')
-  const state = await signState(
-    ctx.config,
-    CONSENT_STATE_PURPOSE,
-    { tenantId: ctx.tenantId, userId: ctx.userId, provider: provider.id, installationId: row.id },
-    { ttlSeconds: CONSENT_STATE_TTL_SECONDS }
-  )
-  const consentUrl = provider.consentUrl({
-    credentials,
-    redirectUri: consentRedirectUri(ctx.config.APP_URL, provider.id),
-    state,
-  })
-  ctx.defer(() =>
-    recordActivityAs(
-      ctx.db,
-      {
-        tenantId: ctx.tenantId,
-        userId: ctx.userId,
-        type: 'connectors.installation.started',
-        subjectType: CONNECTOR_SUBJECT,
-        subjectId: row.id,
-        // What was chosen, never a credential.
-        metadata: { provider: provider.id, appMode: body.appMode },
-      },
-      ctx.actor
-    )
-  )
-  ctx.nudge(CONNECTORS_INSTALLATIONS_ENTITY)
-  return { installationId: row.id, consentUrl }
-}
-
-/** Disconnect: delete the installation and, by cascade, every row synced through it. */
-export async function disconnectInstallationAs(ctx: RequestCtx, rawId: string): Promise<void> {
-  ctx.guard('manage', CONNECTOR_SUBJECT)
-  const row = await deleteInstallation(ctx.db, ctx.tenantId, installationId(ctx, rawId))
-  if (!row) ctx.notFound('Installation not found')
-  ctx.defer(() =>
-    recordActivityAs(
-      ctx.db,
-      {
-        tenantId: ctx.tenantId,
-        userId: ctx.userId,
-        type: 'connectors.installation.removed',
-        subjectType: CONNECTOR_SUBJECT,
-        subjectId: row.id,
-        metadata: { provider: row.provider, externalTenantId: row.externalTenantId },
-      },
-      ctx.actor
-    )
-  )
-  ctx.nudge(CONNECTORS_INSTALLATIONS_ENTITY)
-}
-
-/**
- * "Sync now": enqueue the installation's cursors (one resource, or all). It is also the retry for a
- * broken installation: the next token mint proves it either way. Answers how many were queued.
- */
-export async function syncInstallationAs(
+export async function syncConnectionAs(
   ctx: RequestCtx,
   rawId: string,
-  body: SyncInstallationRequest
+  body: SyncConnectionRequest
 ): Promise<{ queued: number }> {
   ctx.guard('manage', CONNECTOR_SUBJECT)
-  const row = await loadInstallation(ctx.db, ctx.tenantId, installationId(ctx, rawId))
-  if (!row) ctx.notFound('Installation not found')
-  if (row.status === 'pending') {
-    ctx.conflict('Finish connecting before syncing', 'installation_pending')
+  const id = connectionId(ctx, rawId)
+  const loaded = await loadConnection(ctx.db, ctx.tenantId, id)
+  const provider = loaded && connectorProvider(ctx, loaded.connection.integrationId)
+  if (!loaded || !provider) ctx.notFound('Connection not found')
+  if (!(SYNCABLE_STATES as readonly string[]).includes(loaded.connection.state)) {
+    ctx.conflict('Reconnect it in Settings → Integrations before syncing', 'connection_unusable')
   }
-  if (row.status === 'error') await reactivateInstallation(ctx.db, ctx.tenantId, row.id)
-  const ids = await installationCursorIds(ctx.db, ctx.tenantId, row.id, body.resource)
+  await ensureOrganisationCursors(ctx.db, ctx.tenantId, id, ['users', 'groups'])
+  await reconcileConnection(ctx.db, ctx.tenantId, id, provider)
+  const ids = await connectionCursorIds(ctx.db, ctx.tenantId, id, body.resource)
   if (ids.length > 0) {
     await ctx.enqueueMany(
       ids.map(cursorId => ({
@@ -183,7 +74,7 @@ export async function syncInstallationAs(
       }))
     )
   }
-  ctx.nudge(CONNECTORS_INSTALLATIONS_ENTITY)
+  ctx.nudge(CONNECTORS_CONNECTIONS_ENTITY)
   return { queued: ids.length }
 }
 
@@ -212,7 +103,7 @@ export async function listCalendarEventsAs(ctx: RequestCtx, query: CalendarEvent
 
 // ---- The query -------------------------------------------------------------------------------
 
-/** One installation's synced people, a page of them, and how many there are in all. */
+/** One connection's synced people, a page of them, and how many there are in all. */
 export async function listDirectoryUsers(
   db: Database,
   tenantId: string,
@@ -220,7 +111,7 @@ export async function listDirectoryUsers(
 ) {
   const where = and(
     eq(connectorsDirectoryUsers.tenantId, tenantId),
-    eq(connectorsDirectoryUsers.installationId, query.installationId)
+    eq(connectorsDirectoryUsers.integrationConnectionId, query.connectionId)
   )
   const { limit, offset } = pageWindow(query)
   const rows = await db
@@ -253,7 +144,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * `ctx.uuid('id')` answers), never a database error — and checked AFTER the role, so a caller who
  * may not manage connectors learns nothing from the shape of an id.
  */
-function installationId(ctx: RequestCtx, rawId: string): string {
+function connectionId(ctx: RequestCtx, rawId: string): string {
   if (!UUID_RE.test(rawId)) ctx.notFound('Not found: id')
   return rawId
 }

@@ -1,9 +1,10 @@
 /**
  * `connectors` — SERVER entry (D34).
  *
- * Read top to bottom: one authenticated mount (settings, status, the synced data) behind the
- * `connectors` flag, one PUBLIC mount (the providers' consent callback, later their webhooks), one
- * job, one hourly cron, one CASL subject. No provider lives here — `m365` and, later,
+ * Read top to bottom: one job, one hourly cron, one CASL subject. The routes (status, the synced
+ * data) are scaffold, behind the `connectors` flag. The connection itself — consent, credentials,
+ * refresh, health — is the kit's (`kit:integrations`, Settings → Integrations); this plugin syncs
+ * through it. No provider lives here — `m365` and, later,
  * `google-workspace` contribute theirs through `extensions`, which is why this file also publishes
  * `connectorExtensions` and the provider contract: they are part of this plugin's four-entry API,
  * and its semver covers them.
@@ -33,30 +34,26 @@ export const connectorsEngine = {
   },
 } satisfies ServerPlugin<typeof connectorsShared>
 
-/**
- * What a PROVIDER plugin imports (D31 decision 6): the contract it implements, the errors it throws
- * to steer the engine, and the helper that builds its `extensions` record.
- */
 export {
   type CalendarEventItem,
   type CalendarSource,
   type CalendarWindow,
   CONNECTOR_EXTENSION_KEYS,
+  type ConnectionView,
   ConnectorAuthError,
-  type ConnectorCredentials,
   type ConnectorProvider,
-  ConsentError,
-  type ConsentResult,
   CursorExpiredError,
   connectorExtensions,
   type DirectoryGroupItem,
   type DirectorySource,
   type DirectoryUserItem,
-  type FetchLike,
-  type InstallationView,
-  type MintedToken,
   RetryLaterError,
   type SourceCtx,
   type SubjectView,
   type SyncPage,
 } from './providers'
+/**
+ * What a PROVIDER plugin imports (D31 decision 6): the contract it implements, the errors it throws
+ * to steer the engine, and the helper that builds its `extensions` record.
+ */
+export { requestSync, startFirstSync } from './services/start'

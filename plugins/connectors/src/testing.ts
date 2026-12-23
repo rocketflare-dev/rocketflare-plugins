@@ -3,13 +3,20 @@
  *
  * The fake vendor both halves of the connectors api tests drive (the package's
  * `tests/api/connectors.test.ts`, the engine; the scaffold's `tests/api/routes/connectors.test.ts`,
- * the routes): a `ConnectorProvider` that exists only in the tests, answering from `script`, which
- * each test may change and `resetScript` puts back. And `setConnectorProvidersForTests`, which
- * swaps the provider registry for it, so a suite proves the engine whether or not a real provider
- * plugin is installed beside it.
+ * the routes): an INTEGRATION (`fakeIntegration`, what the kit connects) and a `ConnectorProvider`
+ * (`fakeProvider`, what is synced through it) that exist only in the tests. The provider calls the
+ * vendor through the kit's client, so every call is pinned to the integration's hosts, carries the
+ * credential and is recorded with whom it ran as (`FAKE_HOSTS` and `FAKE_ROUTES`, for
+ * the test kit's `fakeVendor`); what it answers comes from `script`, which each test may change and `resetScript`
+ * puts back. And `setConnectorProvidersForTests`, which swaps the provider registry for it, so a
+ * suite proves the engine whether or not a real provider plugin is installed beside it.
  */
+import {
+  defineIntegration,
+  type IntegrationClient,
+  oauth2Auth,
+} from '@rocketflare/kit-sdk/integrations'
 import type { CalendarEventItem, ConnectorProvider, DirectoryUserItem, SyncPage } from './providers'
-import { ConsentError } from './providers'
 
 export { setConnectorProvidersForTests } from './providers'
 
@@ -17,9 +24,47 @@ export const EXTERNAL_TENANT = '11111111-2222-4333-8444-555555555555'
 
 // ---- The fake vendor ------------------------------------------------------------------------------
 
+export const FAKE_API_HOST = 'api.fake-suite.test'
+export const FAKE_LOGIN_HOST = 'login.fake-suite.test'
+
+/** What the kit connects: hosts, OAuth app-only, the organisation as owner. */
+export const fakeIntegration = defineIntegration({
+  id: 'fake',
+  title: 'Fake Suite',
+  description: 'A vendor that exists only in this test file.',
+  hosts: [FAKE_API_HOST, FAKE_LOGIN_HOST],
+  auth: [
+    oauth2Auth({
+      authorizeUrl: `https://${FAKE_LOGIN_HOST}/authorize`,
+      tokenUrl: `https://${FAKE_LOGIN_HOST}/token`,
+      scopes: ['Everything.Read'],
+      pkce: true,
+      flows: ['client_credentials'],
+      clientCredentialsScope: 'Everything.Read/.default',
+    }),
+  ],
+  ownership: 'org',
+})
+
+/**
+ * What the fake vendor answers, for `fakeVendor({ hosts: FAKE_HOSTS, routes: FAKE_ROUTES })` of
+ * `@rocketflare/kit-testkit/integrations` (built in the test file, so this module, which an app
+ * may import, never loads the test kit): pinned to the hosts, every call recorded with whom it ran as.
+ */
+export const FAKE_HOSTS = [FAKE_API_HOST, FAKE_LOGIN_HOST] as const
+export const FAKE_ROUTES = {
+  '/ping': { ok: true },
+  '/token': { access_token: 'fresh-token', token_type: 'Bearer', expires_in: 3600 },
+}
+
+/** One call through the kit's client, so a source's work is visible to the vendor like a real one's. */
+async function call(client: IntegrationClient): Promise<void> {
+  const res = await client.fetch(`https://${FAKE_API_HOST}/ping`)
+  if (!res.ok) throw new Error(`the fake vendor answered ${res.status}`)
+}
+
 /** What the fake answers next. Tests mutate it; `beforeEach` resets it. */
 export const script = {
-  mints: 0,
   /** Thrown by the NEXT source call, then cleared. */
   failNext: null as Error | null,
   users: new Map<string | null, SyncPage<DirectoryUserItem>>(),
@@ -57,44 +102,14 @@ export const fakeProvider: ConnectorProvider = {
   id: 'fake',
   label: 'Fake Suite',
   description: 'A vendor that exists only in this test file.',
-  docsUrl: null,
-  adminSteps: ['Press connect.'],
-  operatorSteps: ['None.'],
-  permissions: [{ scope: 'Everything.Read', reason: 'tests' }],
-  supportsByo: true,
-  tokenPerSubject: false,
-  operatorCredentials: () => ({ clientId: 'operator-client', clientSecret: 'operator-secret' }),
-  consentUrl: ({ credentials, redirectUri, state }) =>
-    `https://consent.example.test/?client_id=${credentials.clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`,
-  completeConsent: ({ query, continuation }) => {
-    if (query.get('ok') !== '1') throw new ConsentError('Cancelled', 'consent_not_granted')
-    if (query.get('twoStep') === '1' && !continuation) {
-      return {
-        continueAt: state => `https://signin.example.test/?state=${state}`,
-        continuation: { claimed: query.get('tenant') ?? EXTERNAL_TENANT },
-      }
-    }
-    return {
-      externalTenantId: continuation?.claimed ?? query.get('tenant') ?? EXTERNAL_TENANT,
-      displayName: 'Contoso',
-    }
-  },
-  mintToken: async () => {
-    script.mints++
-    return {
-      accessToken: `token-${script.mints}`,
-      expiresAt: new Date(Date.now() + 3_600_000),
-      scopes: ['Everything.Read'],
-    }
-  },
   directory: {
     users: async (ctx, cursor) => {
-      await ctx.token()
+      await call(ctx.client)
       takeFailure()
       return script.users.get(cursor) ?? empty('users-delta-idle')
     },
     groups: async (ctx, cursor) => {
-      await ctx.token()
+      await call(ctx.client)
       takeFailure()
       if (cursor === null) {
         return {
@@ -119,7 +134,7 @@ export const fakeProvider: ConnectorProvider = {
     windowDays: { past: 30, future: 90 },
     maxChainDays: 7,
     events: async (ctx, cursor) => {
-      await ctx.token()
+      await call(ctx.client)
       takeFailure()
       const answer = script.events.get(ctx.subject.externalId)
       return answer ? answer(cursor) : empty(`events-${ctx.subject.externalId}`)

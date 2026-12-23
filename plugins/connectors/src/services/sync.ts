@@ -3,7 +3,7 @@
  *
  * The shape of one run:
  *
- *   load cursor + connection + installation (tenant from the payload) → skip unless active
+ *   load cursor + kit connection + installation (tenant from the payload) → skip unless it may sync
  *   → CLAIM the cursor (one conditional UPDATE; a second job for it acks and leaves)
  *   → start a FULL pass if there is no cursor, or the provider says the chain is too old
  *   → page: provider turns cursor → items; `apply*` upserts them; the cursor is saved after EVERY
@@ -15,21 +15,21 @@
  *
  * - `CursorExpiredError` → reset for a full pass and continue now (not a failure).
  * - `RetryLaterError`    → release, re-enqueue after `Retry-After`, ack (throttling is normal).
- * - `ConnectorAuthError` → installation `error`, ack (retrying cannot fix a revoked consent).
+ * - `ConnectorAuthError` → recorded on the cursor, ack (retrying cannot fix a revoked consent or a
+ *   connection that needs reconnecting; the kit has already flagged it for an admin).
  * - anything else        → record on the cursor, release, THROW so the queue retries with backoff.
  */
 
+import { IntegrationError, NotConnectedError } from '@rocketflare/kit-sdk/integrations'
 import type { JobCtx, JobInput } from '@rocketflare/kit-sdk/jobs'
 import type { Database, PluginLogger } from '@rocketflare/kit-sdk/types'
-import { and, eq, isNull, lt, or, sql } from 'drizzle-orm'
+import { and, eq, isNull, lt, or } from 'drizzle-orm'
 import { CONNECTORS_SYNC_JOB } from '../contracts/index'
 import {
   ConnectorAuthError,
   type ConnectorProvider,
   CursorExpiredError,
   connectorProvider,
-  type FetchLike,
-  type ProvidersCtx,
   RetryLaterError,
   type SourceCtx,
   type SubjectView,
@@ -37,18 +37,13 @@ import {
 } from '../providers'
 import {
   CONNECTORS_ORGANISATION_SUBJECT,
-  type ConnectorsConnectionRow,
-  type ConnectorsInstallationRow,
   type ConnectorsSyncCursorRow,
-  connectorsConnections,
   connectorsDirectoryUsers,
-  connectorsInstallations,
   connectorsSyncCursors,
 } from '../schema'
 import { applyEvents, applyGroups, applyUsers, sweepEvents, sweepGroups, sweepUsers } from './apply'
-import { markInstallationError, organisationConnection, toInstallationView } from './installations'
-import { reconcileInstallation } from './reconcile'
-import { accessToken } from './tokens'
+import { type LoadedConnection, loadConnection, SYNCABLE_STATES, toConnectionView } from './kit'
+import { reconcileConnection } from './reconcile'
 
 /** Pages one job may take before it hands over to a continuation (keeps a message well inside limits). */
 export const MAX_PAGES_PER_JOB = 10
@@ -60,12 +55,8 @@ const MIN_RETRY_SECONDS = 5
 const MAX_RETRY_SECONDS = 12 * 60 * 60
 
 export interface SyncDeps {
-  fetch: FetchLike
   now?: () => Date
 }
-
-/** Unbound `fetch` throws "Illegal invocation" on Workers once it is called as a method. */
-export const defaultSyncDeps: SyncDeps = { fetch: (input, init) => fetch(input, init) }
 
 export type SyncOutcome =
   | { kind: 'skipped'; reason: string }
@@ -77,41 +68,33 @@ export type SyncOutcome =
 
 interface Loaded {
   cursor: ConnectorsSyncCursorRow
-  connection: ConnectorsConnectionRow
-  installation: ConnectorsInstallationRow
+  loaded: LoadedConnection
   provider: ConnectorProvider
 }
 
 async function load(
-  ctx: ProvidersCtx & { db: Database },
+  ctx: Pick<JobCtx, 'db' | 'units'>,
   tenantId: string,
   cursorId: string
 ): Promise<Loaded | string> {
   const { db } = ctx
-  const [row] = await db
-    .select({
-      cursor: connectorsSyncCursors,
-      connection: connectorsConnections,
-      installation: connectorsInstallations,
-    })
+  const [cursor] = await db
+    .select()
     .from(connectorsSyncCursors)
-    .innerJoin(
-      connectorsConnections,
-      eq(connectorsConnections.id, connectorsSyncCursors.connectionId)
-    )
-    .innerJoin(
-      connectorsInstallations,
-      eq(connectorsInstallations.id, connectorsConnections.installationId)
-    )
     .where(
       and(eq(connectorsSyncCursors.id, cursorId), eq(connectorsSyncCursors.tenantId, tenantId))
     )
     .limit(1)
-  if (!row) return 'cursor not found (disconnected since the job was enqueued)'
-  if (row.installation.status !== 'active') return `installation is ${row.installation.status}`
-  const provider = connectorProvider(ctx, row.installation.provider)
-  if (!provider) return `no installed plugin provides "${row.installation.provider}"`
-  return { ...row, provider }
+  if (!cursor?.integrationConnectionId) {
+    return 'cursor not found (disconnected since the job was enqueued)'
+  }
+  const loaded = await loadConnection(db, tenantId, cursor.integrationConnectionId)
+  if (!loaded) return 'connection not found (removed since the job was enqueued)'
+  const state = loaded.connection.state
+  if (!(SYNCABLE_STATES as readonly string[]).includes(state)) return `connection is ${state}`
+  const provider = connectorProvider(ctx, loaded.connection.integrationId)
+  if (!provider) return `no installed plugin provides "${loaded.connection.integrationId}"`
+  return { cursor, loaded, provider }
 }
 
 /** One conditional UPDATE: the claim is ours, or somebody else's and we leave. */
@@ -158,11 +141,9 @@ const release = { claimedUntil: null, claimToken: null } as const
 /** Who a mailbox cursor reads, from its directory row. */
 async function subjectOf(
   db: Database,
-  connection: ConnectorsConnectionRow
-): Promise<(SubjectView & { ownerUserId: string | null }) | null> {
-  if (connection.subject === CONNECTORS_ORGANISATION_SUBJECT || !connection.directoryUserId) {
-    return null
-  }
+  cursor: ConnectorsSyncCursorRow
+): Promise<(SubjectView & { ownerUserId: string | null; directoryUserId: string }) | null> {
+  if (cursor.subject === CONNECTORS_ORGANISATION_SUBJECT || !cursor.directoryUserId) return null
   const [person] = await db
     .select({
       externalId: connectorsDirectoryUsers.externalId,
@@ -172,12 +153,12 @@ async function subjectOf(
     .from(connectorsDirectoryUsers)
     .where(
       and(
-        eq(connectorsDirectoryUsers.id, connection.directoryUserId),
-        eq(connectorsDirectoryUsers.tenantId, connection.tenantId)
+        eq(connectorsDirectoryUsers.id, cursor.directoryUserId),
+        eq(connectorsDirectoryUsers.tenantId, cursor.tenantId)
       )
     )
     .limit(1)
-  return person ?? null
+  return person ? { ...person, directoryUserId: cursor.directoryUserId } : null
 }
 
 function daysAgo(now: Date, days: number): Date {
@@ -189,15 +170,16 @@ function daysAgo(now: Date, days: number): Date {
  * an UNEXPECTED failure throws, and that throw is the queue's cue to retry.
  */
 export async function runSync(
-  ctx: Pick<JobCtx, 'db' | 'config' | 'logger' | 'enqueue' | 'units'>,
+  ctx: Pick<JobCtx, 'db' | 'config' | 'logger' | 'enqueue' | 'units' | 'integrations'>,
   payload: { tenantId: string; cursorId: string },
-  deps: SyncDeps = defaultSyncDeps
+  deps: SyncDeps = {}
 ): Promise<SyncOutcome> {
-  const { db, config, logger } = ctx
+  const { db, logger } = ctx
   const now = deps.now?.() ?? new Date()
   const loaded = await load(ctx, payload.tenantId, payload.cursorId)
   if (typeof loaded === 'string') return { kind: 'skipped', reason: loaded }
-  const { connection, installation, provider } = loaded
+  const { provider } = loaded
+  const { connection } = loaded.loaded
   let cursor = loaded.cursor
 
   const token = await claim(db, cursor, now)
@@ -213,7 +195,7 @@ export async function runSync(
     )
 
   try {
-    const subject = await subjectOf(db, connection)
+    const subject = await subjectOf(db, cursor)
     const resource = cursor.resource
     if (resource === 'calendar' && (!provider.calendar || !subject)) {
       await saveCursor(db, cursor, token, release)
@@ -238,33 +220,21 @@ export async function runSync(
       cursor = { ...cursor, ...patch }
     }
 
-    const cacheOn = provider.tokenPerSubject
-      ? connection
-      : ((await organisationConnection(db, connection.tenantId, installation.id)) ?? connection)
-    const sourceCtx: SourceCtx = {
-      installation: toInstallationView(installation),
-      token: () =>
-        accessToken(
-          db,
-          config,
-          {
-            provider,
-            installation,
-            cacheOn,
-            subject: provider.tokenPerSubject ? subject : null,
-          },
-          deps.fetch
-        ),
-      fetch: deps.fetch,
-      logger,
-    }
+    // The kit's client: host-pinned, the credential attached and refreshed, throttling honoured.
+    // Who acts is the job's own (the organisation's connection, never a person's).
+    const client = await ctx.integrations.client({
+      tenantId: connection.tenantId,
+      integration: provider.id,
+      connectionId: connection.id,
+    })
+    const sourceCtx: SourceCtx = { connection: toConnectionView(loaded.loaded), client, logger }
     const window = {
       start: daysAgo(cursor.fullSyncAt ?? now, provider.calendar?.windowDays.past ?? 0),
       end: daysAgo(cursor.fullSyncAt ?? now, -(provider.calendar?.windowDays.future ?? 0)),
     }
     const scope = {
       tenantId: connection.tenantId,
-      installationId: installation.id,
+      connectionId: connection.id,
       generation: cursor.generation,
     }
 
@@ -286,6 +256,8 @@ export async function runSync(
           {
             tenantId: connection.tenantId,
             connectionId: connection.id,
+            subject: subject.externalId,
+            directoryUserId: subject.directoryUserId,
             ownerUserId: subject.ownerUserId,
             generation: cursor.generation,
           },
@@ -303,7 +275,7 @@ export async function runSync(
           if (resource === 'users') await sweepUsers(db, scope)
           if (resource === 'groups') await sweepGroups(db, scope)
           if (resource === 'calendar') {
-            await sweepEvents(db, { ...scope, connectionId: connection.id })
+            await sweepEvents(db, { ...scope, subject: cursor.subject })
           }
         }
         await saveCursor(db, cursor, token, {
@@ -317,10 +289,10 @@ export async function runSync(
           ...release,
         })
         if (resource === 'users') {
-          const { newCursorIds } = await reconcileInstallation(
+          const { newCursorIds } = await reconcileConnection(
             db,
             connection.tenantId,
-            installation.id,
+            connection.id,
             provider
           )
           await enqueueCursors(ctx, connection.tenantId, newCursorIds)
@@ -338,7 +310,7 @@ export async function runSync(
     await continuation()
     return { kind: 'continued', items, pages: MAX_PAGES_PER_JOB }
   } catch (err) {
-    return handleFailure(db, logger, cursor, token, installation, err, continuation)
+    return handleFailure(db, logger, cursor, token, err, continuation)
   }
 }
 
@@ -347,7 +319,6 @@ async function handleFailure(
   logger: PluginLogger,
   cursor: ConnectorsSyncCursorRow,
   token: string,
-  installation: ConnectorsInstallationRow,
   err: unknown,
   continuation: (delaySeconds?: number) => Promise<unknown>
 ): Promise<SyncOutcome> {
@@ -355,6 +326,16 @@ async function handleFailure(
     await saveCursor(db, cursor, token, { cursor: null, inProgress: false, ...release })
     await continuation()
     return { kind: 'reset' }
+  }
+  // The kit's client says what it cannot fix: a credential that needs the person, a throttle.
+  if (err instanceof IntegrationError && err.code === 'rate_limited') {
+    err = new RetryLaterError(err.extra.retryAfterSeconds ?? MIN_RETRY_SECONDS, err.message)
+  } else if (
+    err instanceof NotConnectedError ||
+    (err instanceof IntegrationError &&
+      (err.code === 'needs_reconnect' || err.code === 'token_refused'))
+  ) {
+    err = new ConnectorAuthError(err.message, err.code)
   }
   if (err instanceof RetryLaterError) {
     const retryAfterSeconds = Math.min(
@@ -367,9 +348,11 @@ async function handleFailure(
   }
   const message = redact(err instanceof Error ? err.message : String(err))
   if (err instanceof ConnectorAuthError) {
-    await markInstallationError(db, cursor.tenantId, installation.id, message)
     await saveCursor(db, cursor, token, { lastError: message, lastErrorAt: new Date(), ...release })
-    logger.warn({ installationId: installation.id, code: err.code }, 'connectors.sync: auth failed')
+    logger.warn(
+      { connectionId: cursor.integrationConnectionId, code: err.code },
+      'connectors.sync: auth failed'
+    )
     return { kind: 'auth_failed', message }
   }
   await saveCursor(db, cursor, token, { lastError: message, lastErrorAt: new Date(), ...release })
@@ -398,28 +381,4 @@ export async function enqueueCursors(
   }))
   if (ctx.enqueueMany) await ctx.enqueueMany(jobs)
   else for (const job of jobs) await ctx.enqueue(job)
-}
-
-/** Every cursor of an installation (optionally one resource) — what "Sync now" enqueues. */
-export async function installationCursorIds(
-  db: Database,
-  tenantId: string,
-  installationId: string,
-  resource?: string
-): Promise<string[]> {
-  const rows = await db
-    .select({ id: connectorsSyncCursors.id })
-    .from(connectorsSyncCursors)
-    .innerJoin(
-      connectorsConnections,
-      eq(connectorsConnections.id, connectorsSyncCursors.connectionId)
-    )
-    .where(
-      and(
-        eq(connectorsSyncCursors.tenantId, tenantId),
-        eq(connectorsConnections.installationId, installationId),
-        resource ? eq(connectorsSyncCursors.resource, resource) : sql`true`
-      )
-    )
-  return rows.map(r => r.id)
 }

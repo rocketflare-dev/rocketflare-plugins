@@ -12,11 +12,8 @@ import { withRoutes } from '@rocketflare/kit-sdk/assembly'
 import { requireFeature } from '@rocketflare/kit-sdk/auth'
 import { CONNECTORS_FLAG } from '@rocketflare/plugin-connectors/contracts'
 import { connectorsEngine } from '@rocketflare/plugin-connectors/server'
-import { connectorsHooksRouter } from './api/hooks'
 import { connectorsRouter } from './api/routes'
 
 export const connectorsServer = withRoutes(connectorsEngine, {
   mounts: [['/api/connectors', connectorsRouter, requireFeature(CONNECTORS_FLAG)]],
-  /** `/api/hooks/<id>` is the only prefix a public mount may take — the kit's config test says so. */
-  publicMounts: [['/api/hooks/connectors', connectorsHooksRouter]],
 })

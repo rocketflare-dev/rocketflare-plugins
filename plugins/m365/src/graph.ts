@@ -1,29 +1,45 @@
 /**
- * The Microsoft Graph and Entra token calls, with Microsoft's failure modes mapped onto the
- * engine's three instructions (see `connectors`' `services/sync.ts`):
+ * The Microsoft Graph calls, with Microsoft's failure modes mapped onto the sync engine's three
+ * instructions (see `connectors`' `services/sync.ts`):
  *
- * - **throttled** — 429, 503, 504, with `Retry-After` when Graph sends one → `RetryLaterError`.
- *   Every request also says `x-ms-throttle-priority: low`: this is background sync, and Graph
- *   sheds low-priority traffic first rather than a user-facing app's.
+ * - **throttled** — 429, 503, 504, with `Retry-After` when Graph sends one → `RetryLaterError`. The
+ *   kit's client already waits out a short `429` and fails a long one as `rate_limited`, which is
+ *   mapped the same way. Every request also says `x-ms-throttle-priority: low`: this is background
+ *   sync, and Graph sheds low-priority traffic first rather than a user-facing app's.
  * - **cursor gone** — 410 Gone, or a `syncStateNotFound` / `resyncRequired` error on a delta link
  *   → `CursorExpiredError`, and the engine starts a full pass.
- * - **the app is refused** — the token endpoint says the client is unknown in that tenant (consent
- *   revoked), the secret is invalid or expired, or the tenant is gone; Graph answers 401/403 to a
- *   directory read → `ConnectorAuthError`, and the installation goes to `error` for an admin.
+ * - **the app is refused** — Graph answers 401/403 to a directory read → `ConnectorAuthError`, and
+ *   the connection shows as needing attention. (A token endpoint that refuses the app is the kit's:
+ *   it moves the connection to `needs_reconnect` or `error` itself.)
  *
- * Page links come back from Graph as absolute URLs and are stored as cursors. **A bearer token is
- * only ever sent to `graph.microsoft.com`**: a cursor naming any other host is refused, so a row
- * edited by hand (or a poisoned response) cannot exfiltrate the tenant-wide token.
+ * **No token is held here.** Every call goes through the kit's client (`client.fetch`), which pins
+ * the host to `hosts`, attaches the credential, refreshes it under a claim row and drops it on a
+ * redirect elsewhere. Page links come back from Graph as absolute URLs and are stored as cursors;
+ * a cursor naming any other host is refused here too, so a row edited by hand cannot make a sync
+ * read from elsewhere.
  */
-
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
 import {
   ConnectorAuthError,
-  ConsentError,
   CursorExpiredError,
-  type FetchLike,
   RetryLaterError,
 } from '@rocketflare/plugin-connectors/server'
 import { createLocalJWKSet, type JSONWebKeySet, jwtVerify } from 'jose'
+
+/** A `fetch`, for the consent proof's calls (the kit's hook is handed one pinned to the integration's hosts). */
+export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
+
+/** The consent did not hold: cancelled, not granted, or the evidence does not add up. */
+export class ConsentError extends Error {
+  constructor(
+    message: string,
+    readonly code = 'consent_not_granted'
+  ) {
+    super(message)
+    this.name = 'ConsentError'
+  }
+}
 
 export const GRAPH_ORIGIN = 'https://graph.microsoft.com'
 export const LOGIN_ORIGIN = 'https://login.microsoftonline.com'
@@ -39,17 +55,6 @@ const CURSOR_GONE_CODES = new Set([
   'ResyncRequired',
   'SyncStateInvalid',
 ])
-
-/** AADSTS codes that mean the APP is refused in that tenant, not that the request was bad. */
-const APP_REFUSED = [
-  'AADSTS700016', // application not found in the directory — consent revoked, or never granted
-  'AADSTS7000215', // invalid client secret
-  'AADSTS7000222', // client secret expired
-  'AADSTS7000229', // the tenant has no service principal for the app — consent never completed
-  'AADSTS65001', // consent not granted
-  'AADSTS90002', // tenant not found
-  'AADSTS500011', // resource principal not found in the tenant
-]
 
 interface GraphError {
   error?: { code?: string; message?: string }
@@ -90,21 +95,31 @@ export type GraphAccess = 'directory' | 'mailbox'
  * installation down, so it is an ordinary failure recorded on that one cursor.
  */
 export async function graphGet<T>(
-  fetch: FetchLike,
-  token: string,
+  client: Pick<IntegrationClient, 'fetch'>,
   pathOrLink: string,
   access: GraphAccess,
   headers: Record<string, string> = {}
 ): Promise<T> {
-  const res = await fetch(graphUrl(pathOrLink).toString(), {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-      'x-ms-throttle-priority': 'low',
-      ...headers,
-    },
-  })
+  let res: Response
+  try {
+    res = await client.fetch(graphUrl(pathOrLink).toString(), {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'x-ms-throttle-priority': 'low',
+        ...headers,
+      },
+    })
+  } catch (error) {
+    // The kit's client waited out a short 429 itself; one longer than its cap comes back as this.
+    if (error instanceof IntegrationError && error.code === 'rate_limited') {
+      throw new RetryLaterError(
+        error.extra.retryAfterSeconds ?? DEFAULT_RETRY_SECONDS,
+        'Microsoft Graph throttled the request (429)'
+      )
+    }
+    throw error
+  }
   if (res.ok) return (await res.json()) as T
   if (res.status === 429 || res.status === 503 || res.status === 504) {
     throw new RetryLaterError(
@@ -127,51 +142,6 @@ export async function graphGet<T>(
     )
   }
   throw new Error(`Microsoft Graph request failed (${detail})`)
-}
-
-export interface TokenResponse {
-  access_token: string
-  expires_in: number
-}
-
-/**
- * The client-credentials grant against ONE customer tenant: an app-only token for everything the
- * admin consented to, for about an hour. No refresh token exists in this flow — the engine simply
- * mints another before this one runs out.
- */
-export async function clientCredentialsToken(
-  fetch: FetchLike,
-  input: { tenant: string; clientId: string; clientSecret: string }
-): Promise<TokenResponse> {
-  const res = await fetch(`${LOGIN_ORIGIN}/${encodeURIComponent(input.tenant)}/oauth2/v2.0/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-    body: new URLSearchParams({
-      client_id: input.clientId,
-      client_secret: input.clientSecret,
-      scope: GRAPH_DEFAULT_SCOPE,
-      grant_type: 'client_credentials',
-    }).toString(),
-  })
-  if (res.ok) return (await res.json()) as TokenResponse
-  if (res.status === 429 || res.status >= 500) {
-    throw new RetryLaterError(retryAfter(res), `Microsoft Entra is unavailable (${res.status})`)
-  }
-  let body: { error?: string; error_description?: string; error_codes?: number[] } = {}
-  try {
-    body = (await res.json()) as typeof body
-  } catch {}
-  const description = body.error_description ?? ''
-  // Only the first line: the rest is a trace id and a timestamp, noise in a status view.
-  const summary = description.split(/\r?\n/)[0]?.trim() || body.error || String(res.status)
-  if (
-    body.error === 'invalid_client' ||
-    body.error === 'unauthorized_client' ||
-    APP_REFUSED.some(code => description.includes(code))
-  ) {
-    throw new ConnectorAuthError(`Microsoft Entra refused the app: ${summary}`, 'm365_app_refused')
-  }
-  throw new Error(`Microsoft Entra token request failed: ${summary}`)
 }
 
 /** The Entra roles able to grant a tenant-wide application permission. */

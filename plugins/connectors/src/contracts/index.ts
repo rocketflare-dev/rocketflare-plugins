@@ -5,10 +5,12 @@
  * This is NOT login. The kit's arctic providers sign ONE person in with `openid email profile`;
  * a connection is an ADMIN granting the app access to the organisation's directory and calendars,
  * through an app the deployment's operator registered once (an Entra multi-tenant app, a Google
- * service account with domain-wide delegation). This plugin owns everything provider-neutral —
- * installations, connections, sync cursors, the synced rows, the routes, the Settings tab — and a
- * PROVIDER plugin (`m365`, later `google-workspace`) contributes one `ConnectorProvider` through
- * `extensions`. Installing this plugin alone gives an empty Connections tab; that is correct.
+ * service account with domain-wide delegation). The CONNECTION is the kit's (`kit:integrations`,
+ * Settings → Integrations: the consent, the credentials, their refresh, the health). This plugin
+ * owns what is synced through it — sync cursors, the synced rows, the routes — and a PROVIDER
+ * plugin (`m365`, later `google-workspace`) declares its integration and contributes one
+ * `ConnectorProvider` through `extensions`. Installing this plugin alone syncs nothing; that is
+ * correct.
  *
  * **Everything it keys carries the plugin's id**: tables `connectors_*`, the job
  * `connectors.sync`, `/api/connectors` and `/api/hooks/connectors`, query-key roots
@@ -17,6 +19,7 @@
  * **This module never imports a composer at runtime** — see the kit's `plugins/CLAUDE.md`.
  */
 
+import { integrationConnectionStateSchema } from '@rocketflare/kit-contracts/integrations'
 import type { FeatureDefinition } from '@rocketflare/kit-contracts/plugins/api'
 import { paginatedResponse, paginationQuerySchema } from '@rocketflare/kit-contracts/plugins/api'
 import type { SharedPlugin } from '@rocketflare/kit-contracts/plugins/types'
@@ -52,7 +55,7 @@ export function connectorExtensions(contribution: {
 }
 
 /** Query-key roots, and the `entity.changed` entities the server nudges. */
-export const CONNECTORS_INSTALLATIONS_ENTITY = 'connectors:installations'
+export const CONNECTORS_CONNECTIONS_ENTITY = 'connectors:connections'
 export const CONNECTORS_EVENTS_ENTITY = 'connectors:events'
 
 // ---- Vocabulary ---------------------------------------------------------------------------------
@@ -66,18 +69,6 @@ export const CONNECTOR_RESOURCES = ['users', 'groups', 'calendar'] as const
 export const connectorResourceSchema = z.enum(CONNECTOR_RESOURCES)
 export type ConnectorResource = z.infer<typeof connectorResourceSchema>
 
-export const INSTALLATION_STATUSES = ['pending', 'active', 'error'] as const
-export type InstallationStatus = (typeof INSTALLATION_STATUSES)[number]
-
-/**
- * `operator` — the deployment's own registered app (the default). `byo` — the organisation
- * registered its own app and pastes its credentials here; for regulated tenants, and the way round
- * Google's verification for an Internal app.
- */
-export const APP_MODES = ['operator', 'byo'] as const
-export const appModeSchema = z.enum(APP_MODES)
-export type AppMode = z.infer<typeof appModeSchema>
-
 /** Provider ids are plugin-contributed, so the contract is a shape, not an enum. */
 export const connectorProviderIdSchema = z
   .string()
@@ -85,42 +76,6 @@ export const connectorProviderIdSchema = z
   .max(40)
 
 // ---- Contracts ----------------------------------------------------------------------------------
-
-/** What a provider tells the Connections tab about itself — pure data, from the registry. */
-export const connectorProviderInfoSchema = z.object({
-  id: connectorProviderIdSchema,
-  label: z.string(),
-  description: z.string(),
-  /** Whether this deployment's operator has configured its app (the `*_CLIENT_ID` secrets). */
-  operatorConfigured: z.boolean(),
-  supportsByo: z.boolean(),
-  resources: z.array(connectorResourceSchema),
-  /** Numbered steps for the organisation's admin: the consent they give. */
-  adminSteps: z.array(z.string()),
-  /**
-   * Numbered steps for the platform OPERATOR who registers the deployment's app. EMPTY unless the
-   * reader is a global admin: a tenant admin cannot act on them (they need the deployment's
-   * secrets), so showing them only reads as "this is your job".
-   */
-  operatorSteps: z.array(z.string()),
-  /** The permissions the admin is asked to consent to, and why each is needed. */
-  permissions: z.array(z.object({ scope: z.string(), reason: z.string() })),
-  docsUrl: z.string().url().nullable(),
-  /**
-   * This deployment's consent callback for the provider — what an app registration (the
-   * operator's, or an organisation's own) must list as its redirect URI. A public URL, not a
-   * secret, and the one value nobody registering an app can guess.
-   */
-  redirectUri: z.string().url(),
-})
-export type ConnectorProviderInfo = z.infer<typeof connectorProviderInfoSchema>
-
-export const connectorProviderListResponseSchema = z.object({
-  items: z.array(connectorProviderInfoSchema),
-  /** Who is reading: a platform operator (global admin) is shown the deployment's setup. */
-  viewer: z.object({ isOperator: z.boolean() }),
-})
-export type ConnectorProviderListResponse = z.infer<typeof connectorProviderListResponseSchema>
 
 /** One cursor's progress, as the status view shows it. */
 export const syncCursorStatusSchema = z.object({
@@ -135,19 +90,24 @@ export const syncCursorStatusSchema = z.object({
 })
 export type SyncCursorStatus = z.infer<typeof syncCursorStatusSchema>
 
-/** An installation, as every consumer sees it. Credentials are `hasCredential`, never a value. */
-export const connectorInstallationSchema = z.object({
+/**
+ * A kit connection, as the sync sees it: the organisation's connection to one provider and what has
+ * been synced through it. `state` is the kit's (`healthy`, `degraded`, `error`, `needs_reconnect`,
+ * `disconnected`); connecting, reconnecting and removing happen in Settings → Integrations.
+ * Credentials never appear.
+ */
+export const connectorConnectionSchema = z.object({
+  /** The kit connection's id. */
   id: z.string().uuid(),
   provider: connectorProviderIdSchema,
-  status: z.enum(INSTALLATION_STATUSES),
-  appMode: appModeSchema,
-  hasCredential: z.boolean(),
+  label: z.string(),
+  state: integrationConnectionStateSchema,
   /** The Entra tenant id / Google customer id the admin connected. */
   externalTenantId: z.string().nullable(),
-  displayName: z.string().nullable(),
+  /** What the vendor says it granted, read back from the last token. */
   grantedScopes: z.array(z.string()),
-  installedAt: z.coerce.date().nullable(),
-  lastError: z.string().nullable(),
+  /** The kit's plain words for the last problem, when there is one. */
+  problem: z.string().nullable(),
   counts: z.object({
     users: z.number().int(),
     matchedUsers: z.number().int(),
@@ -159,45 +119,19 @@ export const connectorInstallationSchema = z.object({
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 })
-export type ConnectorInstallation = z.infer<typeof connectorInstallationSchema>
+export type ConnectorConnection = z.infer<typeof connectorConnectionSchema>
 
-export const connectorInstallationListResponseSchema = z.object({
-  items: z.array(connectorInstallationSchema),
+export const connectorConnectionListResponseSchema = z.object({
+  items: z.array(connectorConnectionSchema),
 })
 
-const SECRET_MAX = 1_000
-
-/**
- * `POST /api/connectors/installations` — start (or restart) the consent round trip. `byo` needs
- * the organisation's own client id and secret; `operator` needs nothing but the provider.
- */
-export const startInstallationRequestSchema = z
-  .object({
-    provider: connectorProviderIdSchema,
-    appMode: appModeSchema.default('operator'),
-    clientId: z.string().trim().min(1).max(200).optional(),
-    clientSecret: z.string().trim().min(1).max(SECRET_MAX).optional(),
-  })
-  .refine(b => b.appMode === 'operator' || (b.clientId && b.clientSecret), {
-    message: 'A bring-your-own app needs its client id and secret',
-    path: ['clientId'],
-  })
-export type StartInstallationRequest = z.infer<typeof startInstallationRequestSchema>
-
-/** Where the browser goes next: the provider's admin-consent page. */
-export const startInstallationResponseSchema = z.object({
-  installationId: z.string().uuid(),
-  consentUrl: z.string().url(),
-})
-export type StartInstallationResponse = z.infer<typeof startInstallationResponseSchema>
-
-export const syncInstallationRequestSchema = z.object({
+export const syncConnectionRequestSchema = z.object({
   resource: connectorResourceSchema.optional(),
 })
-export type SyncInstallationRequest = z.infer<typeof syncInstallationRequestSchema>
+export type SyncConnectionRequest = z.infer<typeof syncConnectionRequestSchema>
 
-export const syncInstallationResponseSchema = z.object({ queued: z.number().int() })
-export type SyncInstallationResponse = z.infer<typeof syncInstallationResponseSchema>
+export const syncConnectionResponseSchema = z.object({ queued: z.number().int() })
+export type SyncConnectionResponse = z.infer<typeof syncConnectionResponseSchema>
 
 /** A directory person, as an admin sees the synced list. */
 export const directoryUserSchema = z.object({
@@ -213,7 +147,8 @@ export const directoryUserSchema = z.object({
 export type DirectoryUser = z.infer<typeof directoryUserSchema>
 
 export const directoryUserListQuerySchema = paginationQuerySchema.extend({
-  installationId: z.string().uuid(),
+  /** The kit connection whose synced people to list. */
+  connectionId: z.string().uuid(),
 })
 export const directoryUserListResponseSchema = paginatedResponse(directoryUserSchema)
 export type DirectoryUserListResponse = z.infer<typeof directoryUserListResponseSchema>
@@ -271,11 +206,24 @@ export const calendarEventListResponseSchema = z.object({
 })
 export type CalendarEventListResponse = z.infer<typeof calendarEventListResponseSchema>
 
-/** The job's payload. Ids only — the handler re-reads everything, including the installation. */
-export const connectorsSyncPayloadSchema = z.object({
-  tenantId: z.string().uuid(),
-  cursorId: z.string().uuid(),
-})
+/**
+ * The job's payload. Ids only — the handler re-reads everything, including the connection. One
+ * `cursorId` advances that cursor; one `connectionId` is the first sync `onConnected` starts: it
+ * makes the connection's cursors and enqueues one job for each. A `connectionId` with a `resource`
+ * is a provider's change notice: advance that connection's cursor for the resource now (for
+ * `calendar`, the mailbox named by `mailbox`), not at the next hourly tick. The notice variant
+ * comes first so a plain `connectionId` payload is not read as one.
+ */
+export const connectorsSyncPayloadSchema = z.union([
+  z.object({
+    tenantId: z.string().uuid(),
+    connectionId: z.string().uuid(),
+    resource: connectorResourceSchema,
+    mailbox: z.string().min(1).max(200).optional(),
+  }),
+  z.object({ tenantId: z.string().uuid(), cursorId: z.string().uuid() }),
+  z.object({ tenantId: z.string().uuid(), connectionId: z.string().uuid() }),
+])
 export type ConnectorsSyncPayload = z.infer<typeof connectorsSyncPayloadSchema>
 
 // ---- The plugin ---------------------------------------------------------------------------------
@@ -283,15 +231,15 @@ export type ConnectorsSyncPayload = z.infer<typeof connectorsSyncPayloadSchema>
 export const connectorsShared = {
   id: CONNECTORS_ID,
   label: 'Connectors',
-  version: '3.1.0',
+  version: '5.0.0',
   subjects: [CONNECTOR_SUBJECT],
   jobs: [z.object({ type: z.literal(CONNECTORS_SYNC_JOB), payload: connectorsSyncPayloadSchema })],
   features: {
     [CONNECTORS_FLAG]: {
       label: 'Connectors',
       description:
-        'Organisation connections to Microsoft 365 / Google Workspace: directory and calendar ' +
-        'sync. Off stops the sync cron for the tenant and hides the Connections surfaces.',
+        'Directory and calendar sync from the organisation’s Microsoft 365 / Google Workspace ' +
+        'connection (Settings → Integrations). Off stops the sync cron for the tenant and hides My calendar.',
       defaultState: 'on',
       defaultRolloutUnit: 'tenant',
       environmentGated: false,

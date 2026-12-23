@@ -3,10 +3,10 @@
   "id": "connectors",
   "label": "Connectors",
   "description": "Organisation-level connections to your customers' workplace tools: an admin connects once, and the directory and members' calendars sync into your app.",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "package": "@rocketflare/plugin-connectors",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.15.0 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/connectors/api/**",
@@ -31,14 +31,22 @@
   "uses": {
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
     "@rocketflare/kit-sdk/auth": ["requireFeature"],
-    "@rocketflare/kit-sdk/db": ["allTables", "isUniqueViolation", "transaction"],
-    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/db": ["allTables", "rows"],
+    "@rocketflare/kit-sdk/emit": ["EventCtx"],
     "@rocketflare/kit-sdk/http": [
       "createRouter",
       "pageWindow",
       "requestCtx",
       "RequestCtx",
       "validate"
+    ],
+    "@rocketflare/kit-sdk/integrations": [
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationConnectedContext",
+      "IntegrationError",
+      "NotConnectedError",
+      "oauth2Auth"
     ],
     "@rocketflare/kit-sdk/jobs": [
       "jobCtx",
@@ -49,8 +57,9 @@
       "TenantCronCtx"
     ],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
-    "@rocketflare/kit-sdk/public": ["memberCan", "publicCtx", "PublicCtx"],
     "@rocketflare/kit-sdk/schema-symbols": [
+      "integrationConnections",
+      "integrationInstallations",
       "tenantIsolation",
       "tenantRef",
       "tenants",
@@ -58,27 +67,20 @@
       "timestamps",
       "users"
     ],
-    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret", "signState", "verifyState"],
+    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret"],
     "@rocketflare/kit-sdk/types": [
       "Database",
       "KitConfig",
       "KitSchema",
-      "PluginConfig",
       "PluginContext",
       "PluginLogger"
     ],
     "@rocketflare/kit-sdk/ui-kit": [
       "api",
-      "ConfirmModal",
       "EmptyStateCard",
       "formatDateTime",
       "LoadingIndicator",
-      "PageHeader",
-      "SectionPanel",
-      "SectionPanelSkeleton",
-      "showToast",
-      "timeAgo",
-      "usePermissions"
+      "PageHeader"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
     "@rocketflare/kit-sdk/units": ["extensions", "extensionSources"],
@@ -105,25 +107,20 @@
       "createTestTenant",
       "createTestUser",
       "json",
-      "jsonResponse",
       "linkUserToTenant",
-      "makeSession",
-      "makeTenant",
-      "makeUser",
-      "renderWithProviders",
       "request",
-      "requestBody",
-      "rulesFor",
       "runCron",
       "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
-      "stubFetch",
       "stubs",
       "waitOnExecutionContext"
     ],
+    "@rocketflare/kit-testkit/integrations": ["connectAs", "ConnectedAs", "fakeVendor"],
     "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+    "@rocketflare/kit-contracts/integrations": ["integrationConnectionStateSchema"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-testkit/fixtures/server-plugins": ["withServerPlugins"]
   },
   "dependencies": {
     "apps/web": {

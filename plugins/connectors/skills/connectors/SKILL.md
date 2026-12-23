@@ -18,7 +18,7 @@ There are two people in this story, and you coach each one differently:
 - **The operator** — whoever runs this deployment (probably the person talking to you). Registers
   ONE multi-tenant Entra app, once, and gives its id and secret to the Worker. Mode 2.
 - **The customer admin** — a Global Administrator (or Privileged Role Administrator) of the
-  organisation being connected. Clicks **Connect Microsoft 365** and accepts. Mode 4.
+  organisation being connected. Opens Settings → Integrations, presses **Connect** on Microsoft 365 and accepts. Mode 4.
 
 In a single-company deployment they are often the same person, in the same tenant. That is fine.
 
@@ -65,14 +65,15 @@ grep -E '^(APP_URL|M365_CLIENT_ID|M365_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' app
 ```
 
 Expect `APP_URL=<set>` (locally `http://localhost:3000`), and `OAUTH_ENCRYPTION_KEY=<set>` — the
-consent state is signed and a BYO secret sealed with it; without it `POST /api/connectors/installations`
-answers 503 `encryption_key_missing`. `M365_*` unset is normal before Mode 2. The `sed` masks the
+kit seals every credential and signs the consent state with it; without it the Connect button in
+Settings → Integrations answers 503 `encryption_key_missing`. The `integrations` feature must also be
+on (`FEATURES_ENABLED`). `M365_*` unset is normal before Mode 2. The `sed` masks the
 values: never print `.dev.vars` raw.
 
 - `m365` missing from `pnpm plugin list` → it is not installed; run `/rf-plugin add
   https://github.com/rocketflare-dev/rocketflare-plugins.git --subdir plugins/connectors`, then
   `--subdir plugins/m365` (connectors first — m365 requires it).
-- The Connections tab then says "No provider is installed" until `m365` is there.
+- Settings → Integrations lists no Microsoft 365 card until `m365` is there.
 
 ## Mode 1 — explain (no changes)
 
@@ -87,8 +88,8 @@ Tell them, briefly:
   every mailbox's calendar in that tenant; the plugin *chooses* to read only members'. If the
   customer needs that enforced by Microsoft, see "Scoping calendar access" in `providers/m365.md`.
 - **Who sees what inside this app**: members see only their own events (My calendar); owners and
-  admins see all synced calendars and the directory (Settings → Connections); `support` sees
-  status only.
+  admins see all synced calendars and the directory, and manage the connection in Settings →
+  Integrations; `support` sees status only.
 - **What it is not (yet)**: no mail, no files, no webhooks (polling hourly), no Google
   Workspace, no per-user "connect my own account" — all designed in `docs/CONNECTORS.md`, not built.
 - **Disconnecting** deletes every synced row here; revoking Microsoft's side is a separate step the
@@ -107,7 +108,7 @@ Goal: one multi-tenant Entra app registration whose id and secret this Worker ho
 2. **Sign in — HUMAN step.** Ask them to run, in their own terminal (it opens a browser):
    `! az login --allow-no-subscriptions --tenant <tenant-id-or-domain>`. Then you confirm with
    `az account show --query "{tenant:tenantId, user:user.name}" -o table`.
-3. **Collect the redirect URIs** — one per environment, each `<APP_URL>/api/hooks/connectors/m365/callback`:
+3. **Collect the redirect URIs** — one per environment, each `<APP_URL>/api/integrations/callback`:
    ```bash
    grep '^APP_URL=' apps/web/.dev.vars                                   # local, e.g. http://localhost:3000
    grep '^APP_URL' apps/web/wrangler.toml apps/web/wrangler.staging.toml # production, staging
@@ -125,9 +126,9 @@ Goal: one multi-tenant Entra app registration whose id and secret this Worker ho
 6. **Diary the expiry.** The CLI default is 1 year (portal maximum 24 months; Microsoft recommends
    under 12). Tell them the date and that expiry shows up as `AADSTS7000222` and an `error`
    installation. Rotation = step 5 again with `--append`, then remove the old secret.
-7. **Verify** — `GET /api/connectors/providers` now reports `operatorConfigured: true` (the
-   Connections tab stops saying the app is not set up; depending on the plugin version, an operator
-   may also see these same steps in a deployment-setup section there). Hand over to Mode 4.
+7. **Verify** — the Microsoft 365 card in Settings → Integrations stops saying the deployment has no
+   app, and its Connect button works. The redirect URI to register is
+   `<APP_URL>/api/integrations/callback`. Hand over to Mode 4.
 
 **Before selling to other organisations:** publisher verification (a blue "verified" badge on the
 consent screen, and the only way some tenants' users can consent to a newer multi-tenant app).
@@ -143,8 +144,8 @@ the `m365` plugin, not something to configure today.
 For an organisation that will not consent to the operator's app (regulated, or policy blocks
 third-party apps). They register their own **multi-tenant** Entra app in their own tenant with the
 same redirect URI and the same three application permissions — `providers/m365.md` → "Bring your
-own app" has the steps for THEIR admin — then in Settings → Connections tick **"Use our
-organisation's own registered app"**, paste the client id and secret, and press Connect. The
+own app" has the steps for THEIR admin — then in Settings → Integrations → Microsoft 365 choose **our own app**, paste the client id and
+secret, and press Connect. The
 secret is sealed with `OAUTH_ENCRYPTION_KEY` and never shown again; to change it, they re-enter
 it. It must be multi-tenant because consent goes through `/organizations` (a single-tenant app
 fails there — see Mode 5). Their secret's expiry is THEIR diary entry.
@@ -154,28 +155,28 @@ fails there — see Mode 5). Their secret's expiry is THEIR diary entry.
 1. **Who** — the customer admin must be a **Global Administrator** or **Privileged Role
    Administrator** of their Microsoft 365 tenant. Application Administrator and Cloud Application
    Administrator **cannot** consent to Microsoft Graph application permissions. In this app they
-   need the owner or admin role (connecting is `manage Connector`).
-2. **Connect** — Settings → Connections → **Connect Microsoft 365**. Microsoft shows the three
-   permissions; they accept. They land back on Settings → Connections with a "Connected. The first
-   sync has started." toast. A red toast names a callback code — Mode 5 table.
-   A link that sits for more than 30 minutes before consent expires (`invalid_state`); press
-   Connect again.
-3. **First sync** — the directory syncs immediately; calendars follow once people are matched to
-   members. Locally the queue runs inside `pnpm dev`, so it is seconds; to not wait for the next
-   hourly tick: `pnpm cli connectors sync`.
+   need the owner or admin role (connecting is the kit's `manage Integration`).
+2. **Connect** — Settings → Integrations → Microsoft 365 → **Connect**. Microsoft shows the three
+   permissions; they accept. They land back on Settings → Integrations with the connection listed. A
+   red notice names what failed — Mode 5 table. A link that sits for more than 30 minutes before
+   consent expires; press Connect again.
+3. **First sync** — connecting queues it (a job makes the cursors and syncs each), so it starts
+   at once; **Sync now** (`pnpm cli connectors sync`) repeats it. The directory syncs first, calendars follow once people are matched
+   to members. Locally the queue runs inside `pnpm dev`, so it is seconds.
 4. **Check** (needs `pnpm cli login --server http://localhost:3001` once, as an owner/admin):
    ```bash
    pnpm cli connectors status          # deployed: rocketflare connectors status
    pnpm cli connectors status --json   # the same, parseable
    ```
-   Expect `m365: active — <tenant>` and counts `people N (M members) · groups … · calendars … ·
+   Expect `m365: healthy — <tenant>` and counts `people N (M members) · groups … · calendars … ·
    events …`, then a table of `users`, `groups`, `calendar` cursors with **Last synced** filled and
    **Failing 0**. `calendars 0` with `M members > 0` right after connecting is normal until the next
    pass; `M members 0` means nobody's email matched — Mode 5.
-5. **See it** — Settings → Connections shows the same counts; **My calendar** (nav) shows the
-   signed-in member's own events.
-6. **Disconnect** — Settings → Connections → Disconnect deletes every synced row here (sign-off
-   first; there is no undo). Then the customer admin removes the app on Microsoft's side:
+5. **See it** — Settings → Integrations shows the connection and **Test** runs its health probe;
+   **My calendar** (nav) shows the signed-in member's own events.
+6. **Disconnect** — Settings → Integrations → Remove deletes the connection and, by the foreign
+   key, every synced row here (sign-off first; there is no undo; **Disconnect** only drops the
+   credential and keeps the rows). Then the customer admin removes the app on Microsoft's side:
    Entra admin center → Entra ID → Enterprise apps → the app → Properties → Delete (restorable for
    30 days). Until they do, the app keeps its consent in their tenant.
 
@@ -188,23 +189,24 @@ program tier or a support contract); the fallback is a 30-day business trial.
 Collect the evidence first, then match it:
 
 ```bash
-pnpm cli connectors status          # installation status, lastError, per-resource Failing + errors
+pnpm cli connectors status          # connection state, problem, per-resource Failing + errors
 pnpm dev:status                     # is the dev server even up
 ```
 
-Plus the red toast / the `connectError=` code in the Settings URL, and the Worker log lines
-containing `connectors`. Then:
+Plus the notice or problem Settings → Integrations shows (**Test** reruns the probe), and the
+Worker log lines containing `connectors`. Then:
 
-- **Callback codes** (`connectError=`), **installation errors** (`lastError`) and **AADSTS codes**
+- **Consent errors**, **connection problems** (`problem`) and **AADSTS codes**
   — the tables in `providers/m365.md` → "Troubleshooting". Each row says what it means, who fixes
   it, and the fix.
-- **`error` installation** — after fixing the cause, **Sync now** (or `pnpm cli connectors sync`)
-  puts it back to `active` and retries; the next token request is the real test. Revoked consent or
-  missing permissions → **Re-grant consent** instead.
+- **`needs_reconnect` or `error` connection** — a connection the kit marked `needs_reconnect` is
+  reconnected in Settings → Integrations (**Reconnect**: an admin consents again); after fixing an
+  `error`, **Test** it, then **Sync now** (or `pnpm cli connectors sync`). Revoked consent or
+  missing permissions → reconnect.
 - **One calendar failing, the rest fine** — that mailbox has no Exchange Online licence, is on-premises,
-  or is excluded by an Exchange scope; it never takes the installation down.
-- **Throttling** is handled: a 429/503/504 waits for Microsoft's `Retry-After` and is not counted
-  as a failure. Persistent throttling on one mailbox is Outlook's per-mailbox limit.
+  or is excluded by an Exchange scope; it never takes the connection down.
+- **Throttling** is handled: the kit's client waits out a short 429, a longer one (or a 503/504)
+  re-schedules the cursor, and neither counts as a failure. Persistent throttling on one mailbox is Outlook's per-mailbox limit.
 - **Nothing happens on the hourly tick in a deployed environment** — the `17 * * * *` cron
   must be in both tomls: `pnpm provision cloudflare <env>` writes it (that command is `/rf-provision`
   territory — the user runs it). Locally, fire it by hand:

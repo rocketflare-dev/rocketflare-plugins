@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## connectors 5.0.0 and m365 5.0.0 — unreleased
+
+The connection moves to the kit's integrations (needs kit 1.15; every Entra app registration adds the redirect URI `<APP_URL>/api/integrations/callback`). `m365` declares Microsoft 365 as an integration, the admin connects it in Settings → Integrations, and `connectors` keeps only the sync: its installations, connections, consent callback and token cache are gone, its sync tables point at the kit's connection with a composite foreign key and cascade, and a data migration moves a 4.x organisation in place with no reconnect. `m365` keeps 4.x's consent proof (the admin signs in once more and the `id_token` is verified) in the kit's two-step consent.
+[Porting note: connectors](plugins/connectors/docs/upgrades/unreleased.md) · [m365](plugins/m365/docs/upgrades/unreleased.md).
+
 ## analytics 4.2.0 — 2026-12-22
 
 Notebooks: drizzle-cube's agentic notebook, answered by the organisation's own chat model and saved per person. This release needs kit 1.14, whose `openChat` (`@rocketflare/kit-sdk/chat`) hands a library's model loop the organisation's chat model and meters it.

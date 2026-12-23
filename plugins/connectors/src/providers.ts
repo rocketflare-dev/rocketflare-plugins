@@ -33,7 +33,8 @@
  * no list of its own.
  */
 
-import type { PluginConfig, PluginContext, PluginLogger } from '@rocketflare/kit-sdk/types'
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import type { PluginContext, PluginLogger } from '@rocketflare/kit-sdk/types'
 import { extensionSources, extensions } from '@rocketflare/kit-sdk/units'
 import { z } from 'zod'
 import {
@@ -46,18 +47,12 @@ export { CONNECTOR_EXTENSION_KEYS }
 
 // ---- What a provider is handed -------------------------------------------------------------------
 
-/** An app's credentials: the operator's (from config) or the organisation's own (BYO, unsealed). */
-export interface ConnectorCredentials {
-  clientId: string
-  clientSecret: string
-}
-
-/** The installation, as a provider may see it — no secrets, no row internals. */
-export interface InstallationView {
+/** The kit connection a sync reads, as a provider may see it: no secrets, no row internals. */
+export interface ConnectionView {
   id: string
   tenantId: string
+  /** The vendor's id for the organisation (an Entra tenant id), bound by the consent. */
   externalTenantId: string | null
-  appMode: 'operator' | 'byo'
   settings: Readonly<Record<string, unknown>>
 }
 
@@ -67,14 +62,10 @@ export interface SubjectView {
   email: string | null
 }
 
-/** `fetch` is injected so tests never reach a vendor and no global is stubbed. */
-export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
-
-/** Everything one page of a sync is handed. `token()` is cached by the engine; call it per request. */
+/** Everything one page of a sync is handed. Call `client.fetch` per request; it holds the credential. */
 export interface SourceCtx {
-  installation: InstallationView
-  token: () => Promise<string>
-  fetch: FetchLike
+  connection: ConnectionView
+  client: IntegrationClient
   logger: PluginLogger
 }
 
@@ -158,71 +149,17 @@ export interface CalendarSource {
   maxChainDays: number
 }
 
-/** The organisation the provider has proved is on the other end of this consent. */
-export interface ConsentComplete {
-  externalTenantId: string
-  displayName?: string | null
-}
-
 /**
- * The provider needs one more step before it can prove the organisation: send the browser to
- * `continueAt(state)`, where `state` is a fresh signed state carrying `continuation`. The same
- * callback is called again with `continuation` set. Signed, not encrypted: never put a secret in
- * it.
+ * What a provider contributes to the sync. Its `id` is the id of the integration it declares
+ * (`defineIntegration({ id })`): the kit holds the connection under that id, and this plugin syncs
+ * through it. Everything about connecting (hosts, OAuth, consent, health, the operator's app) is
+ * that declaration, and shows in Settings → Integrations.
  */
-export interface ConsentContinue {
-  continueAt: (state: string) => string
-  continuation: Record<string, string>
-}
-
-export type ConsentResult = ConsentComplete | ConsentContinue
-
-export interface MintedToken {
-  accessToken: string
-  expiresAt: Date
-  /** What the vendor says this token may do (Graph `roles`, Google `scope`). */
-  scopes: string[]
-}
-
 export interface ConnectorProvider {
-  /** A plugin id (`m365`); the `:provider` in every route and the `provider` column. */
+  /** The integration's id (`m365`); the `provider` of every synced view. */
   id: string
   label: string
   description: string
-  docsUrl: string | null
-  adminSteps: readonly string[]
-  operatorSteps: readonly string[]
-  permissions: readonly { scope: string; reason: string }[]
-  supportsByo: boolean
-  /** Graph client credentials: false (one org token). Google DWD: true (one token per person). */
-  tokenPerSubject: boolean
-  /** The deployment's own app, from config — null when the operator has not registered one. */
-  operatorCredentials(config: PluginConfig): ConnectorCredentials | null
-  /** Where the admin is sent. `state` is already signed; hand it back verbatim. */
-  consentUrl(input: {
-    credentials: ConnectorCredentials
-    redirectUri: string
-    state: string
-  }): string
-  /**
-   * The callback's query string, with `state` already verified. Answer `ConsentComplete` only on
-   * evidence the VENDOR authenticated (a verified token naming the organisation): the query on its
-   * own is whatever the browser sent. Throw `ConsentError` for a refusal (the admin pressed Cancel,
-   * consent was not granted, the evidence does not hold).
-   */
-  completeConsent(input: {
-    query: URLSearchParams
-    credentials: ConnectorCredentials
-    redirectUri: string
-    fetch: FetchLike
-    continuation?: Readonly<Record<string, string>>
-  }): ConsentResult | Promise<ConsentResult>
-  mintToken(input: {
-    credentials: ConnectorCredentials
-    installation: InstallationView
-    subject: SubjectView | null
-    fetch: FetchLike
-  }): Promise<MintedToken>
   directory: DirectorySource
   calendar?: CalendarSource
 }
@@ -250,7 +187,7 @@ export class RetryLaterError extends Error {
 
 /**
  * The app itself is refused — consent revoked, secret expired, the app deleted. Retrying cannot
- * help; the installation goes to `error` and an admin has to act.
+ * help; the connection shows "Needs attention" in Settings → Integrations and an admin has to act.
  */
 export class ConnectorAuthError extends Error {
   constructor(
@@ -259,17 +196,6 @@ export class ConnectorAuthError extends Error {
   ) {
     super(message)
     this.name = 'ConnectorAuthError'
-  }
-}
-
-/** The admin-consent round trip came back without consent. */
-export class ConsentError extends Error {
-  constructor(
-    message: string,
-    readonly code = 'consent_not_granted'
-  ) {
-    super(message)
-    this.name = 'ConsentError'
   }
 }
 
@@ -294,12 +220,6 @@ const providerSchema = z
     id: z.string().regex(/^[a-z][a-z0-9-]*$/),
     label: z.string().min(1),
     description: z.string(),
-    tokenPerSubject: z.boolean(),
-    supportsByo: z.boolean(),
-    operatorCredentials: fn,
-    consentUrl: fn,
-    completeConsent: fn,
-    mintToken: fn,
     directory: z.object({ users: fn, groups: fn }).passthrough(),
     calendar: z
       .object({
