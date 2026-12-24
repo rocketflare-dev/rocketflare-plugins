@@ -9,6 +9,16 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## connectors 5.0.0 — 2026-12-24
+
+The connection moved to the kit. Connecting, consent, the sealed credentials, token refresh, health and removal are `kit:integrations`: a provider plugin declares an integration (`m365` 5.0.0 does), the admin connects it in **Settings → Integrations**, and connectors only syncs.
+[Porting note](plugins/connectors/docs/upgrades/5.0.0.md).
+
+## m365 5.0.0 — 2026-12-24
+
+Microsoft 365 is an integration of the kit. `src/integration.ts` declares it with `defineIntegration`: hosts `graph.microsoft.com` and `login.microsoftonline.com`, OAuth 2 with the admin-consent flow and the client-credentials grant, ownership by the organisation, a `health` probe, and a `completeConsent` hook that carries the consent proof. The admin connects it in **Settings → Integrations**.
+[Porting note](plugins/m365/docs/upgrades/5.0.0.md).
+
 ## connectors 5.0.0 and m365 5.0.0 — unreleased
 
 The connection moves to the kit's integrations (needs kit 1.15; every Entra app registration adds the redirect URI `<APP_URL>/api/integrations/callback`). `m365` declares Microsoft 365 as an integration, the admin connects it in Settings → Integrations, and `connectors` keeps only the sync: its installations, connections, consent callback and token cache are gone, its sync tables point at the kit's connection with a composite foreign key and cascade, and a data migration moves a 4.x organisation in place with no reconnect. `m365` keeps 4.x's consent proof (the admin signs in once more and the `id_token` is verified) in the kit's two-step consent.
