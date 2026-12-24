@@ -3,7 +3,6 @@
  * (`pnpm db:generate --name plugin-connectors-<version>`); the plugin ships no migration.
  */
 export * from './calendar-events'
-export * from './connections'
 export * from './directory'
-export * from './installations'
+export * from './legacy'
 export * from './sync-cursors'

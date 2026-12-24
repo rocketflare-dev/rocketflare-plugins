@@ -9,17 +9,11 @@
  */
 import { withPages } from '@rocketflare/kit-sdk/ui-wiring'
 import { connectorsUiEngine } from '@rocketflare/plugin-connectors/ui'
-import {
-  CONNECTORS_CALENDAR_GUARD,
-  connectorsNav,
-  connectorsRoutes,
-  connectorsSettingsTabs,
-} from './ui/routes'
+import { CONNECTORS_CALENDAR_GUARD, connectorsNav, connectorsRoutes } from './ui/routes'
 
 export { CONNECTORS_CALENDAR_GUARD }
 
 export const connectorsUi = withPages(connectorsUiEngine, {
   routes: connectorsRoutes,
   nav: connectorsNav,
-  settingsTabs: connectorsSettingsTabs,
 })

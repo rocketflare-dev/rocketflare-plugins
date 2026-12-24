@@ -5,29 +5,32 @@
   "plugin": {
     "id": "m365",
     "name": "@rocketflare/plugin-m365",
-    "version": "4.0.0"
+    "version": "5.0.0"
   },
   "packages": {
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
-      "version": "4.0.0",
-      "digest": "dc738d43531ab1b5920ba266126c09d11b2cbf6e34db2482672d2602aca46683",
+      "version": "5.0.0",
+      "digest": "ec86b6d1f6d3c801b26ba9f0f193e877d6e3930e79117b6610c3f5e478436cbd",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "9ebef8e67c851487f889b30af2a5e9571bf5d975cecb0c73b5f4ddae38bb0da5",
-        "package.json": "93c7cafe9c616b64496b3ba0060256b168ec4a0b6b30e83904b76e6595fe9c8c",
-        "plugin.json": "90ec39e39588880c5805462e7618d61c5fc6418d893446d2e7eeb2376cab2488",
-        "src/contracts/index.ts": "ba9b2f977af3428bcaad7fa569293e693dd0fd84e2d9eb83c8b26329f22d9c8c",
-        "src/graph.ts": "3449d9a063ce8084dea7730d30cd1bb53951c04529b7fc9709d5f2d65ed0c444",
-        "src/provider.ts": "3fe318c91d709b084bcf11184012f4a6974b1268bbd00221065413cda814d138",
+        "README.md": "802b0dc772cf6d1a961b251939fd6e2e88eaed454e962b3947423e592804e0c7",
+        "package.json": "b48b041a3fb54467a59333b9644d6d1e5b60214fd09632dfe08adf5b598df4d3",
+        "plugin.json": "89225fc35b789c80945e892291ad1a46eed3a3635ab1327032e9ab3a284e2bbd",
+        "src/contracts/index.ts": "a8680090ac45bb123869d50c091ee6361556a9b6d488722e7916cb079f253db4",
+        "src/graph.ts": "9c12adfa0449a9744fed97bdccbe8200a997553aae33870bc811ccec527f640b",
+        "src/integration.ts": "669a904664cdb3ce13ee9b062a7baaef683b66e0e1f542475a996271e69e637d",
+        "src/notifications.ts": "148af0e26f496e75240b53e2105f4658a43831eb9d2f62fb7017f85dae35083a",
+        "src/provider.ts": "ea230d202361ef4456e1875eb9b39aad71a9268cd22eba515b1ed27ff6b9f7b0",
         "src/registry.test-d.ts": "2ef6ecfa46210cbc86952dca2a0284a3663009d3fb384b8f242714fb03095e10",
-        "src/server.ts": "f8d0356e05b1b5487bf899262441ac3ec225457ad9e51fce70268f78545169d6",
-        "tests/api/m365.test.ts": "827dd3f575dbe2dddd64e775a801acc7ee3e11ea156f0f6a88c2ac482fc8863b",
-        "tests/config/provider.test.ts": "acbf53113d8c82103da8d5a16ff44df6c3601cdad2adf30d02abdb2fb7fae8dc",
-        "tests/entra-fixture.ts": "5c0c4d2305fe587c9a104804108cc1784154f5f0ca332a10f702b1e9d0787904",
+        "src/server.ts": "e6d9062a6d8e23ac1da1ba0c0fc39ad0462892c43f8eacb6671d0dd5dbaa57ba",
+        "tests/api/m365-notifications.test.ts": "4db2058da085bff6fac2c40021803a2c3eca0239ecdfde7f65d8e567a8fa2ed9",
+        "tests/api/m365.test.ts": "94ffa4c75421d3041beb96fb8bd10ee1b4e5f59959c03c61d61df00186bceeaa",
+        "tests/config/provider.test.ts": "1a5a6272b5a5545584d2d485a15fe08b44e64bbf30fa52f31e8d7a82bcc7b4cf",
+        "tests/entra-fixture.ts": "31343cfa1387f16d014ef385ffcbf67177e685b62801c628945d8f5f60631e6d",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
       }
     }

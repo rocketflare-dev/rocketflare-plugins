@@ -3,10 +3,10 @@
   "id": "m365",
   "label": "Microsoft 365",
   "description": "Microsoft 365 for connectors: an admin consents once, and your app syncs the Entra ID directory and members' Outlook calendars, app-only.",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.15.2 <2",
   "scaffold": {
     "files": [],
     "tests": []
@@ -16,19 +16,39 @@
     "plugins": ["connectors"]
   },
   "uses": {
+    "@rocketflare/kit-sdk/db": ["rows"],
+    "@rocketflare/kit-sdk/emit": ["eventCtx", "EventHandler"],
+    "@rocketflare/kit-sdk/integrations": [
+      "defineIntegration",
+      "defineWebhooks",
+      "IntegrationClient",
+      "IntegrationError",
+      "IntegrationHealth",
+      "IntegrationWebhookSubscribeContext",
+      "IntegrationWebhookSubscription",
+      "oauth2Auth"
+    ],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/schema-symbols": ["integrationConnections", "integrationInstallations"],
     "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
     "@rocketflare/kit-testkit/integration": [
+      "createExecutionContext",
       "createTestEnv",
       "createTestSession",
       "createTestTenant",
       "createTestUser",
+      "deliverEvents",
       "json",
       "linkUserToTenant",
       "request",
+      "runCron",
+      "runQueuedJobs",
       "sessionCookieHeader",
-      "setupTestDatabase"
+      "setupTestDatabase",
+      "stubs",
+      "waitOnExecutionContext"
     ],
+    "@rocketflare/kit-testkit/integrations": ["connectAs", "fakeVendor"],
     "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {},

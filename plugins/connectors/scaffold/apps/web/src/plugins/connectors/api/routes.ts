@@ -1,12 +1,9 @@
 /**
- * `/api/connectors` — the organisation's connections (behind `authMiddleware` and the
- * `connectors` flag, like every plugin mount).
+ * `/api/connectors` — what is synced through the organisation's connection (behind `authMiddleware`
+ * and the `connectors` flag, like every plugin mount).
  *
- *   GET    /providers                   read Connector    — what installed provider plugins offer
- *   GET    /installations               read Connector    — status, counts, cursor progress
- *   POST   /installations               manage Connector  — start the admin-consent round trip
- *   DELETE /installations/:id           manage Connector  — disconnect and purge synced rows
- *   POST   /installations/:id/sync      manage Connector  — enqueue a sync now
+ *   GET    /connections                 read Connector    — state, counts, cursor progress
+ *   POST   /connections/:id/sync        manage Connector  — enqueue a sync now
  *   GET    /directory/users             manage Connector  — the synced directory (admins only)
  *   GET    /events?from=&to=            any member        — your own calendar; admins may widen
  *
@@ -17,9 +14,8 @@
  * example) cannot drop a check. It reaches the services through the plugin's entry for its
  * scaffold (`../public.ts`), never past it.
  *
- * The consent CALLBACK is not here: the provider redirects a browser to it with no guarantee of a
- * session cookie surviving the cross-site hop, so it lives on the public mount (`./hooks.ts`) and
- * trusts only the signed state this router minted.
+ * Connecting, reconnecting and removing the connection are not here: they are the kit's, in
+ * Settings → Integrations, and the vendor's consent redirect lands on the kit's callback.
  */
 
 import type { RequestCtx } from '@rocketflare/kit-sdk/http'
@@ -28,50 +24,28 @@ import {
   type CalendarEventListQuery,
   calendarEventListQuerySchema,
   directoryUserListQuerySchema,
-  type StartInstallationRequest,
-  type SyncInstallationRequest,
-  startInstallationRequestSchema,
-  syncInstallationRequestSchema,
+  type SyncConnectionRequest,
+  syncConnectionRequestSchema,
 } from '@rocketflare/plugin-connectors/contracts'
 import {
   type DirectoryUserListQuery,
-  disconnectInstallationAs,
   listCalendarEventsAs,
-  listConnectorProvidersAs,
+  listConnectionsAs,
   listDirectoryUsersAs,
-  listInstallationsAs,
-  startInstallationAs,
-  syncInstallationAs,
+  syncConnectionAs,
 } from '@rocketflare/plugin-connectors/public'
 
 export const connectorsRouter = createRouter()
 
-connectorsRouter.get('/providers', c => c.json(listConnectorProvidersAs(requestCtx(c))))
-
-connectorsRouter.get('/installations', async c => c.json(await listInstallationsAs(requestCtx(c))))
+connectorsRouter.get('/connections', async c => c.json(await listConnectionsAs(requestCtx(c))))
 
 connectorsRouter.post(
-  '/installations',
-  validate('json', startInstallationRequestSchema),
+  '/connections/:id/sync',
+  validate('json', syncConnectionRequestSchema),
   async c => {
     const ctx: RequestCtx = requestCtx(c)
-    const body = ctx.valid<StartInstallationRequest>('json')
-    return c.json(await startInstallationAs(ctx, body), 201)
-  }
-)
-
-connectorsRouter.delete('/installations/:id', async c => {
-  await disconnectInstallationAs(requestCtx(c), c.req.param('id'))
-  return c.body(null, 204)
-})
-
-connectorsRouter.post(
-  '/installations/:id/sync',
-  validate('json', syncInstallationRequestSchema),
-  async c => {
-    const ctx: RequestCtx = requestCtx(c)
-    const body = ctx.valid<SyncInstallationRequest>('json')
-    return c.json(await syncInstallationAs(ctx, c.req.param('id'), body), 202)
+    const body = ctx.valid<SyncConnectionRequest>('json')
+    return c.json(await syncConnectionAs(ctx, c.req.param('id'), body), 202)
   }
 )
 

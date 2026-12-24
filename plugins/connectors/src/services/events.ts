@@ -8,6 +8,7 @@
  * sees a role.
  */
 
+import { integrationConnections } from '@rocketflare/kit-sdk/schema-symbols'
 import type { Database } from '@rocketflare/kit-sdk/types'
 import { and, asc, eq, gt, lt } from 'drizzle-orm'
 import {
@@ -16,7 +17,7 @@ import {
   type CalendarEventListQuery,
   type CalendarEventListResponse,
 } from '../contracts/index'
-import { connectorsCalendarEvents, connectorsConnections, connectorsInstallations } from '../schema'
+import { connectorsCalendarEvents } from '../schema'
 
 export async function listEvents(
   db: Database,
@@ -32,15 +33,14 @@ export async function listEvents(
         : eq(connectorsCalendarEvents.ownerUserId, reader.userId)
     : eq(connectorsCalendarEvents.ownerUserId, reader.userId)
   const rows = await db
-    .select({ event: connectorsCalendarEvents, provider: connectorsInstallations.provider })
+    .select({ event: connectorsCalendarEvents, provider: integrationConnections.integrationId })
     .from(connectorsCalendarEvents)
     .innerJoin(
-      connectorsConnections,
-      eq(connectorsConnections.id, connectorsCalendarEvents.connectionId)
-    )
-    .innerJoin(
-      connectorsInstallations,
-      eq(connectorsInstallations.id, connectorsConnections.installationId)
+      integrationConnections,
+      and(
+        eq(integrationConnections.id, connectorsCalendarEvents.integrationConnectionId),
+        eq(integrationConnections.tenantId, connectorsCalendarEvents.tenantId)
+      )
     )
     .where(
       and(

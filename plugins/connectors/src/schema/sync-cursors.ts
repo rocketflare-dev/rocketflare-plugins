@@ -1,5 +1,10 @@
 /**
- * `connectors_sync_cursors` — one per (connection, resource): where the next sync starts.
+ * `connectors_sync_cursors` — one per (kit connection, subject, resource): where the next sync starts.
+ *
+ * `integration_connection_id` is the kit's connection (composite foreign key, cascading); `subject` is
+ * `'*'` for the organisation (users, groups) or the directory user's external id for one mailbox
+ * (calendar), whose `directory_user_id` ends the cursor with the person. `connection_id` is LEGACY
+ * (4.x per-mailbox connections): nullable, no foreign key, dropped with the legacy tables.
  *
  * `cursor` is opaque provider state — a Graph `@odata.nextLink`/`@odata.deltaLink`, a Google
  * `pageToken`/`syncToken`/`historyId`. `in_progress` says which: true means it is a PAGE link in
@@ -22,16 +27,26 @@ import {
   timestamps,
 } from '@rocketflare/kit-sdk/schema-symbols'
 import { boolean, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
-import { connectorsConnections } from './connections'
+import { connectorsDirectoryUsers } from './directory'
+import { connectionFk } from './kit-connection'
+
+/** The subject of the organisation's own cursors: the directory itself, not a person. */
+export const CONNECTORS_ORGANISATION_SUBJECT = '*'
 
 export const connectorsSyncCursors = pgTable(
   'connectors_sync_cursors',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
-    connectionId: uuid('connection_id')
-      .notNull()
-      .references(() => connectorsConnections.id, { onDelete: 'cascade' }),
+    /** LEGACY: the 4.x connection. Nullable, no foreign key. */
+    connectionId: uuid('connection_id'),
+    integrationConnectionId: uuid('integration_connection_id'),
+    /** `'*'` for the organisation; otherwise the directory user's external id (one mailbox). */
+    subject: text('subject').notNull().default('*'),
+    /** The mailbox's person; the cursor goes with the directory row. */
+    directoryUserId: uuid('directory_user_id').references(() => connectorsDirectoryUsers.id, {
+      onDelete: 'cascade',
+    }),
     /** One of `CONNECTOR_RESOURCES`. */
     resource: text('resource').notNull(),
     cursor: text('cursor'),
@@ -49,7 +64,12 @@ export const connectorsSyncCursors = pgTable(
     ...timestamps(),
   },
   table => [
-    uniqueIndex('connectors_sync_cursors_resource_idx').on(table.connectionId, table.resource),
+    uniqueIndex('connectors_sync_cursors_conn_subject_idx').on(
+      table.integrationConnectionId,
+      table.subject,
+      table.resource
+    ),
+    connectionFk('connectors_sync_cursors_connection_fk', table),
     tenantIsolation('connectors_sync_cursors'),
   ]
 )

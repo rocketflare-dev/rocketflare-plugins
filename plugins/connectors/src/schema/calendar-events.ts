@@ -7,8 +7,10 @@
  * mailbox it came from) and by `manage Connector` (owner, admin) — never by another member. Every
  * query in `services/events.ts` carries both predicates.
  *
- * Rows cascade from their connection, so a mailbox leaving the sync (the person left the
- * organisation, or no longer matches a member) takes its events with it.
+ * Rows cascade from their kit connection (`integration_connection_id`, a composite foreign key) and
+ * from the mailbox's directory row (`directory_user_id`), so a mailbox leaving the sync (the person
+ * left the organisation, or no longer matches a member) takes its events with it. `connection_id` is
+ * LEGACY (4.x per-mailbox connections): nullable, no foreign key, dropped with the legacy tables.
  */
 
 import {
@@ -29,7 +31,8 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
-import { connectorsConnections } from './connections'
+import { connectorsDirectoryUsers } from './directory'
+import { connectionFk } from './kit-connection'
 
 export interface CalendarAttendee {
   email: string | null
@@ -42,9 +45,14 @@ export const connectorsCalendarEvents = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
-    connectionId: uuid('connection_id')
-      .notNull()
-      .references(() => connectorsConnections.id, { onDelete: 'cascade' }),
+    /** LEGACY: the 4.x per-mailbox connection. Nullable, no foreign key. */
+    connectionId: uuid('connection_id'),
+    integrationConnectionId: uuid('integration_connection_id'),
+    /** The mailbox: the directory user's external id. */
+    subject: text('subject').notNull().default(''),
+    directoryUserId: uuid('directory_user_id').references(() => connectorsDirectoryUsers.id, {
+      onDelete: 'cascade',
+    }),
     ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'cascade' }),
     externalId: text('external_id').notNull(),
     title: text('title').notNull().default(''),
@@ -61,7 +69,12 @@ export const connectorsCalendarEvents = pgTable(
     ...timestamps(),
   },
   table => [
-    uniqueIndex('connectors_calendar_events_ext_idx').on(table.connectionId, table.externalId),
+    uniqueIndex('connectors_calendar_events_conn_ext_idx').on(
+      table.integrationConnectionId,
+      table.subject,
+      table.externalId
+    ),
+    connectionFk('connectors_calendar_events_connection_fk', table),
     index('connectors_calendar_events_owner_idx').on(
       table.tenantId,
       table.ownerUserId,

@@ -27,7 +27,8 @@ import {
 
 interface Scope {
   tenantId: string
-  installationId: string
+  /** The kit connection the rows are synced through. */
+  connectionId: string
   generation: number
 }
 
@@ -74,7 +75,7 @@ export async function applyUsers(
   scope: Scope,
   page: SyncPage<DirectoryUserItem>
 ): Promise<number> {
-  const { tenantId, installationId, generation } = scope
+  const { tenantId, connectionId, generation } = scope
   const items = lastById(page.items)
   for (const shape of byShape(items, USER_FIELDS)) {
     const present = USER_FIELDS.filter(f => shape[0]?.[f] !== undefined)
@@ -83,7 +84,7 @@ export async function applyUsers(
       .values(
         shape.map(item => ({
           tenantId,
-          installationId,
+          integrationConnectionId: connectionId,
           externalId: item.externalId,
           email: item.email === undefined ? undefined : item.email?.trim().toLowerCase() || null,
           displayName: item.displayName,
@@ -93,7 +94,10 @@ export async function applyUsers(
         }))
       )
       .onConflictDoUpdate({
-        target: [connectorsDirectoryUsers.installationId, connectorsDirectoryUsers.externalId],
+        target: [
+          connectorsDirectoryUsers.integrationConnectionId,
+          connectorsDirectoryUsers.externalId,
+        ],
         set: {
           ...Object.fromEntries(present.map(f => [f, excluded(USER_COLUMNS[f])])),
           syncGeneration: excluded('sync_generation'),
@@ -109,7 +113,7 @@ export async function applyUsers(
       .where(
         and(
           eq(connectorsDirectoryUsers.tenantId, tenantId),
-          eq(connectorsDirectoryUsers.installationId, installationId),
+          eq(connectorsDirectoryUsers.integrationConnectionId, connectionId),
           inArray(connectorsDirectoryUsers.externalId, page.removed),
           isNull(connectorsDirectoryUsers.deletedAt)
         )
@@ -130,7 +134,7 @@ export async function applyGroups(
   scope: Scope,
   page: SyncPage<DirectoryGroupItem>
 ): Promise<number> {
-  const { tenantId, installationId, generation } = scope
+  const { tenantId, connectionId, generation } = scope
   const items = lastById(page.items)
   for (const shape of byShape(items, GROUP_FIELDS)) {
     const present = GROUP_FIELDS.filter(f => shape[0]?.[f] !== undefined)
@@ -139,7 +143,7 @@ export async function applyGroups(
       .values(
         shape.map(item => ({
           tenantId,
-          installationId,
+          integrationConnectionId: connectionId,
           externalId: item.externalId,
           displayName: item.displayName,
           email: item.email === undefined ? undefined : item.email?.trim().toLowerCase() || null,
@@ -148,7 +152,10 @@ export async function applyGroups(
         }))
       )
       .onConflictDoUpdate({
-        target: [connectorsDirectoryGroups.installationId, connectorsDirectoryGroups.externalId],
+        target: [
+          connectorsDirectoryGroups.integrationConnectionId,
+          connectorsDirectoryGroups.externalId,
+        ],
         set: {
           ...Object.fromEntries(present.map(f => [f, excluded(GROUP_COLUMNS[f])])),
           syncGeneration: excluded('sync_generation'),
@@ -163,7 +170,7 @@ export async function applyGroups(
     if (!members) continue
     const memberScope = and(
       eq(connectorsGroupMembers.tenantId, tenantId),
-      eq(connectorsGroupMembers.installationId, installationId),
+      eq(connectorsGroupMembers.integrationConnectionId, connectionId),
       eq(connectorsGroupMembers.groupExternalId, item.externalId)
     )
     if (members.mode === 'replace') await db.delete(connectorsGroupMembers).where(memberScope)
@@ -174,7 +181,7 @@ export async function applyGroups(
         .values(
           [...new Set(added)].map(userExternalId => ({
             tenantId,
-            installationId,
+            integrationConnectionId: connectionId,
             groupExternalId: item.externalId,
             userExternalId,
             syncGeneration: generation,
@@ -182,7 +189,7 @@ export async function applyGroups(
         )
         .onConflictDoUpdate({
           target: [
-            connectorsGroupMembers.installationId,
+            connectorsGroupMembers.integrationConnectionId,
             connectorsGroupMembers.groupExternalId,
             connectorsGroupMembers.userExternalId,
           ],
@@ -202,7 +209,7 @@ export async function applyGroups(
       .where(
         and(
           eq(connectorsDirectoryGroups.tenantId, tenantId),
-          eq(connectorsDirectoryGroups.installationId, installationId),
+          eq(connectorsDirectoryGroups.integrationConnectionId, connectionId),
           inArray(connectorsDirectoryGroups.externalId, page.removed),
           isNull(connectorsDirectoryGroups.deletedAt)
         )
@@ -212,7 +219,7 @@ export async function applyGroups(
       .where(
         and(
           eq(connectorsGroupMembers.tenantId, tenantId),
-          eq(connectorsGroupMembers.installationId, installationId),
+          eq(connectorsGroupMembers.integrationConnectionId, connectionId),
           inArray(connectorsGroupMembers.groupExternalId, page.removed)
         )
       )
@@ -222,10 +229,18 @@ export async function applyGroups(
 
 export async function applyEvents(
   db: Database,
-  scope: { tenantId: string; connectionId: string; ownerUserId: string | null; generation: number },
+  scope: {
+    tenantId: string
+    connectionId: string
+    /** The mailbox: the directory user's external id and row. */
+    subject: string
+    directoryUserId: string | null
+    ownerUserId: string | null
+    generation: number
+  },
   page: SyncPage<CalendarEventItem>
 ): Promise<number> {
-  const { tenantId, connectionId, ownerUserId, generation } = scope
+  const { tenantId, connectionId, subject, directoryUserId, ownerUserId, generation } = scope
   const items = lastById(page.items)
   if (items.length > 0) {
     await db
@@ -233,7 +248,9 @@ export async function applyEvents(
       .values(
         items.map(item => ({
           tenantId,
-          connectionId,
+          integrationConnectionId: connectionId,
+          subject,
+          directoryUserId,
           ownerUserId,
           externalId: item.externalId,
           title: item.title,
@@ -250,7 +267,11 @@ export async function applyEvents(
         }))
       )
       .onConflictDoUpdate({
-        target: [connectorsCalendarEvents.connectionId, connectorsCalendarEvents.externalId],
+        target: [
+          connectorsCalendarEvents.integrationConnectionId,
+          connectorsCalendarEvents.subject,
+          connectorsCalendarEvents.externalId,
+        ],
         set: {
           ownerUserId: excluded('owner_user_id'),
           title: excluded('title'),
@@ -274,7 +295,8 @@ export async function applyEvents(
       .where(
         and(
           eq(connectorsCalendarEvents.tenantId, tenantId),
-          eq(connectorsCalendarEvents.connectionId, connectionId),
+          eq(connectorsCalendarEvents.integrationConnectionId, connectionId),
+          eq(connectorsCalendarEvents.subject, subject),
           inArray(connectorsCalendarEvents.externalId, page.removed)
         )
       )
@@ -291,7 +313,7 @@ export async function sweepUsers(db: Database, scope: Scope): Promise<void> {
     .where(
       and(
         eq(connectorsDirectoryUsers.tenantId, scope.tenantId),
-        eq(connectorsDirectoryUsers.installationId, scope.installationId),
+        eq(connectorsDirectoryUsers.integrationConnectionId, scope.connectionId),
         lt(connectorsDirectoryUsers.syncGeneration, scope.generation),
         isNull(connectorsDirectoryUsers.deletedAt)
       )
@@ -305,7 +327,7 @@ export async function sweepGroups(db: Database, scope: Scope): Promise<void> {
     .where(
       and(
         eq(connectorsDirectoryGroups.tenantId, scope.tenantId),
-        eq(connectorsDirectoryGroups.installationId, scope.installationId),
+        eq(connectorsDirectoryGroups.integrationConnectionId, scope.connectionId),
         lt(connectorsDirectoryGroups.syncGeneration, scope.generation),
         isNull(connectorsDirectoryGroups.deletedAt)
       )
@@ -315,7 +337,7 @@ export async function sweepGroups(db: Database, scope: Scope): Promise<void> {
     .where(
       and(
         eq(connectorsGroupMembers.tenantId, scope.tenantId),
-        eq(connectorsGroupMembers.installationId, scope.installationId),
+        eq(connectorsGroupMembers.integrationConnectionId, scope.connectionId),
         lt(connectorsGroupMembers.syncGeneration, scope.generation)
       )
     )
@@ -323,14 +345,15 @@ export async function sweepGroups(db: Database, scope: Scope): Promise<void> {
 
 export async function sweepEvents(
   db: Database,
-  scope: { tenantId: string; connectionId: string; generation: number }
+  scope: { tenantId: string; connectionId: string; subject: string; generation: number }
 ): Promise<void> {
   await db
     .delete(connectorsCalendarEvents)
     .where(
       and(
         eq(connectorsCalendarEvents.tenantId, scope.tenantId),
-        eq(connectorsCalendarEvents.connectionId, scope.connectionId),
+        eq(connectorsCalendarEvents.integrationConnectionId, scope.connectionId),
+        eq(connectorsCalendarEvents.subject, scope.subject),
         lt(connectorsCalendarEvents.syncGeneration, scope.generation)
       )
     )

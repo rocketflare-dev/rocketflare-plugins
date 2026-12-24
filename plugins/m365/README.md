@@ -3,37 +3,42 @@
 Microsoft 365 for `connectors`: an organisation admin consents once, and your app syncs their Entra
 ID directory and members' Outlook calendars, app-only.
 
-This plugin is the vendor half of a connection: Entra admin consent, app-only client credentials,
-`users/delta` + `groups/delta` (with `members@delta`) and per-mailbox `calendarView/delta`. It
-contributes ONE thing, `m365Provider`, through `extensions`, and has no tables, routes, pages or CLI
-of its own: everything you see belongs to `connectors`, which it requires.
+This plugin is the vendor half of a connection, in two declarations. **`m365Integration`** is
+Microsoft 365 as an integration of the kit (`kit:integrations`): the Graph and Entra hosts, Entra
+admin consent, the app-only client-credentials grant, who owns the connection (the organisation) and
+a health probe. The admin connects it in **Settings → Integrations**; the kit holds and refreshes the
+credential. **`m365Provider`** is what `connectors` syncs through it: `users/delta` +
+`groups/delta` (with `members@delta`) and per-mailbox `calendarView/delta`, called with the kit's
+client. It has no tables, routes, pages or CLI of its own: everything you see belongs to the kit or
+to `connectors`, which it requires.
 
 ## What it adds
 
 | Area | What you get |
 |---|---|
-| Consent | Entra admin consent through `/organizations/v2.0/adminconsent`, then one OpenID Connect sign-in at that tenant: the connection goes active on a verified `id_token` naming the organisation and an administrator. One organisation can back one workspace |
-| Tokens | Client-credentials tokens per organisation, cached sealed by `connectors` and re-minted before expiry; a bearer token is only ever sent to `graph.microsoft.com` |
+| Consent | Entra admin consent through `/organizations/v2.0/adminconsent`; then the admin signs in at that tenant once more, and the connection is bound only after Entra hands this app a token for it with the three roles and the `id_token` of that sign-in proves the tenant, the kit's nonce and a Global or Privileged Role Administrator. One organisation can back one workspace. |
+| Tokens | None held here: the kit's client sends the client-credentials token, refreshes it and pins every call to `graph.microsoft.com` and `login.microsoftonline.com` |
+| Health | **Test** in Settings → Integrations reads the organisation and checks the three permissions are still granted, and says in plain words what to do when they are not |
 | Directory | `users/delta` and `groups/delta` with memberships |
 | Calendars | `calendarView/delta` per member mailbox, over a rolling window from 30 days back to 90 days ahead |
-| Resilience | Honours `Retry-After` on 429/503/504, sends `x-ms-throttle-priority: low`, restarts a full pass on `410` / `syncStateNotFound`, and marks the installation in error when consent is revoked or the secret expires |
+| Change notifications | Graph subscriptions to `users` and `groups`, made when the connection is, renewed hourly by the kit and ended on disconnect. A change becomes `m365.user_changed` or `m365.group_changed` (ids only) and `connectors` syncs that collection at once; the hourly sync stays the fallback |
+| Resilience | Honours `Retry-After` on 429/503/504, sends `x-ms-throttle-priority: low`, restarts a full pass on `410` / `syncStateNotFound`, and the kit marks the connection as needing a reconnect when consent is revoked or the secret expires |
 
 ## Install
 
-Needs a Rocketflare 1.x kit (a package plugin on `@rocketflare/kit-sdk`; 3.x is the tree plugin
-for kit 0.48 to 0.52) and `connectors` 4.x, installed first. Then an app registered in Microsoft
-Entra ID as **multitenant**, with the web redirect URI
-`<APP_URL>/api/hooks/connectors/m365/callback` for each environment and three Microsoft Graph
+Needs a Rocketflare kit of 1.15 or later (`kit:integrations`; 4.x is the release for 1.0 to 1.14) and
+`connectors` 5.x, installed first. Then an app registered in Microsoft Entra ID as **multitenant**,
+with the web redirect URI `<APP_URL>/api/integrations/callback` for each environment (an app registered for 4.x must add it) and three Microsoft Graph
 **application** permissions: `User.Read.All`, `Group.Read.All`, `Calendars.Read`.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@m365-v4.0.0 --subdir plugins/m365 --apply
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@m365-v5.0.0 --subdir plugins/m365 --apply
 pnpm install
 ```
 
 There are no tables, so there is no migration. Secrets `M365_CLIENT_ID` and `M365_CLIENT_SECRET`
 are optional: without them, an organisation can still bring its own app from Settings →
-Connections. Release notes: `docs/upgrades/` beside this package.
+Integrations. Release notes: `docs/upgrades/` beside this package.
 
 ## Set it up
 
@@ -45,32 +50,31 @@ and reminds you when the secret expires (24 months at most).
 **By hand**, in the Entra admin center:
 
 1. App registrations → New registration → *Accounts in any organizational directory (multitenant)*.
-2. Authentication → add a **Web** redirect URI: `<APP_URL>/api/hooks/connectors/m365/callback`
-   (locally `http://localhost:3000/api/hooks/connectors/m365/callback`).
+2. Authentication → add a **Web** redirect URI: `<APP_URL>/api/integrations/callback`
+   (locally `http://localhost:3000/api/integrations/callback`).
 3. API permissions → Microsoft Graph → **Application permissions** → `User.Read.All`,
    `Group.Read.All`, `Calendars.Read`.
-4. Token configuration → Add groups claim → **Directory roles** (ID token), so a consenting
-   administrator can be recognised.
+4. (Only needed when the kit restores the sign-in step: Token configuration → Add groups claim →
+   **Directory roles**, ID token.)
 5. Certificates & secrets → New client secret; copy the value (shown once).
 6. Set `M365_CLIENT_ID` and `M365_CLIENT_SECRET`: `apps/web/.dev.vars` locally,
    `pnpm provision secrets <env>` when deployed.
 7. Before offering it to other organisations, complete **publisher verification** (Branding &
    properties): unverified multitenant apps show a warning at consent.
 
-Then an admin of each customer organisation presses **Connect Microsoft 365** in Settings →
-Connections and a Global Administrator (or Privileged Role Administrator) consents, then signs in
-once more so the app can confirm the organisation.
+Then an admin of each customer organisation presses **Connect** on Microsoft 365 in Settings →
+Integrations and a Global Administrator (or Privileged Role Administrator) consents.
 
 ## Troubleshooting
 
 Consent and token errors arrive as `AADSTS` codes: for example 50011 (redirect URI mismatch),
 65001 (consent not granted), 7000215 (wrong secret) and 7000222 (expired secret). The `connectors`
-skill has the full table and the fix for each. To disconnect completely, press **Disconnect** in
-Settings → Connections **and** remove the app under Entra admin center → Enterprise applications.
+skill has the full table and the fix for each. To disconnect completely, press **Remove** in
+Settings → Integrations **and** remove the app under Entra admin center → Enterprise applications.
 
 ## Where it sits
 
-Imports: `@rocketflare/kit-contracts`, `@rocketflare/kit-sdk`, `jose`, and `connectors`' provider
+Imports: `@rocketflare/kit-contracts`, `@rocketflare/kit-sdk` (`./integrations`), `jose`, and `connectors`' provider
 entry, `@rocketflare/plugin-connectors/server` (the contract, its errors and the typed
 `connectorExtensions`), never anything else of that package.
 
@@ -81,9 +85,9 @@ Imported by: the app's plugin barrels (`packages/shared/src/plugins/index.ts` im
 
 | Folder | What lives there |
 |---|---|
-| `src/` | `server.ts` (the `ServerPlugin`: `extensions: connectorExtensions({ providers: [m365Provider] })`), `provider.ts` (the provider: consent URL, `completeConsent`, `mintToken`, the directory and calendar sources, the Graph → item mappers), `graph.ts` (`graphGet` and `clientCredentialsToken`, with Microsoft's failures mapped to the errors that steer `connectors`' engine) |
+| `src/` | `server.ts` (the `ServerPlugin`: `integrations: [m365Integration]` and `extensions: connectorExtensions({ providers: [m365Provider] })`), `integration.ts` (`defineIntegration`: hosts, OAuth, `completeConsent`, `identify`, `health`), `provider.ts` (the directory and calendar sources, the Graph → item mappers), `notifications.ts` (the Graph change notifications: subscribe, renew, unsubscribe, the `validationToken` handshake, `clientState` verification, the delivery id and the events), `graph.ts` (`graphGet` over the kit's client, with Microsoft's failures mapped to the errors that steer `connectors`' engine; the `id_token` exchange and verification the consent's second step runs) |
 | `src/contracts/` | `m365Shared`: the id and the two optional secrets |
-| `tests/` | `config/provider.test.ts` (everything above with a fake `fetch`), `api/m365.test.ts` (offered by the registry inside the host; 503 without operator secrets; a consent URL whose state completes on the public callback), `entra-fixture.ts` (a fake Entra) |
+| `tests/` | `config/provider.test.ts` (the provider with a fake client, the `id_token` proof), `api/m365-notifications.test.ts` (subscribe on connect, the handshake, `clientState` refused, a notification to an event and a request to sync, renew, rotation, unsubscribe on disconnect), `api/m365.test.ts` (the two-step consent hook and, over HTTP, the whole connect with what is bound and refused; `health` over the test kit's `fakeVendor`, and the connection managed in Settings → Integrations inside the host), `entra-fixture.ts` (a fake Entra) |
 
 ## Public and private
 
@@ -95,10 +99,11 @@ kit-internal tier.
 
 ## How it works
 
-`connectors` owns every route, table, job and screen, and reads providers from the contributions
-of the installed units (`ctx.units`) when a request, a job or the cron needs one. This package's
-`server.ts` contributes `m365Provider` under `connectors`' key; `connectors` narrows it with zod
-and calls it. The failures map as follows: 429/503/504 → `RetryLaterError`;
+The kit owns the connection (`integrations`); `connectors` owns every sync route, table, job and
+screen, and reads providers from the contributions of the installed units (`ctx.units`) when a
+request, a job or the cron needs one. This package's `server.ts` declares `m365Integration` and
+contributes `m365Provider` under `connectors`' key; the provider's `id` is the integration's, and
+`connectors` hands it the kit's client for that connection. The failures map as follows: 429/503/504 → `RetryLaterError`;
 410/`syncStateNotFound` → `CursorExpiredError`; a refused app (AADSTS700016, 7000215, 7000222,
 7000229, 65001, 90002) or a directory 401/403 → `ConnectorAuthError`; a single mailbox's 403/404 →
 an ordinary failure on that cursor.
@@ -119,8 +124,16 @@ an ordinary failure on that cursor.
 - **A guest UPN (`#EXT#`) is not an email address**: matching on it finds nobody.
 - **Calendar times are UTC**: every calendar request sends `Prefer: outlook.timezone="UTC"`.
 - **Never send the app token anywhere but `graph.microsoft.com`** (`graphUrl` refuses).
-- **The callback query proves nothing.** `externalTenantId` comes only from `verifyConsentIdToken`:
-  signature against that tenant's keys, issuer, audience, nonce, `tid`, and an admin role in `wids`.
+- **The callback query proves nothing.** `completeConsent` asks for a second sign-in at the claimed
+  tenant and returns `externalTenantId` only after the `id_token` is verified (signature against the
+  tenant's keys, issuer, audience, expiry, the kit's nonce, `tid`, an administrator among `wids`) and
+  Entra hands this app a token for that tenant (`exchange`) whose `tid` is the tenant and whose
+  `roles` hold all three permissions. Until then the kit binds nothing.
+- **A notification batch is ours only if EVERY item carries the endpoint's `clientState`.** One
+  wrong item refuses the batch; events carry ids and the change type, never a name or an address.
+  Graph sends no delivery id: ours is a hash of the batch's items plus the minute, so a retry is
+  dropped and a later identical change is not (`graphDeliveryId`).
+- **No token, no header of ours.** Call Graph only through the client the provider is handed.
 
 ## Known gaps
 
@@ -128,11 +141,14 @@ an ordinary failure on that cursor.
   secrets expire after at most 24 months.
 - Consent always goes through `/organizations`, so a bring-your-own app must be registered
   multi-tenant.
-- The app registration must emit directory roles in the ID token (`groupMembershipClaims`);
-  without them consent fails closed with `admin_consent_required`.
+- The admin signs in a second time after consenting: the kit's consent has one continuation step, and
+  m365 uses it to prove who came back (below), as 4.x did.
 - No Exchange RBAC-for-Applications scoping helper yet (the way to limit `Calendars.Read` to a set
   of mailboxes).
-- Change notifications (Graph subscriptions) are phase 2; this polls through `connectors`' cron.
+- Change notifications cover users and groups only. Calendars have no tenant-wide subscription in
+  Graph (one `users/{id}/events` per mailbox), so they sync hourly through `connectors`' cron. Graph
+  must reach `<APP_URL>` over https: on a private address the connection works but is `degraded`
+  and syncs hourly.
 
 ## Testing it
 
