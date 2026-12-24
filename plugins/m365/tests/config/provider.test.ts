@@ -64,7 +64,8 @@ function ctx(fetch: typeof globalThis.fetch): SourceCtx {
       },
       connection: { id: 'c', ownerType: 'org', ownerUserId: null },
       actingAs: 'system:connectors',
-    } as SourceCtx['client'],
+      baseUrl: null,
+    } satisfies SourceCtx['client'],
     logger: { debug() {}, info() {}, warn() {}, error() {} } as unknown as SourceCtx['logger'],
   }
 }

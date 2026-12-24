@@ -6,7 +6,7 @@
   "version": "5.0.0",
   "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.15.0 <2",
+  "kit": ">=1.15.2 <2",
   "scaffold": {
     "files": [],
     "tests": []

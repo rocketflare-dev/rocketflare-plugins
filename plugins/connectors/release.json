@@ -11,7 +11,7 @@
     "plugin-connectors": {
       "name": "@rocketflare/plugin-connectors",
       "version": "5.0.0",
-      "digest": "cff02f3205b2111e99ee06a5245f65539ba08328958c48d5efc69dacc8e3a129",
+      "digest": "f46267bb444d1652e6f5266edd482b9c758a00b7df62b5b9f78c5255cdfa7380",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -20,7 +20,7 @@
         "README.md": "a4df3b3b1b1c8472e3053684b28fbfe75d3aa99ad6fae1e101df0af32ead1f3f",
         "migrations/plugin-connectors-on-integrations.sql": "35e10ead4318f40f0aac8d3a38a4c039efc8a7322ebeb18496ca7e254557737c",
         "package.json": "bfcac5be7791c7bdae75f482f3ba833db7908f1ed713d25a417eb33e20cf7ea0",
-        "plugin.json": "02739ccc349470a6f1572703890e496d755359569d6978584effa26d0c4b114e",
+        "plugin.json": "bb48f28591760e7af819d947dd5b7a3d34cd5ac372c9cc9a09eb178d5105fb20",
         "scaffold/apps/cli/src/plugins/connectors/index.ts": "1f0cbc11638c0a196c861af98febbbe7925bc0f998e57ef40e1e090b83ed5df7",
         "scaffold/apps/web/src/plugins/connectors/api/routes.ts": "2f4fccd4ca3f328f00f2b8871b80707a3455169070543150469deca3e5b7cb16",
         "scaffold/apps/web/src/plugins/connectors/server.ts": "e74cbdee4b2cf74ea4cdf9dcfeb41f03af1634fc804935b275ac736e738c11cd",
@@ -61,7 +61,7 @@
         "src/ui/index.ts": "14ca811d485c73f3d97c88640f7572d903e67fdc66ca4872710bbdbb6f3f7069",
         "src/ui/public.ts": "e3af5a2cf3b34301220e44a0a735a335e679e70a1ef5e2190e0a43a59c15fd12",
         "src/ui/query-keys.ts": "d94c4797524d3d3638dcedfc714472ce1e5eb22e3b7ff15659735df608a9ad4a",
-        "tests/api/connectors.test.ts": "c35003865735a127ef968bad1888051aeaeaa0306fdd92567deebbf1307e734b",
+        "tests/api/connectors.test.ts": "f79dfbdbd31f179cfbeb51add25a960a6ac8afe8d4a4c9159841f162c15a7b09",
         "tests/api/migration.test.ts": "dc3432dcc7a6c8ca7e3aeb9c1de2c6d8d23933816a86ade248f9fd964a65c04a",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
       }

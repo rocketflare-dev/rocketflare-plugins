@@ -49,7 +49,7 @@ the admin connects it in **Settings → Integrations**, and connectors only sync
   integration's `clientCredentialsScope` and the tenant bound by the consent), so a moved connection
   works with no reconnect and this plugin writes no credential. A new connection's first sync is
   queued by the provider's `onConnected` (`startFirstSync`), not left to the hourly tick.
-- `plugin.json` needs kit 1.15 or later. The foreign-key target comes from
+- `plugin.json` needs kit 1.15.2 or later. The foreign-key target comes from
   `@rocketflare/kit-sdk/schema-symbols`; the plugin no longer depends on the kit's integrations package.
 
 ## How to apply

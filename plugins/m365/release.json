@@ -11,7 +11,7 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "5.0.0",
-      "digest": "674b0288d26e760520d9cac35d1b910bf45124f8cd83343a8fb045fae724177f",
+      "digest": "ec86b6d1f6d3c801b26ba9f0f193e877d6e3930e79117b6610c3f5e478436cbd",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,7 +19,7 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "802b0dc772cf6d1a961b251939fd6e2e88eaed454e962b3947423e592804e0c7",
         "package.json": "b48b041a3fb54467a59333b9644d6d1e5b60214fd09632dfe08adf5b598df4d3",
-        "plugin.json": "049f870aa3dd2dca33bfd07c8ddeb8356d97deb3bb8ed74ecb74ce392a201d9a",
+        "plugin.json": "89225fc35b789c80945e892291ad1a46eed3a3635ab1327032e9ab3a284e2bbd",
         "src/contracts/index.ts": "a8680090ac45bb123869d50c091ee6361556a9b6d488722e7916cb079f253db4",
         "src/graph.ts": "9c12adfa0449a9744fed97bdccbe8200a997553aae33870bc811ccec527f640b",
         "src/integration.ts": "669a904664cdb3ce13ee9b062a7baaef683b66e0e1f542475a996271e69e637d",
@@ -28,8 +28,8 @@
         "src/registry.test-d.ts": "2ef6ecfa46210cbc86952dca2a0284a3663009d3fb384b8f242714fb03095e10",
         "src/server.ts": "e6d9062a6d8e23ac1da1ba0c0fc39ad0462892c43f8eacb6671d0dd5dbaa57ba",
         "tests/api/m365-notifications.test.ts": "4db2058da085bff6fac2c40021803a2c3eca0239ecdfde7f65d8e567a8fa2ed9",
-        "tests/api/m365.test.ts": "8c1a5c40e53dcb714c625194ad6a841b93138ba1573eece8b6ef7662164ac985",
-        "tests/config/provider.test.ts": "673ba3b405f662820b3d21af71aa17366193bdb681fbef660089283882b13c30",
+        "tests/api/m365.test.ts": "94ffa4c75421d3041beb96fb8bd10ee1b4e5f59959c03c61d61df00186bceeaa",
+        "tests/config/provider.test.ts": "1a5a6272b5a5545584d2d485a15fe08b44e64bbf30fa52f31e8d7a82bcc7b4cf",
         "tests/entra-fixture.ts": "31343cfa1387f16d014ef385ffcbf67177e685b62801c628945d8f5f60631e6d",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
       }

@@ -48,7 +48,7 @@ probe, and a `completeConsent` hook that carries the consent proof. The admin co
   they still sync hourly. The notification URL must be https and reachable by Microsoft: a deployment
   on a private address connects but stays `degraded` ("not sending updates yet") and syncs hourly.
   No new permission is needed: the three application permissions cover it.
-- The plugin needs connectors 5.0.0 and kit 1.15 or later.
+- The plugin needs connectors 5.0.0 and kit 1.15.2 or later.
 
 ## How to apply
 

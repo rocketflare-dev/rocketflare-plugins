@@ -17,6 +17,7 @@
 import { readFileSync } from 'node:fs'
 import { allTables } from '@rocketflare/kit-sdk/db'
 import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
+import type { JobEnvelope, JobInput } from '@rocketflare/kit-sdk/jobs'
 import { tenants } from '@rocketflare/kit-sdk/schema-symbols'
 import {
   createExecutionContext,
@@ -84,28 +85,35 @@ async function member(email: string, role: 'owner' | 'member', tenant: string) {
   return { id: user.id, cookie: sessionCookieHeader(await createTestSession(db, user.id, tenant)) }
 }
 
-/** A job context whose `integrations` hands out the REAL kit client for the organisation's connection. */
 /** The key the kit's test kit seals with, so the plugin and the kit's client open each other's values. */
 const KEY = 'testkit-integrations-key-0123456789-abcdefghijklmnopqrstuvwxyz'
 
+/** A job context whose `integrations` hands out the REAL kit client for the organisation's connection. */
 function jobCtx() {
   const env = createTestEnv({ OAUTH_ENCRYPTION_KEY: KEY })
   const base = makeJobCtx({ db, env })
-  const ctx = {
+  const ctx: typeof base = {
     ...base,
     integrations: {
-      client: async (target: { tenantId: string }) =>
+      ...base.integrations,
+      client: async target =>
         target.tenantId === tenantId
           ? connected.client({ ranAs: 'system:connectors', userId: null })
           : Promise.reject(new Error('not connected')),
-      resolveConnection: async () => ({
-        ok: false as const,
-        error: 'not_connected' as const,
-        hint: '',
-      }),
+      resolveConnection: async () => ({ ok: false, error: 'not_connected', hint: '' }),
     },
-  } as typeof base
+  }
   return { env, ctx }
+}
+
+/** An `enqueue` that records each job and answers the envelope the kit's producer stamps over it. */
+function recordingEnqueue() {
+  const hooked: JobInput[] = []
+  const enqueue = async (input: JobInput): Promise<JobEnvelope> => {
+    hooked.push(input)
+    return { ...input, id: crypto.randomUUID(), enqueuedAt: new Date().toISOString() }
+  }
+  return { hooked, enqueue }
 }
 
 async function cursorsOf(tenant: string, resource: string) {
@@ -538,12 +546,13 @@ async function tick(env: ReturnType<typeof createTestEnv>, tenantIds: readonly s
 
 describe('the first sync of a new connection', () => {
   it('R1 onConnected queues one job, ids only; the job makes the cursors and queues each for this organisation', async () => {
-    const hooked: { type: string; payload: Record<string, unknown> }[] = []
+    const { hooked, enqueue } = recordingEnqueue()
+    // `onConnected`'s `enqueue` answers nothing, where an event's answers the envelope.
     await startFirstSync(
       {
         tenantId,
         enqueue: async input => {
-          hooked.push(input as never)
+          await enqueue(input)
         },
       },
       { id: connected.connection.id }
@@ -591,8 +600,8 @@ describe('a provider’s change notice', () => {
   }
 
   it('R1 requestSync queues one job, ids only, and the payload keeps its resource through the contract', async () => {
-    const hooked: { type: string; payload: Record<string, unknown> }[] = []
-    const ctx = { tenantId, enqueue: async (input: never) => void hooked.push(input) }
+    const { hooked, enqueue } = recordingEnqueue()
+    const ctx = { tenantId, enqueue }
     await requestSync(ctx, { connectionId: connected.connection.id, resource: 'users' })
     await requestSync(ctx, {
       connectionId: connected.connection.id,

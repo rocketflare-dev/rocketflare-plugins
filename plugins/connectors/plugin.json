@@ -6,7 +6,7 @@
   "version": "5.0.0",
   "package": "@rocketflare/plugin-connectors",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.15.0 <2",
+  "kit": ">=1.15.2 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/connectors/api/**",
@@ -51,6 +51,7 @@
     "@rocketflare/kit-sdk/jobs": [
       "jobCtx",
       "JobCtx",
+      "JobEnvelope",
       "JobHandler",
       "JobInput",
       "perTenantTask",
