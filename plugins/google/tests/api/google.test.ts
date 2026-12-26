@@ -14,7 +14,7 @@ import {
   sessionCookieHeader,
   setupTestDatabase,
 } from '@rocketflare/kit-testkit/integration'
-import { fakeVendor } from '@rocketflare/kit-testkit/integrations'
+import { fakeVendor, type VendorCall } from '@rocketflare/kit-testkit/integrations'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { googleIntegration } from '../../src/integration'
 import { products } from '../../src/products/index'
@@ -45,7 +45,7 @@ const vendor = fakeVendor({
       ),
       id_token: `${part({ alg: 'RS256' })}.${part({ iss: 'https://accounts.google.com', sub: '1', ...signedIn.claims })}.x`,
     }),
-    'POST /mcp/v1': call => {
+    'POST /mcp/v1': (call: VendorCall) => {
       const key = Object.entries(products).find(
         ([, p]) => new URL(p.url).host === call.url.host
       )?.[0]

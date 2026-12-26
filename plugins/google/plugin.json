@@ -36,7 +36,7 @@
       "sessionCookieHeader",
       "setupTestDatabase"
     ],
-    "@rocketflare/kit-testkit/integrations": ["fakeVendor"],
+    "@rocketflare/kit-testkit/integrations": ["fakeVendor", "VendorCall"],
     "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
   },
   "dependencies": {},
