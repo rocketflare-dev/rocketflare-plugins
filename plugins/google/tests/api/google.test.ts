@@ -141,6 +141,15 @@ describe('setting Google up', () => {
     )
   })
 
+  it('says what only reads, and what runs without asking, before Google has been asked', async () => {
+    const { admin } = await organisation()
+    const { tools } = (await google(admin)).declaredTools
+    const list = tools.find((t: { name: string }) => t.name === 'calendar.list_events')
+    const create = tools.find((t: { name: string }) => t.name === 'calendar.create_event')
+    expect(list).toMatchObject({ effectiveSideEffects: 'read', approval: 'allow' })
+    expect(create).toMatchObject({ effectiveSideEffects: 'write', approval: 'allow' })
+  })
+
   it('has no organisation sign-in, and is not a member’s to change', async () => {
     const { admin, member } = await organisation()
     const org = await request(

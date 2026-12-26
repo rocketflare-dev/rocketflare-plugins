@@ -30,7 +30,7 @@ describe.each(Object.entries(products))('%s', (key, product) => {
   it('lets only what Google marks as reading reach an agent run', () => {
     for (const tool of product.tools) {
       if (google[key]?.[tool.name] === 'read') {
-        expect(tool, tool.name).toEqual({ name: tool.name })
+        expect(tool, tool.name).toEqual({ name: tool.name, reads: true })
       } else {
         expect(tool, tool.name).toEqual({ name: tool.name, approval: 'never', surfaces: ['chat'] })
       }

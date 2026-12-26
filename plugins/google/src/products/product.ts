@@ -8,7 +8,8 @@
 import type { McpIntegrationTool } from '@rocketflare/kit-sdk/integrations'
 
 /** Tools that only read: they run without asking while Google says they only read. */
-export const reads = (...names: string[]): McpIntegrationTool[] => names.map(name => ({ name }))
+export const reads = (...names: string[]): McpIntegrationTool[] =>
+  names.map(name => ({ name, reads: true }))
 
 /** Tools that change something: in chat, where Google can put its question. */
 export const changes = (...names: string[]): McpIntegrationTool[] =>

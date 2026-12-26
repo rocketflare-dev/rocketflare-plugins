@@ -11,7 +11,7 @@
     "plugin-google": {
       "name": "@rocketflare/plugin-google",
       "version": "0.1.0",
-      "digest": "7f5a13d3559905b09b5f2ca6854edc47f6c677f2848bd62cb176f1bbc6f04e79",
+      "digest": "eb0e2fa122cb445f0972a698c304c648c619c79a6267594eb852100b0d3dd745",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -30,14 +30,14 @@
         "src/products/drive.ts": "21599f6026e818e747f67852d78e6219c3ad3262102662da7946c84df72f8552",
         "src/products/gmail.ts": "73ad72dde094ad2707a6f3e16ea4abb95f8f2312e924402480a3a03f153a6af8",
         "src/products/index.ts": "9e77142d3355de9ca46efcae4015253b6ff2f33465ab3b8d3d8a0ed82b1aa2c6",
-        "src/products/product.ts": "e27c90a723c9375ecb4fd7511c660eee60ea3403d65640101979a97746babecc",
+        "src/products/product.ts": "d3b75b66e861f0e8739e847b8dc7cbc2c3754b7582d1d3f1c2bf44dd5fac49c4",
         "src/products/sheets.ts": "aafbb83e156240903df181f42bd8e81716debc499c45da1e467c2f204192b84a",
         "src/products/slides.ts": "05a2b84761ec56a321a166ec6ac94d59b3a7239be93b22a321c9886f2b3d12a8",
         "src/products/tasks.ts": "6e5b11b3b7b64f595007dee0d7047ee1c8f51436e5223d0d17a2f18dcf09082e",
         "src/registry.test-d.ts": "c372110f4048df264f68b4d25e6380869256d905a1bf647aff8f62bbf0f67483",
         "src/server.ts": "2bb13043249f502ee5726e39db383146d06331313a93ccb9d9325717c24dd462",
-        "tests/api/google.test.ts": "c95f1d7135ca9bb42a799262f0b5b85e9ede86d11b05f166e88bb37c87038143",
-        "tests/config/declaration.test.ts": "73206e8076a2f96ff43f20522b386682cc69bf5f6ecae1e725b22da2c8fe9dd9",
+        "tests/api/google.test.ts": "e50573783b473cc8946205cb65b9f14fd4d71fbe94a0ccc055211ce90f1fd34b",
+        "tests/config/declaration.test.ts": "d1d5e60f6dde0ba5789fb8eb0f5554a3a7a6b0618c1c17934c1de0b045d5be63",
         "tests/google-tools.json": "a9eddb63c330cead62c7255079454fd58376aae4b54ff8799bd9ff720b8e2120",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
       }
