@@ -18,7 +18,7 @@ export const googleIntegration = defineIntegration({
   kind: 'mcp',
   id: GOOGLE_ID,
   title: 'Google',
-  description: 'Use your own Google account in chat: your calendar, tasks, files and mail.',
+  description: 'Use your own Google account in chat.',
   hosts: ['oauth2.googleapis.com', ...Object.values(products).map(p => new URL(p.url).hostname)],
   ownership: 'user',
   auth: [

@@ -11,7 +11,7 @@
     "plugin-google": {
       "name": "@rocketflare/plugin-google",
       "version": "0.1.0",
-      "digest": "eb0e2fa122cb445f0972a698c304c648c619c79a6267594eb852100b0d3dd745",
+      "digest": "ecd03cc6b1d45bdc663e150fe3847419e503f79b28a0107a61a13b3f0545ab4d",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -23,7 +23,7 @@
         "skills/google-setup/SKILL.md": "fa26d1c1d8c8e0e0ded0180dd5a152fc3ed475bcf6c419108f7571f7400bb375",
         "src/account.ts": "a17f53649c2867aedfe8a66f068c94201ae5df6c76301a3c6ab4fef85586fdd9",
         "src/contracts/index.ts": "b96db1fda3a0550d2a3ccfc337836924854fc9cbea1e1e55d59ad90494d71eca",
-        "src/integration.ts": "0420c96cd46aeb3d85875b0e5178e0503c8d79e6190bc48244a62913f0cffa7f",
+        "src/integration.ts": "a5fb6e54e4dd24ee5ec5887f3391f730f6140bafa2088fc93e042e3890adc71b",
         "src/products/calendar.ts": "b65825e7a42911a83bfa03543a1e2529acee11ae0880565208686af22e4b1469",
         "src/products/contacts.ts": "f442258ad36b8bb23c8a7d113f1e784892e68b4defb54cf5825e8a580c4bd502",
         "src/products/docs.ts": "94e5df7b4c85b4698a5aaa17d175e5c4e7568416d42f7b46d27f4a6fb48bc2f0",
