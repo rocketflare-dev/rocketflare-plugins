@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "google",
+  "label": "Google",
+  "description": "Google Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail in chat and agents: each person signs in once with their own personal or Workspace account, and an admin chooses the products.",
+  "version": "0.1.0",
+  "package": "@rocketflare/plugin-google",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "kit": ">=1.21.0 <2",
+  "scaffold": {
+    "files": [],
+    "tests": []
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-sdk/integrations": [
+      "defineIntegration",
+      "IntegrationAccount",
+      "McpIntegrationServer",
+      "McpIntegrationTool",
+      "oauth2Auth"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "sessionCookieHeader",
+      "setupTestDatabase"
+    ],
+    "@rocketflare/kit-testkit/integrations": ["fakeVendor"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+  },
+  "dependencies": {},
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [
+    {
+      "key": "GOOGLE_APPS_CLIENT_ID",
+      "secret": true
+    },
+    {
+      "key": "GOOGLE_APPS_CLIENT_SECRET",
+      "secret": true
+    }
+  ],
+  "workerExports": [],
+  "skills": ["google-setup"],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": []
+}
