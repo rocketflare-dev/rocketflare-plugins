@@ -5,21 +5,21 @@
   "plugin": {
     "id": "google",
     "name": "@rocketflare/plugin-google",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "packages": {
     "plugin-google": {
       "name": "@rocketflare/plugin-google",
-      "version": "0.1.0",
-      "digest": "77671e77ac42eb254d0f3923cc17a49aee3b2d204337e36cb3b3359e9d1f35b6",
+      "version": "0.2.0",
+      "digest": "210ca7b45bcc9808911f8f63aa2a196207e108a9adea4f4e20ab05a2e4298c50",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "c8c0b247e2b86c2aa33c5d756b88039e2485d9966811b5a0c703845e7dc96c2a",
-        "package.json": "f14804b3dbe4b6856fc5f6f046111424ba614565ec04d8a80bee541eba11df02",
-        "plugin.json": "50161752cd1fcc3e23595a51bc34036544da58508fabb7a3b469232caa89a08e",
+        "package.json": "109c836c112a71a6111c97fd8015d19d2101139db39225fd0c27ee4dbe48898e",
+        "plugin.json": "89290d9bf3e4549a4713bf6fb9b5fe049b524afbd2ca1e06fced4742cd122b8b",
         "skills/google-setup/SKILL.md": "898fa21071310323271d4c62c5b4c9fb08d3f42bf36af6ddc1c5d9867076d295",
         "src/account.ts": "a17f53649c2867aedfe8a66f068c94201ae5df6c76301a3c6ab4fef85586fdd9",
         "src/contracts/index.ts": "b96db1fda3a0550d2a3ccfc337836924854fc9cbea1e1e55d59ad90494d71eca",

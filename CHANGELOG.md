@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## google 0.2.0 — 2026-12-26
+
+Agents can now change things in Google, and every such change waits for a person's yes.
+[Porting note](plugins/google/docs/upgrades/0.2.0.md).
+
 ## google 0.1.0 — 2026-12-26
 
 The first release. Google Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail as one integration of the kit: each person signs in once with their own account, and an admin turns products on.
