@@ -44,11 +44,11 @@ pnpm install
 Then ask your coding agent to *set up Google*: the `google-setup` skill walks through the Google Cloud
 project, and says where the two secrets go, `GOOGLE_APPS_CLIENT_ID` and `GOOGLE_APPS_CLIENT_SECRET`. They are not
 the kit's `GOOGLE_CLIENT_ID`, which is for signing in to the app. An organisation may bring its own
-Google client instead, on the integration's card.
+Google client instead, under Configuration in Settings.
 
 ## Personal and Workspace accounts
 
-Both sign in the same way. On the card, **Only allow accounts from** limits people to your own domains: a personal
+Both sign in the same way. In Settings, under Configuration, **Only allow accounts from** limits people to your own domains: a personal
 account is then refused, whatever its address says, because the plugin goes by the organisation Google names in the
 sign-in. A Workspace admin can also block the app in Google's own admin console, and that always wins.
 

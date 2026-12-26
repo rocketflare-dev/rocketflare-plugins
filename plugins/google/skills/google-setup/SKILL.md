@@ -71,7 +71,7 @@ Deployed: `pnpm provision secrets <env>`, which they run.
 ## 5. Turn it on, then connect
 
 1. An admin: Settings → Integrations → Google → Turn on, and the products. No Google sign-in is needed.
-2. For a company: **Only allow accounts from**, with its domain.
+2. For a company: the Configuration tab, **Only allow accounts from**, with its domain.
 3. Each person, the admin too: My connections → Google → Connect, with their own account.
 4. **Test connection**, then ask in chat "what is on my calendar this week?".
 
