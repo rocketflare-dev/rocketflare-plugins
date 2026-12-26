@@ -6,7 +6,7 @@
   "version": "0.1.0",
   "package": "@rocketflare/plugin-google",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.21.0 <2",
+  "kit": ">=1.22.0 <2",
   "scaffold": {
     "files": [],
     "tests": []
