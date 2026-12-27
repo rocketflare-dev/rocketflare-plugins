@@ -3,6 +3,9 @@
  * from there. Below the box: everything you have shared, newest first, with its GitHub link once
  * logged.
  *
+ * `RepositoryPanel` is for whoever may choose the repository, and only where the organisation has
+ * connected GitHub; anybody else sees nothing of it.
+ *
  * `?from=/some/path` (any page may link here with it) is recorded as where the person was.
  */
 
@@ -23,6 +26,7 @@ import {
   issueReportOutputSchema,
 } from '@rocketflare/plugin-issue-reports/contracts'
 import {
+  RepositoryPanel,
   useIssueReportsStatus,
   useMyIssueReports,
   useStartIssueReport,
@@ -81,8 +85,8 @@ export default function ReportIssuePage() {
 
       {!configured && (
         <div role="alert" className="alert alert-warning">
-          Ideas & issues is not set up on this deployment yet — an administrator needs to add the
-          GitHub repository and token.
+          {status.data?.problem ??
+            'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.'}
         </div>
       )}
 
@@ -148,6 +152,8 @@ export default function ReportIssuePage() {
           />
         )}
       </SectionPanel>
+
+      <RepositoryPanel />
     </div>
   )
 }

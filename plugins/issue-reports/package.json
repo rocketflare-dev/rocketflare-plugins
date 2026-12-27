@@ -8,7 +8,9 @@
     "./public": "./src/public.ts",
     "./ui": "./src/ui/index.ts",
     "./ui/public": "./src/ui/public.ts",
-    "./contracts": "./src/contracts/index.ts"
+    "./contracts": "./src/contracts/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@rocketflare/kit-core": "workspace:*",
+    "@rocketflare/kit-testkit": "workspace:*",
     "@tanstack/react-query": "^5.105.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

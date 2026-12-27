@@ -23,7 +23,7 @@ export function FilingNotice() {
   return (
     <p className="text-xs text-base-content/70">
       Logging this posts the draft above, your name, the page you were on and the whole conversation
-      above to GitHub, where anyone with access to the repository can read it.
+      above to the GitHub repository named here, where anyone with access to it can read it.
     </p>
   )
 }

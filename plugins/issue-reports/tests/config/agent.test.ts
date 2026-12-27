@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 import { runIssueReport } from '../../src/agent/refine'
 import type { IssueReportInput } from '../../src/contracts/index'
 import { ISSUE_REPORT_FILE_CHOICE } from '../../src/contracts/index'
-import { issueMarkerFor } from '../../src/services/github'
+import { issueMarkerFor, reportMarkerFor } from '../../src/services/github'
 
 class Parked extends Error {
   constructor(readonly key: string) {
@@ -83,6 +83,8 @@ function fakeGithub(tenantId = TENANT_A) {
         body: 'Filed report.\n\n<!-- rftenantffffffffffffffff -->',
       })
     }
+    // Nothing of this report's is there yet: the lists read before a post.
+    if (method === 'GET' && /\/(issues|comments)$/.test(path)) return reply([])
     if (method === 'GET' && path.startsWith('/repos/acme/app/issues/')) {
       return reply({ message: 'Not Found' }, 404)
     }
@@ -183,7 +185,9 @@ function conversation(script: unknown[], config: PluginConfig = CONFIGURED, tena
     /** Run until it parks (→ the key it waits on) or finishes (→ its output). */
     run: async () => {
       try {
-        return { output: await runIssueReport(ctx, { fetch: github.fetch }) }
+        return {
+          output: await runIssueReport(ctx, { fetch: github.fetch, chosen: async () => null }),
+        }
       } catch (err) {
         if (err instanceof Parked) return { parkedOn: err.key }
         throw err
@@ -246,7 +250,7 @@ describe('issue-reports agent', () => {
     expect(await c.run()).toEqual({ parkedOn: 'review:2' })
     expect(c.asks[1]?.spec).toMatchObject({
       kind: 'choice',
-      options: [{ value: ISSUE_REPORT_FILE_CHOICE, label: 'Log it on GitHub' }],
+      options: [{ value: ISSUE_REPORT_FILE_CHOICE, label: 'Log it in acme/app' }],
       allowOther: true,
     })
     // A search, but no write: nothing is filed before the person agrees.
@@ -270,7 +274,8 @@ describe('issue-reports agent', () => {
     expect(created?.url).toBe('https://api.github.com/repos/acme/app/issues')
     const body = created?.body as { title: string; body: string }
     expect(body.title).toBe(DRAFT.title)
-    expect(body.body).toContain(`<!-- ${await issueMarkerFor(TENANT_A)} -->`)
+    expect(body.body).toContain(await issueMarkerFor(TENANT_A))
+    expect(body.body).toContain(await reportMarkerFor('00000000-0000-4000-8000-000000000002'))
     expect(body.body).toContain('**Steps to reproduce**')
     expect(body.body).toContain('**Page:** `/orders/calendar`')
     expect(body.body).toContain('<summary>Full conversation</summary>')
@@ -304,7 +309,7 @@ describe('issue-reports agent', () => {
     ])
     expect(await c.run()).toEqual({ parkedOn: 'review:0' })
     expect(c.asks[0]?.spec).toMatchObject({
-      title: 'Add this to #12 — Calendar shows a moved order on the old day?',
+      title: 'Add this to #12 in acme/app — Calendar shows a moved order on the old day?',
     })
     c.answer('review:0', { value: ISSUE_REPORT_FILE_CHOICE })
     const done = await c.run()

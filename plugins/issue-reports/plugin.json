@@ -6,7 +6,7 @@
   "version": "4.0.0",
   "package": "@rocketflare/plugin-issue-reports",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.24.0 <2",
   "uses": {
     "@rocketflare/kit-sdk/ai": [
       "agentCtx",
@@ -95,8 +95,10 @@
   "workerExports": [],
   "skills": [],
   "schema": {
-    "tables": [],
+    "tables": ["issue_reports_settings"],
     "rlsExcluded": []
   },
-  "migrations": []
+  "migrations": [
+    "issue_reports_settings — one row per tenant (unique tenant_id): the GitHub repository the organisation chose for its reports (name, GitHub id, public or not, who chose it) and the check under way; RLS policy"
+  ]
 }
