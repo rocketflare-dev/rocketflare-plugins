@@ -249,6 +249,25 @@ describe('what was approved is what is posted', () => {
   })
 })
 
+it('a comment’s issue is looked up only in the repository the person is about to be shown', async () => {
+  const org = await acme()
+  const { issueMarkerFor } = await import('../../src/services/github')
+  const body = `<!-- ${await issueMarkerFor(org.tenantId)} -->`
+  github.seed('other/app', { title: 'Something else', body })
+  const run = await report(env, org, [
+    { action: 'draft', draft: { ...DRAFT, mode: 'comment', existingIssueNumber: 1 } },
+    { action: 'draft', draft: DRAFT },
+  ])
+  // The choice changes after the target is read (the second read of it) and before the lookup.
+  let reads = 0
+  github.before = async call => {
+    if (call.path === '/repos/acme/app' && ++reads === 2) await choose(org.tenantId, 'other/app', 4)
+    return undefined
+  }
+  await run.go()
+  expect((await run.asked()).title).toBe('Log this bug in other/app on GitHub?')
+})
+
 describe('one report, one issue', () => {
   it.each(['acme/app', DEPLOYMENT_REPO])(
     'an answer lost after the post finds the issue it made (%s)',

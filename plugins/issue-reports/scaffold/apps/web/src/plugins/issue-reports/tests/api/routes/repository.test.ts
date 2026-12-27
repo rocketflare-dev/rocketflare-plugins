@@ -21,11 +21,13 @@ import {
   type TestEnv,
 } from '@rocketflare/kit-testkit/integration'
 import { connectAs } from '@rocketflare/kit-testkit/integrations'
+import { makeJobCtx } from '@rocketflare/kit-testkit/unit'
 import {
   ISSUE_REPORTS_CHECK_JOB,
   type IssueReportsRepository,
   issueReportsRepositorySchema,
 } from '@rocketflare/plugin-issue-reports/contracts'
+import { checkRepository } from '@rocketflare/plugin-issue-reports/public'
 import { issueReportsSettings } from '@rocketflare/plugin-issue-reports/schema'
 import {
   FakeGithub,
@@ -271,20 +273,21 @@ describe.each(['enforce', 'off'] as const)('tenant isolation (row security %s)',
   it('a check for one organisation neither reads nor writes another’s row', async () => {
     const env = testEnv({ TENANT_SCOPE_MODE: mode })
     const a = await organisation()
+    const b = await organisation()
     await put(env, a.admin.headers, 'acme/app')
-    const [row] = await db
+    await put(env, b.admin.headers, 'acme/public')
+    const [ofA] = await db
       .select()
       .from(issueReportsSettings)
       .where(eq(issueReportsSettings.tenantId, a.tenantId))
-    const b = await organisation()
-    // B's organisation with A's check id, as a job that mixed them up would carry.
-    const { checkRepository } = await import('@rocketflare/plugin-issue-reports/public')
-    const { makeJobCtx } = await import('@rocketflare/kit-testkit/unit')
-    await checkRepository(makeJobCtx({ db, env }), {
-      tenantId: b.tenantId,
-      checkId: row?.checkId ?? '',
-    })
-    expect(github.calls).toEqual([])
+    // The worst case: B's check carries the same id as A's.
+    const checkId = ofA?.checkId ?? ''
+    await db
+      .update(issueReportsSettings)
+      .set({ checkId })
+      .where(eq(issueReportsSettings.tenantId, b.tenantId))
+    await checkRepository(makeJobCtx({ db, env }), { tenantId: b.tenantId, checkId })
+    expect((await read(env, b.admin.headers)).chosen?.repository).toBe('acme/public')
     expect((await read(env, a.admin.headers)).chosen).toBeNull()
   })
 })
