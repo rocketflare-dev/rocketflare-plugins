@@ -90,6 +90,41 @@ export const WEB_SEARCH_MAX_RESULTS = 10
 export const WEB_SEARCH_DEFAULT_RESULTS = 5
 const API_KEY_MAX = 500
 
+// ---- Tools --------------------------------------------------------------------------------------
+
+/** The same three choices, in the same words, as Settings gives a connected service's tools. */
+export const WEB_TOOL_MODES = ['allow', 'ask', 'off'] as const
+export const webToolModeSchema = z.enum(WEB_TOOL_MODES)
+export type WebToolMode = z.infer<typeof webToolModeSchema>
+
+export const WEB_TOOL_MODE_LABELS: Record<WebToolMode, string> = {
+  allow: 'Always allow',
+  ask: 'Needs approval',
+  off: 'Off',
+}
+
+export const WEB_TOOLS = ['web_search', 'fetch_page'] as const
+export type WebToolName = (typeof WEB_TOOLS)[number]
+
+export const WEB_TOOL_INFO: Record<WebToolName, { name: string; description: string }> = {
+  web_search: {
+    name: 'Search the web',
+    description: 'Sends the search words to your provider and reads the results.',
+  },
+  fetch_page: {
+    name: 'Read a web page',
+    description:
+      'Opens an address a person wrote or a search found. Any other address always needs approval, or is refused.',
+  },
+}
+
+/** One choice for each tool. One nobody has chosen is allowed. */
+export const webToolModesSchema = z.object({
+  web_search: webToolModeSchema.default('allow'),
+  fetch_page: webToolModeSchema.default('allow'),
+})
+export type WebToolModes = z.infer<typeof webToolModesSchema>
+
 // ---- Contracts ----------------------------------------------------------------------------------
 
 /**
@@ -101,6 +136,7 @@ export const webSearchSettingsSchema = z.object({
   provider: webSearchProviderSchema,
   hasCredential: z.boolean(),
   maxResults: z.number().int().min(1).max(WEB_SEARCH_MAX_RESULTS),
+  tools: webToolModesSchema,
   updatedAt: z.coerce.date().nullable(),
 })
 export type WebSearchSettings = z.infer<typeof webSearchSettingsSchema>
@@ -116,6 +152,13 @@ export const updateWebSearchSettingsSchema = z
     provider: webSearchProviderSchema.optional(),
     apiKey: z.string().trim().min(1).max(API_KEY_MAX).nullable().optional(),
     maxResults: z.coerce.number().int().min(1).max(WEB_SEARCH_MAX_RESULTS).optional(),
+    /** The tools named change; the rest stay as they are. */
+    tools: z
+      .strictObject({
+        web_search: webToolModeSchema.optional(),
+        fetch_page: webToolModeSchema.optional(),
+      })
+      .optional(),
   })
   .refine(body => Object.keys(body).length > 0, { message: 'Nothing to update' })
 export type UpdateWebSearchSettings = z.infer<typeof updateWebSearchSettingsSchema>

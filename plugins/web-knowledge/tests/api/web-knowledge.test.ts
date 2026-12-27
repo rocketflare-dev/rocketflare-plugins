@@ -20,6 +20,7 @@ import { WEB_SEARCH_TOOL, webSearchTool } from '../../src/tools/web-search'
 import { webTools } from '../../src/tools/web-tools'
 
 const db = setupTestDatabase()
+const ALLOWED = { web_search: 'allow', fetch_page: 'allow' } as const
 
 let tenantId: string
 let otherTenantId: string
@@ -52,6 +53,7 @@ describe('nextSettings (the update rules)', () => {
     provider: 'tavily',
     apiKeyEnc: 'sealed',
     maxResults: 5,
+    tools: {},
     updatedByUserId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -114,6 +116,28 @@ describe('agent tools', () => {
     await put(tenantId, { enabled: true })
   })
 
+  it('follow the admin’s choice for each: asked first, or not offered', async () => {
+    const offered = async (tenant: string) =>
+      webKnowledgeEngine.tools(makeAgentToolContext({ db, tenantId: tenant }))
+    for (const tool of await offered(tenantId)) expect(tool.requiresApproval).toBeUndefined()
+
+    await put(tenantId, { tools: { web_search: 'ask' } })
+    const [search, page] = await offered(tenantId)
+    expect(search).toMatchObject({ requiresApproval: true, onReject: 'tell_model' })
+    expect(page?.requiresApproval).toBeUndefined()
+
+    // The other choice stays, and the source rule is there whatever is chosen.
+    await put(tenantId, { tools: { fetch_page: 'off' } })
+    expect(await toolsFor(tenantId)).toEqual([WEB_SEARCH_TOOL])
+    expect((await offered(tenantId))[0]?.requiresApproval).toBe(true)
+    await put(tenantId, { tools: { fetch_page: 'ask' } })
+    expect((await offered(tenantId))[1]).toMatchObject({
+      requiresApproval: true,
+      egressGuard: { urlInput: 'url', urlFrom: ['user', WEB_SEARCH_TOOL] },
+    })
+    await put(tenantId, { tools: ALLOWED })
+  })
+
   it('web_search opens the key only at call time and answers normalised hits', async () => {
     const ctx = makeToolCtx({ db, tenantId })
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -159,7 +183,7 @@ describe('agent tools', () => {
 
   it('declares its egress answers: a source rule on fetch_page, an acceptance on web_search', async () => {
     const ctx = makeToolCtx({ db, tenantId })
-    const search = { provider: 'brave' as const, maxResults: 3, apiKeyEnc: 'x' }
+    const search = { provider: 'brave' as const, maxResults: 3, apiKeyEnc: 'x', tools: ALLOWED }
     const tools = webTools(ctx, search, vi.fn())
     const page = tools.find(t => t.name === FETCH_PAGE_TOOL)
     const found = tools.find(t => t.name === WEB_SEARCH_TOOL)
@@ -174,7 +198,7 @@ describe('agent tools', () => {
   it('fetch_page sends the URL it checked: a fragment is dropped before the request', async () => {
     const ctx = makeToolCtx({ db, tenantId, requesterUrls: ['https://pasted.example.com/article'] })
     const apiKeyEnc = (await loadRow(db, tenantId))?.apiKeyEnc ?? ''
-    const search = { provider: 'brave' as const, maxResults: 3, apiKeyEnc }
+    const search = { provider: 'brave' as const, maxResults: 3, apiKeyEnc, tools: ALLOWED }
     const fetch = vi.fn(
       async (_input: RequestInfo | URL) =>
         new Response('pasted page', { headers: { 'content-type': 'text/plain' } })

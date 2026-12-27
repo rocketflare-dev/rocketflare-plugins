@@ -11,13 +11,13 @@
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
       "version": "4.1.0",
-      "digest": "3bbede270d90a9e7b8b2d8498fdc69a90074cdd67b1272c879c6ee505b2bf577",
+      "digest": "7e4c4883c51eea5038eb7abd1480b30540ab17f03b5149e5124e53b7d412d200",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "2610d91e0797f5914c14fe93e4ad21298f81c8a115bafe0015b02f051f03cac1",
+        "README.md": "ec389d20fd22738de7428850385afcc313c45bd29014431190a1a8031edd8bd6",
         "package.json": "bc61e8fecb2389c6dc8f36b2ed6e44d3d00c0cbf8360f7713dd0ee3f85f25f57",
         "plugin.json": "a4d9717fd9beddd42d8d977a4eb6113a38aa3932da83f9032ee2c6bbea5f1ba6",
         "scaffold/apps/web/src/plugins/global-search/api/router.ts": "c80a22b705b571006f1e13aa868cf852d96512e74bfdcc3a0a696199885ffd26",
@@ -26,7 +26,7 @@
         "scaffold/apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "328f3815ab3de116c29f6ac68a7c0982ac6f25ccfd6cc98d0669534264647778",
         "scaffold/apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "8d6a763e29c9c1ee36c604857143076e9c1aeaa504b693f3a8a47b9396cce043",
         "scaffold/apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "ebeaa842646ec22a5a3dd103cdb8abad56719291dc52434a411b6f03eab65a09",
-        "scaffold/apps/web/src/plugins/global-search/ui.ts": "c874a427b8e963e5928e368a51c4735c511b705390b6780c252a129b7f13aaf3",
+        "scaffold/apps/web/src/plugins/global-search/ui.ts": "b76d090c7baa8601746bb646d44d40eff471a2c64d4ebe13d6fd939630c3847f",
         "scaffold/apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx": "10274110a70be679ba8e9181258596ff7d66d0fca7d2dbc90dbf0dd7c19098d2",
         "scaffold/apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "2536e50d18e3052c01aa4f61ac5d381210930c5622e2b0fc1120dd139465fe73",
         "src/contracts/index.ts": "34a222a0705bb3e1043a62e05c3c8a383f828431cd9778ad04d8447d1655c30a",
@@ -76,7 +76,7 @@
     "apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "328f3815ab3de116c29f6ac68a7c0982ac6f25ccfd6cc98d0669534264647778",
     "apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "8d6a763e29c9c1ee36c604857143076e9c1aeaa504b693f3a8a47b9396cce043",
     "apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "ebeaa842646ec22a5a3dd103cdb8abad56719291dc52434a411b6f03eab65a09",
-    "apps/web/src/plugins/global-search/ui.ts": "c874a427b8e963e5928e368a51c4735c511b705390b6780c252a129b7f13aaf3",
+    "apps/web/src/plugins/global-search/ui.ts": "b76d090c7baa8601746bb646d44d40eff471a2c64d4ebe13d6fd939630c3847f",
     "apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx": "10274110a70be679ba8e9181258596ff7d66d0fca7d2dbc90dbf0dd7c19098d2",
     "apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "2536e50d18e3052c01aa4f61ac5d381210930c5622e2b0fc1120dd139465fe73"
   }

@@ -42,6 +42,8 @@ export const globalSearchSettingsTabs: NonNullable<UiPlugin['settingsTabs']> = (
         {
           id: 'search',
           label: 'Re-ranking',
+          // It orders what a search finds, and connects nothing: not one of the Integrations.
+          group: 'Knowledge',
           icon: createElement(MagnifyingGlassIcon, { className: 'w-4 h-4' }),
           content: createElement(Suspense, { fallback: null }, createElement(SearchSettingsPage)),
         },

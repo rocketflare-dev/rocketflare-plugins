@@ -15,7 +15,9 @@ import {
   WEB_SEARCH_DEFAULT_RESULTS,
   type WebSearchProvider,
   type WebSearchSettings,
+  type WebToolModes,
   webSearchProviderSchema,
+  webToolModesSchema,
 } from '../contracts/index'
 import { type WebSearchSettingsRow, webSearchSettings } from '../schema'
 
@@ -24,6 +26,12 @@ export interface EnabledSearch {
   provider: WebSearchProvider
   maxResults: number
   apiKeyEnc: string
+}
+
+/** The stored choices, whole. One this release cannot read asks a person first. */
+export function toolModesOf(row: Pick<WebSearchSettingsRow, 'tools'> | undefined): WebToolModes {
+  const parsed = webToolModesSchema.safeParse(row?.tools ?? {})
+  return parsed.success ? parsed.data : { web_search: 'ask', fetch_page: 'ask' }
 }
 
 export async function loadRow(
@@ -51,6 +59,7 @@ export function toSettings(row: WebSearchSettingsRow | undefined): WebSearchSett
     provider: providerOf(row),
     hasCredential: Boolean(row?.apiKeyEnc),
     maxResults: row?.maxResults ?? WEB_SEARCH_DEFAULT_RESULTS,
+    tools: toolModesOf(row),
     updatedAt: row?.updatedAt ?? null,
   }
 }
@@ -62,12 +71,17 @@ export function toSettings(row: WebSearchSettingsRow | undefined): WebSearchSett
 export async function loadEnabledSearch(
   db: Database,
   tenantId: string
-): Promise<EnabledSearch | null> {
+): Promise<(EnabledSearch & { tools: WebToolModes }) | null> {
   const row = await loadRow(db, tenantId)
   if (!row?.enabled || !row.apiKeyEnc) return null
   const provider = webSearchProviderSchema.safeParse(row.provider)
   if (!provider.success) return null
-  return { provider: provider.data, maxResults: row.maxResults, apiKeyEnc: row.apiKeyEnc }
+  return {
+    provider: provider.data,
+    maxResults: row.maxResults,
+    apiKeyEnc: row.apiKeyEnc,
+    tools: toolModesOf(row),
+  }
 }
 
 /** `keep` the sealed key, `clear` it, or seal this new plaintext. */
@@ -77,6 +91,7 @@ export interface NextSettings {
   enabled: boolean
   provider: WebSearchProvider
   maxResults: number
+  tools: WebToolModes
   key: KeyChange
   /** Whether a key will exist after the write — what "enabled needs a key" is checked against. */
   hasKey: boolean
@@ -106,6 +121,7 @@ export function nextSettings(
     enabled: body.enabled ?? (firstKey || (existing?.enabled ?? false)),
     provider,
     maxResults: body.maxResults ?? existing?.maxResults ?? WEB_SEARCH_DEFAULT_RESULTS,
+    tools: { ...toolModesOf(existing), ...body.tools },
     key,
     hasKey,
   }
@@ -128,6 +144,7 @@ export async function saveSettings(
     enabled: next.enabled,
     provider: next.provider,
     maxResults: next.maxResults,
+    tools: next.tools,
     updatedByUserId: userId,
     ...(apiKeyEnc !== undefined && { apiKeyEnc }),
   }

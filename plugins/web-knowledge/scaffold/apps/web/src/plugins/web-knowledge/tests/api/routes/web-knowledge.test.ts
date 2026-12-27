@@ -73,6 +73,17 @@ describe('settings routes', () => {
     expect(await json(res)).toMatchObject({ statusCode: 403, error: expect.any(String) })
   })
 
+  it('saves a choice for one tool and leaves the other; a member or an unknown tool is refused', async () => {
+    const saved = await put(ownerCookie, { tools: { web_search: 'ask' } })
+    expect(await json(saved)).toMatchObject({ tools: { web_search: 'ask', fetch_page: 'allow' } })
+    const next = await put(ownerCookie, { tools: { fetch_page: 'off' } })
+    expect(await json(next)).toMatchObject({ tools: { web_search: 'ask', fetch_page: 'off' } })
+    expect((await put(memberCookie, { tools: { web_search: 'allow' } })).status).toBe(403)
+    expect((await put(ownerCookie, { tools: { other: 'allow' } })).status).toBe(400)
+    const other = await request(BASE, { headers: otherCookie })
+    expect(await json(other)).toMatchObject({ tools: { web_search: 'allow', fetch_page: 'allow' } })
+  })
+
   it('refuses to turn search on without a key', async () => {
     const res = await put(ownerCookie, { enabled: true })
     expect(res.status).toBe(400)

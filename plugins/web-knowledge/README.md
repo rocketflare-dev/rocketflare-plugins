@@ -76,6 +76,10 @@ files are the app's:
 `[]` unless the row is enabled **and** has a key, so a model is never shown a tool that could only
 answer "not configured". The key is opened only inside a tool's handler, when a call is made.
 
+An admin chooses for each tool in Settings → Web search → Tools: Always allow (where both start), Needs approval, which stops
+for a person before each call, or Off, which never offers it. `webTools` applies the choice. Whatever it is, `fetch_page` still
+asks about, or refuses, an address that neither a person wrote nor `web_search` returned.
+
 `fetch_page` uses the provider's own extraction when it has one (Tavily, Exa, Firecrawl).
 Otherwise the Worker fetches the page itself behind `guardUrl` (http/https only, default ports, no
 IP literals, no localhost or private suffixes), with manual redirects that run the guard again on
