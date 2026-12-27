@@ -163,10 +163,11 @@ describe('whose account it is', () => {
     }
     const { answer } = await call(db, cyd, 'mail_send_message', MAIL)
     expect(answer.error).toBe('not_connected')
-    await expect(card(db, cyd, 'calendar_cancel_event', CANCEL)).rejects.toMatchObject({
-      statusCode: 400,
-      message: expect.stringContaining('not connected'),
-    })
+    // Asked to connect, and never to approve something that could not happen.
+    const asking = (await toolsOf(db, cyd)).filter(
+      tool => tool.requiresApproval || tool.approvalCard
+    )
+    expect(asking).toEqual([])
     expect(graph.vendor.calls).toEqual([])
   })
 
@@ -494,6 +495,30 @@ describe('one product failing', () => {
     expect(await json(test)).toMatchObject({ state: 'healthy' })
     expect(requests().at(-1)).toBe('GET ')
     expect((await call(db, ada, 'calendar_read_event', { eventId: 'ev1' })).text).toContain('ada')
+  })
+
+  it('is never counted against the account, however often it fails', async () => {
+    graph.failing["/v1.0/me/drive/root/search(q='plan')"] = () => graph.status(503, 'busy')
+    for (let i = 0; i < 6; i++) await call(db, ada, 'files_search_files', { query: 'plan' })
+    const { integrationDailyCounters } = allTables(db)
+    const { id } = await connection(ada)
+    const counted = await db
+      .select()
+      .from(integrationDailyCounters)
+      .where(eq(integrationDailyCounters.connectionId, id))
+    expect(counted).toEqual([])
+  })
+})
+
+describe('choosing Always allow', () => {
+  it('warns first on what reaches other people, and on nothing else', async () => {
+    const warned = (await toolsOf(db, ada)).filter(tool => tool.alwaysAllowWarning)
+    expect(warned.map(tool => tool.name.replace('microsoft_', '')).sort()).toEqual([
+      'calendar_change_event',
+      'calendar_create_event',
+      'mail_reply_to_message',
+      'mail_send_message',
+    ])
   })
 })
 

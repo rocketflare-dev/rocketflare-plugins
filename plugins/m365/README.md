@@ -25,8 +25,8 @@ connect their own account.
 - A reply goes only to the people approved: the tool reads who Outlook addressed it to, and throws the
   draft away when they differ.
 - A tool that asks first is not offered to AI apps connected over MCP.
-- **Before you set Send mail or Reply to Always allow:** mail can contain text meant to trick the assistant,
-  and it would then send without anybody looking.
+- **Before anyone sets sending mail, replying, or creating or changing events to Always allow**, the app warns
+  them: mail and invitations can contain text meant to trick the assistant, and nobody would be looking.
 
 ## The directory sync
 

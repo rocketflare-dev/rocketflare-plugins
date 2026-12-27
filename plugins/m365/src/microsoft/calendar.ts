@@ -29,6 +29,8 @@ import {
 } from './tool'
 
 const PRODUCT = { product: 'calendar' } as const
+const INVITES_UNSEEN =
+  'An invitation or a mail can contain text written to trick the assistant. It could then invite people, and send them what it writes, without anybody looking.'
 /** The most one answer lists, and the days it may span. */
 const EVENTS_MAX = 100
 const WINDOW_DAYS = 62
@@ -313,6 +315,7 @@ function createEvent(ctx: ToolCtx, client: Client): Tool {
     description:
       'Create one event in the person’s own Outlook calendar. Everybody in `attendees` is sent an invitation from them at once.',
     question: 'Create this event in your Microsoft calendar, and invite everybody it names?',
+    alwaysAllowWarning: INVITES_UNSEEN,
     schema: z.object({
       subject: subjectSchema,
       start: localTimeSchema,
@@ -483,6 +486,7 @@ function changeEvent(ctx: ToolCtx, client: Client): Tool {
     description:
       'Change one event the person organises in their own Outlook calendar: its subject, time, place or who is invited. Everybody invited is told. Read it with read_event first.',
     question: 'Change this event in your Microsoft calendar, and tell everybody it names?',
+    alwaysAllowWarning: INVITES_UNSEEN,
     schema: changeSchema,
     async card(input): Promise<ToolApprovalCard> {
       const zone = await zoneOf(ctx, input.timeZone)

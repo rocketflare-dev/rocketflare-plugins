@@ -139,6 +139,8 @@ export async function send(client: Client, target: string, call: Call): Promise<
     res = await client.fetch(url, {
       method,
       signal,
+      // One product's trouble is not the account's: `health` asks for that on its own.
+      countsForHealth: false,
       headers: {
         Accept: 'application/json',
         ...headers,

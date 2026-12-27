@@ -57,6 +57,8 @@ export function writeTool<Schema extends z.ZodType>(
   spec: Spec<Schema> & {
     /** The question where there is no card: an agent run. */
     readonly question: string
+    /** What to know before nobody is asked any more. */
+    readonly alwaysAllowWarning?: string
     card(input: z.infer<Schema>): Promise<ToolApprovalCard> | ToolApprovalCard
   }
 ): Tool {
@@ -72,6 +74,7 @@ export function writeTool<Schema extends z.ZodType>(
     requiresApproval: true,
     onReject: 'tell_model',
     approvalMessage: spec.question,
+    ...(spec.alwaysAllowWarning && { alwaysAllowWarning: spec.alwaysAllowWarning }),
     async approvalCard(input) {
       try {
         return await spec.card(input)

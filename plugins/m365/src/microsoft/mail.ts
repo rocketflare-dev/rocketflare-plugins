@@ -21,6 +21,8 @@ import {
 } from './tool'
 
 const PRODUCT = { product: 'mail' } as const
+const SENDS_UNSEEN =
+  'Mail can contain text written to trick the assistant into sending something. It would then go out without anybody looking.'
 const BODY_MAX = 30_000
 const ATTACHMENTS_MAX = 50
 /** The most people one mail may go to: every one of them is on the card. */
@@ -226,6 +228,7 @@ function sendMail(client: Client): Tool {
     description:
       'Send a new mail from the person’s own Outlook address. To answer a mail, use reply_to_message.',
     question: 'Send this mail from your Outlook address?',
+    alwaysAllowWarning: SENDS_UNSEEN,
     schema: composed,
     card: mail => ({
       title: `Send this mail to ${people(new Set([...mail.to, ...mail.cc].map(plain)).size)}?`,
@@ -299,6 +302,7 @@ function reply(ctx: ToolCtx, client: Client): Tool {
     description:
       'Reply to one mail from the person’s own Outlook address. Read it with read_message first. Nothing is sent when `to` is not exactly who Outlook would send the reply to.',
     question: 'Send this reply from your Outlook address?',
+    alwaysAllowWarning: SENDS_UNSEEN,
     schema: replySchema,
     async card(input) {
       const message = await answeredMail(await cardClient(ctx), input, CARD_MS)
