@@ -5,13 +5,13 @@
   "plugin": {
     "id": "m365",
     "name": "@rocketflare/plugin-m365",
-    "version": "5.0.0"
+    "version": "6.0.0"
   },
   "packages": {
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
-      "version": "5.0.0",
-      "digest": "d2ff3a3bef274bdecc7073596444cc0163ff4167c8be2a09f090e875c419ff57",
+      "version": "6.0.0",
+      "digest": "9a3e4b3d4a37c5d39b3afad2b4f543f652b573904b4a5b0c5d4c4c0c35a21c00",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,8 +19,8 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "6c2ad9be931a41a1a6f13eda5389a3c9b51a88fd86a3e2f966d7ff1cd271dadc",
         "migrations/plugin-m365-repair-sealed-values.sql": "470c029d7f49899a51bc2252a1bea75c95652332ec62fd77f8c34223e3c6190a",
-        "package.json": "1aea83b987fd2f71d06b2ad3cceb10439a52d388b10573443c92c76f3e21d50a",
-        "plugin.json": "79055ac7c15baf6d15ffa8a029c51f704877e0a4ebd5c182284a36a420dd2968",
+        "package.json": "88db46eece34d190b5bb813a3598796395853abf088353969fb96e5ee4ced46b",
+        "plugin.json": "23999b2608e7cda6ec2515a48d8161e0daa719d67dcad866bc7460e029f623d8",
         "scaffold/apps/cli/src/plugins/m365/index.ts": "cbc98ef164fa63dd7a07279a7531ae2723e805ba9e4bd12c1da914d34e63be8b",
         "scaffold/apps/web/src/plugins/m365/api/routes.ts": "9595265b6e3599a6a845f0f1ae7c1ebfd3a4aa4dcbdeb6edf2a6b1b42364bb98",
         "scaffold/apps/web/src/plugins/m365/server.ts": "c64a46d45f588529299fb5d468e3e0d53792db00755f63e9d5e7fb2ff6a2f067",

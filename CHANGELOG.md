@@ -9,45 +9,45 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
-## google 0.4.0 — unreleased
+## freeagent 5.0.0 — 2026-12-27
 
-The app warns before a Google tool that reaches other people is set to Always allow (needs kit 1.24), and disconnecting an account whose sign-in Google has already ended no longer says that it failed. The README and the setup skill say what disconnecting ends at Google, and that AI tool connections must be on.
-[Porting note](plugins/google/docs/upgrades/unreleased.md).
+FreeAgent is an integration of the kit. An admin connects it in **Settings → Integrations → FreeAgent**, where the kit holds the sealed tokens, their refresh, health and removal, and where the admin sets each of its seven tools to Always allow, Needs approval or Off. A 4.x organisation is moved by a migration and does not connect again.
+[Porting note](plugins/freeagent/docs/upgrades/5.0.0.md).
 
-## global-search 4.2.0 — unreleased
+## m365 6.0.0 — 2026-12-27
 
-`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24 (which it needs). A re-ranker address that redirects is no longer followed, because the key went with it.
-[Porting note](plugins/global-search/docs/upgrades/unreleased.md).
+**Each person can connect their own Microsoft account**, and the assistant works with their calendar, mail and files. It is a new integration, `microsoft`, off until an admin turns it on.
+[Porting note](plugins/m365/docs/upgrades/6.0.0.md).
 
-## inbox 4.1.1 — unreleased
+## web-knowledge 5.0.0 — 2026-12-27
 
-Settings → Inbox is in the Workspace group, not under Integrations: it is the organisation's own address, not an account somebody connects.
-[Porting note](plugins/inbox/docs/upgrades/unreleased.md).
+Web search is an integration of the kit. An admin sets it up in **Settings → Integrations → Web search**: the provider, how many results a search may return, one key for the organisation, and Always allow, Needs approval or Off for each of the two tools. A 4.x organisation is moved by a migration and nobody gives a key again.
+[Porting note](plugins/web-knowledge/docs/upgrades/5.0.0.md).
 
-## issue-reports 5.0.0 — unreleased
+## issue-reports 5.0.0 — 2026-12-27
 
-An organisation that has connected GitHub can choose its own repository for Ideas & issues, and its reports are logged there as the organisation (needs kit 1.24 and one new table; the `github` plugin is optional). Without a choice, reports go to the deployment's repository as before. The review names the repository, a report GitHub refuses can be tried again, and one whose answer was lost is not logged twice.
-[Porting note](plugins/issue-reports/docs/upgrades/unreleased.md).
+**An organisation can have its reports logged in its own GitHub repository, as the organisation.** Where the `github` plugin is installed and an admin has connected the organisation's account, owners and admins choose it in **Settings → Ideas & issues**. They enter a repository, GitHub is asked whether the account may open issues there, and it is used from then on. Without the `github` plugin, or without a choice, reports go to `ISSUE_REPORTS_GITHUB_REPO` with `ISSUE_REPORTS_GITHUB_TOKEN` as before.
+[Porting note](plugins/issue-reports/docs/upgrades/5.0.0.md).
+
+## google 0.4.0 — 2026-12-27
+
+The app warns before anyone sets a Google tool that reaches other people to Always allow, and disconnecting an account whose sign-in Google has already ended no longer says that it failed.
+[Porting note](plugins/google/docs/upgrades/0.4.0.md).
+
+## inbox 4.1.1 — 2026-12-27
+
+Settings → Inbox is in the Workspace group, not under Integrations: it is the organisation's own address and who may write to it, not an account somebody connects.
+[Porting note](plugins/inbox/docs/upgrades/4.1.1.md).
+
+## global-search 4.2.0 — 2026-12-27
+
+`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24, and a re-ranker's redirect is no longer followed.
+[Porting note](plugins/global-search/docs/upgrades/4.2.0.md).
 
 ## github 0.1.0 — 2026-12-27
 
 New: GitHub issues, pull requests, repositories and Actions in chat and agents, each person as their own GitHub account.
 [Porting note](plugins/github/docs/upgrades/0.1.0.md).
-
-## freeagent 5.0.0 — unreleased
-
-FreeAgent is an integration of the kit (needs kit 1.24; every FreeAgent app adds the redirect URI `<APP_URL>/api/integrations/callback`). An admin connects it in Settings → Integrations and sets each of its seven tools to Always allow, Needs approval or Off; the plugin's own sign-in, token store and settings tab are gone. A data migration moves a connected 4.x organisation in place, so nobody connects again.
-[Porting note](plugins/freeagent/docs/upgrades/unreleased.md).
-
-## m365 6.0.0 — unreleased
-
-Each person can connect their own Microsoft account, and the assistant works with their calendar, mail and files; what changes something asks first. The `connectors` plugin is now part of `m365` and has no later release: an app that has it removes it when it upgrades. Needs kit 1.24.
-[Porting note](plugins/m365/docs/upgrades/unreleased.md).
-
-## web-knowledge 5.0.0 — unreleased
-
-Web search is an integration of the kit (needs kit 1.24). An admin picks the provider, gives one key and sets each tool to Always allow, Needs approval or Off in Settings → Integrations; the plugin's own page, routes and CLI command are gone, and `fetch_page` is now `web_fetch_page`. A data migration moves each organisation's provider, key and choices, so nobody gives a key again.
-[Porting note](plugins/web-knowledge/docs/upgrades/unreleased.md).
 
 ## google 0.3.0 — 2026-12-27
 

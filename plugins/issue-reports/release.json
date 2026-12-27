@@ -5,21 +5,21 @@
   "plugin": {
     "id": "issue-reports",
     "name": "@rocketflare/plugin-issue-reports",
-    "version": "4.0.0"
+    "version": "5.0.0"
   },
   "packages": {
     "plugin-issue-reports": {
       "name": "@rocketflare/plugin-issue-reports",
-      "version": "4.0.0",
-      "digest": "f7f9195009cccd08ac699b981b95fd2bd5f8b42aba56d9ff79cd09910c96f8b1",
+      "version": "5.0.0",
+      "digest": "a89f980164f4b2f2149683057a4d6f79dcdf7911f8c730cbbf49e615d1e4c48f",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "66b3d1b9fec885ddb60d9f5db9aa7c94c69d7184932edcbc580c2fa493752780",
-        "package.json": "42aff0d6267c34cc37747946ff874637422ae5f5ff921ba3afa923385db5aff1",
-        "plugin.json": "fbf96bc715680a2b8ef365a1db84c926e0812cc26f3f852eafb67a9c7827795c",
+        "package.json": "413637cb1c4702c9e69db6cdaaa50507cf1bd23a6d176e2beec7cbdec2419029",
+        "plugin.json": "1d130e5f76d1fd2433a5918275a5c2412b40853a8ff51506189036bf72ea5df8",
         "scaffold/apps/web/src/plugins/issue-reports/api/router.ts": "f5fde2efb237eb64f2ccd65a8913d508f4d2628a7dba534e6b313783e422537f",
         "scaffold/apps/web/src/plugins/issue-reports/server.ts": "f8937b72ba3a4a8f1c591ba39fa2ea0f75c0f16ce7a38d06f66311df9053807a",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/repository.test.ts": "cf96005fd660a53735f42ca60b4d68eae9769de7ab00ae1b3f61a97b41771fe0",

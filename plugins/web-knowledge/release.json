@@ -5,13 +5,13 @@
   "plugin": {
     "id": "web-knowledge",
     "name": "@rocketflare/plugin-web-knowledge",
-    "version": "4.1.0"
+    "version": "5.0.0"
   },
   "packages": {
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
-      "version": "4.1.0",
-      "digest": "441042a95f15c8dd4656af8092cf7de87862a527291eca30bde33d4da6ffbf85",
+      "version": "5.0.0",
+      "digest": "62ad9ffcad9437ccfa7a1603d7a955058329e39b8b351fa329d066e7e889bef0",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -19,8 +19,8 @@
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
         "README.md": "6315f4b1a73b5b6bcd43c81eac95a0f7c2da2fd7135f08c8b377a26aab4511da",
         "migrations/plugin-web-knowledge-on-integrations.sql": "729a854145f41ec193d3d4278a071d1aed2e8d3e278170bd70566bbef84d088d",
-        "package.json": "ca63f3699a4db96c6e384497e907c5ac0333c7acf68bb5c19eeebb29246183c9",
-        "plugin.json": "ab0010f4b35fbcab3dd1c9929a2f8792121ef9be0f1ed6f155096bd9941cc919",
+        "package.json": "53e94f21a603be77a29f8ab8ce097cb44405959dc8e0f02abdc9ff717c854e26",
+        "plugin.json": "f309d663012639278d853c9950366b321da70e77fa2490ac9694a560418bb272",
         "skills/web-knowledge-setup/SKILL.md": "7957528ee0e4853fb76763ec8556dc2cbc2b4854985828e9f1795bbd53b9bd59",
         "src/contracts/index.ts": "dec0b65bf09ee76884ff508318179ec4a9076673cacd5388212f6201ba4e7716",
         "src/icon.ts": "b2791fe8f83ba7aefa4d66b16e3f93e07821825d50c528153b433c4b1ccfd0ed",

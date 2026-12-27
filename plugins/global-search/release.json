@@ -5,21 +5,21 @@
   "plugin": {
     "id": "global-search",
     "name": "@rocketflare/plugin-global-search",
-    "version": "4.1.1"
+    "version": "4.2.0"
   },
   "packages": {
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
-      "version": "4.1.1",
-      "digest": "aef7a775640a43f7d78849747b3ab9595faec2090da89774d18c975da448c945",
+      "version": "4.2.0",
+      "digest": "ad03ffc01bf9fc49dcb9df3abdafd81651fc6c160931c2715ea9885faf7ce3a7",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "186acb90ae1283b6eaaa39d412c9cb195c0c2d59944f8d3e105eeae20df029d9",
-        "package.json": "512ef283688bd823e35bc01ccd19f1eb3aa883aaa1f7c498316de77b694b22d1",
-        "plugin.json": "5adfe593dad9f5e6b2612820635ec915b2781ce75167a260cb3e6a9c6c6634ab",
+        "README.md": "cf0ae86daefedfc357e7a7f9377c2d0ea13d8b31d1dab331c69a8f7963787380",
+        "package.json": "5d17e2b2edf09f0bb2df390e6286ea7214e117b6b50cd79cb8ad575cf8d56008",
+        "plugin.json": "ad67e40274e17aa64758ade38bdc0a8074dd411f5c286620a79f8fd8fab66f6b",
         "scaffold/apps/web/src/plugins/global-search/api/router.ts": "c80a22b705b571006f1e13aa868cf852d96512e74bfdcc3a0a696199885ffd26",
         "scaffold/apps/web/src/plugins/global-search/server.ts": "44d39fb46aea6a05cabe5fb7329b36557b715654b3115363755eca8cc81ad39f",
         "scaffold/apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts": "5b25575b88cb6a1405c9a90f45e59d43d1bac510ed08e8428a9812c3ba0b5ad0",

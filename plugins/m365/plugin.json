@@ -3,7 +3,7 @@
   "id": "m365",
   "label": "Microsoft 365",
   "description": "Microsoft 365: each person signs in with their own account and agents work with their calendar, mail and files; an admin can also sync the organisation's people, groups and calendars.",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
   "kit": ">=1.24.0 <2",
