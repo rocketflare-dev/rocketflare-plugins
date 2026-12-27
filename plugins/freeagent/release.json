@@ -11,7 +11,7 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.1",
-      "digest": "187484c0ac0c26612bea7fa2f091b63ab05149c0ea7f2afa00de39e74c1be3d1",
+      "digest": "0b816e9dec3411908da0b09e06dff32d480d0c12f073a66f17a1dc8be809fec9",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -34,7 +34,8 @@
         "src/contracts/index.ts": "48fca20415c1a3cbb3828500edbddbc04598a5a175010a44b64d4f1e8f26e38c",
         "src/cubes/index.ts": "e0db9426a5b7e0addb04811292c226b30ec758d41664742f41788a64af8ff8e9",
         "src/gated.ts": "fb86aa17d17a16acbf1343e161b11626fd11aa5510b6ee021eb123b456c414de",
-        "src/integration.ts": "fdef1f68b7246a39fe2051bcb5dfa6a6824f6759bc30afbc0e8aa2d118dc777f",
+        "src/icon.ts": "ecc15135b5d3546e8fde191ac2376d7ab64921070c5d8abf9061043320bc6161",
+        "src/integration.ts": "d16f5e6ece344cd73c609a962ec2d78e74fec6498534979bd81bd231674de73b",
         "src/jobs/sync.ts": "78b5b1762549b9b891b8bfa1e97008efe60412b246c027d97e6d1b315c55aaa7",
         "src/public.ts": "e4f51ef03df6ceb17e6f9038cc79f4efe8dc787cfc591ced9c1bb701260549c5",
         "src/registry.test-d.ts": "ebc948dc3d4711f01e8e34f6ab146d250922ad5b899bd02a4dc76dff57bae6cf",
