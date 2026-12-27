@@ -154,6 +154,8 @@ export function createRerankClient(opts: RerankClientOptions): RerankClient {
       try {
         res = await fetchImpl(`${base}/rerank`, {
           method: 'POST',
+          // The key and the documents go to the address the admin gave, and nowhere it points on to.
+          redirect: 'manual',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` },
           body: JSON.stringify(rerankBody(base, model, query, documents, options.topN)),
           signal: options.signal,

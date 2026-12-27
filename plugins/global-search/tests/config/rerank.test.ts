@@ -173,6 +173,25 @@ describe('the client', () => {
     }
   })
 
+  it('does not follow a redirect, which would take the key and the documents elsewhere', async () => {
+    const asked: string[] = []
+    // As `fetch` does: a redirect is followed unless it is told not to.
+    const redirecting = (async (url: string, init: RequestInit) => {
+      asked.push(url)
+      if (init.redirect === 'manual') return new Response(null, { status: 307 })
+      asked.push('https://elsewhere.example/rerank')
+      return Response.json({ results: [] })
+    }) as unknown as typeof fetch
+    const client = createRerankClient({
+      model: 'rerank-v3.5',
+      apiKey: 'k',
+      baseUrl: COHERE,
+      fetch: redirecting,
+    })
+    await expect(client.rerank('q', ['a'])).rejects.toMatchObject({ code: 'unavailable' })
+    expect(asked).toEqual([`${COHERE}/rerank`])
+  })
+
   it('refuses to build without a key, a base URL or a model', () => {
     const base = { model: 'm', apiKey: 'k', baseUrl: COHERE }
     expect(() => createRerankClient({ ...base, apiKey: '' })).toThrow(RerankError)

@@ -11,7 +11,7 @@
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
       "version": "4.1.1",
-      "digest": "aec4cfbf95431ea3e933b4b11f85db5bbfe2304ff3cb3a96f470d4ceebc98a90",
+      "digest": "aef7a775640a43f7d78849747b3ab9595faec2090da89774d18c975da448c945",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -43,7 +43,7 @@
         "src/server.ts": "6ed91f88a02a27e677f0ae02e2e966416d2e8e03062091cfb7374df4d5345cd4",
         "src/services/registry.ts": "3dfb52b0fbf5c5de67bcd400992cd740b0c21ceec19ca15fb26ca610cb5e56da",
         "src/services/requests.ts": "4b125a16aec49be4122b0e7888e3efa052cfd7ef4456f4cc2676e7d513d37e14",
-        "src/services/rerank.ts": "c20a9d54f6ea26cb52f58244f2beb8b0a36da5921f59bab9d3717bb57f010374",
+        "src/services/rerank.ts": "e5579767ef268117f8d30cee1e8fbb9a1696ca0a13a2c302f0c78897b4eee919",
         "src/services/search.ts": "bd608b639b01a116487574015673d8fabe95e85e5aff66f9deddd1e744a4140d",
         "src/services/settings.ts": "6c6551a4d147baef6871f6df3ceff89687edb81c855dbc993e1e0dc409e3b728",
         "src/types.ts": "2f2f566eabbe0436accd48e8f723eb88e17be2c1d894961a754040b30c42fe15",
@@ -61,7 +61,7 @@
         "src/ui/searchModel.ts": "03633ecaf7d556477885ee034c847e8a7deb8f98bfd6cde023dba195f2e6db5f",
         "tests/config/goto.test.ts": "2a7b3ebf0525d7d20684bbebb2e3e380692bca6520ae5a20e61ad02997bbab1a",
         "tests/config/installed-providers.test.ts": "559269ad10cf9a6aced161d85ac4de277abae92a3a792ad89936f20457824182",
-        "tests/config/rerank.test.ts": "3eb62d84eb239094e5c1f5d2f1314274d6eeb7593974d18af4caef61222bb0ad",
+        "tests/config/rerank.test.ts": "9a8f883975b45bae3605d3335c74b4c194ea29578477d9925d6344d54f5721b7",
         "tests/config/search-core.test.ts": "ad2aa5833ef76ce51cd538b490c9dbb1bc27f8340d9608709535726c545a999b",
         "tests/config/search-model.test.ts": "15cd8d62bab07f23064644e4bed439af42ee0f02fffbb63f7e5cf725b54976b0",
         "tests/ui/command-palette.test.tsx": "717a781d088b6009d302b6d0971c843659b4871cf9b9e0af3cd5d65ec9fd0b36",

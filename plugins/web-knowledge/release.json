@@ -11,7 +11,7 @@
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
       "version": "4.1.0",
-      "digest": "f859bae2134945aa091483a52714cff9af0e8c627ed58dae783f4ef2b251e836",
+      "digest": "3417510a53fe2795622a420795114b8b747370679e7ddbca28940f8764356aac",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -45,7 +45,7 @@
         "src/ui/index.ts": "75d9ddf7e263903c4301f20fdacb12a08d57876724edb62e969a31f7555efa33",
         "tests/api/migration.test.ts": "47fc952710b3cba846c3bb089cea8eeab5498c1b7d562137f53313a7a36f4738",
         "tests/api/web-fixtures.ts": "c52bc7e976a358859410444bb8c4084b9b5c3788eb1df6a594e4ca1a1f9e32cd",
-        "tests/api/web-search.test.ts": "a47a03e60f5f96a13b4829bd687751854879849d5232a0be090f9f9241bff21c",
+        "tests/api/web-search.test.ts": "abc91a8752b0a2ec73ccab578d6ca8bb8c091e369488c17305f212ca50b7882a",
         "tests/config/declaration.test.ts": "7f381030daa45602ed065a1ed4e7f83d4e445514ae0d888f9bffac06057977d3",
         "tests/config/providers.test.ts": "dad7b985ab5b61fb074b2879801705ffd805031f15bff5d9f1dcb4b6053dbf6f",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"

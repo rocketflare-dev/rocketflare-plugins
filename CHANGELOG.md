@@ -16,7 +16,7 @@ The app warns before a Google tool that reaches other people is set to Always al
 
 ## global-search 4.2.0 — unreleased
 
-`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24 (which it needs). Nothing in the app changes.
+`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24 (which it needs). A re-ranker address that redirects is no longer followed, because the key went with it.
 [Porting note](plugins/global-search/docs/upgrades/unreleased.md).
 
 ## inbox 4.1.1 — unreleased

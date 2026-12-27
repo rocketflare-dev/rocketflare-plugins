@@ -14,7 +14,11 @@ import { callMcpTool, setupTestDatabase } from '@rocketflare/kit-testkit/integra
 import { buildAgentTools, makeAgentToolContext } from '@rocketflare/kit-testkit/unit'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { WEB_SEARCH_PROVIDERS, type WebSearchProvider } from '../../src/contracts/index'
+import {
+  WEB_SEARCH_PROVIDER_INFO,
+  WEB_SEARCH_PROVIDERS,
+  type WebSearchProvider,
+} from '../../src/contracts/index'
 import { FETCH_PAGE_TOOL } from '../../src/tools/fetch-page'
 import { WEB_SEARCH_TOOL } from '../../src/tools/web-search'
 import {
@@ -128,7 +132,7 @@ describe('setting it up', () => {
     const answer = await giveKey(admin, 'wrong-key')
     expect(answer.status).toBe(422)
     const said = await answer.text()
-    expect(said).toContain('refused that key')
+    expect(said).toContain(`${WEB_SEARCH_PROVIDER_INFO[p].name} did not accept this key`)
     expect(said).not.toContain('wrong-key')
     expect((await card(admin))?.organisationConnections).toEqual([])
   })
