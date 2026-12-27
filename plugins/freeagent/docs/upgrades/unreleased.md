@@ -56,7 +56,9 @@ For a plugin or an app of your own that builds on this one:
 1. **Add `<APP_URL>/api/integrations/callback` to the redirect URIs of every FreeAgent app** at
    dev.freeagent.com, one per environment. A connected organisation keeps working without it; the next
    connect or reconnect does not.
-2. `pnpm plugin upgrade freeagent --apply`.
+2. `pnpm plugin upgrade freeagent --apply`, then delete
+   `apps/web/src/plugins/freeagent/ui/pages/FreeAgentSettings.tsx`: the upgrade leaves a dropped scaffold
+   file in place, and this one imports hooks that are gone, so the app does not typecheck with it.
 3. `pnpm db:generate --name plugin-freeagent-5.0.0`. Read the SQL: it adds one table, the
    `connection_id` columns and their foreign keys, and drops nothing.
 4. `pnpm db:generate --custom --name plugin-freeagent-integrations`, and paste
@@ -71,7 +73,7 @@ For a plugin or an app of your own that builds on this one:
 ## Conflicts to expect
 
 - Scaffold you edited: `api/routes.ts`, `server.ts`, `ui.ts`, `ui/pages/FreeAgentPage.tsx`, the CLI
-  file and both route tests changed. `ui/pages/FreeAgentSettings.tsx` is removed.
+  file and both route tests changed.
 
 ## Verify
 

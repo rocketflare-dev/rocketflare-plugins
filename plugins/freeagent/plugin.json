@@ -119,14 +119,14 @@
       "makeAgentToolContext",
       "makeCronCtx",
       "makeJobCtx",
+      "makeRequestCtx",
       "makeToolCtx"
     ],
     "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
     "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-contracts/registry/roles": ["buildRoleContracts"],
-    "@rocketflare/kit-core/permissions/roles": ["kitRoles", "withAppRoles"],
     "@rocketflare/kit-testkit/fixtures/mcp": ["mcpTestEnv"],
-    "@rocketflare/kit-testkit/fixtures/roles": ["withRoleMatrix"]
+    "@rocketflare/kit-testkit/fixtures/roles": ["kitDefaultRoleMatrix", "withRoleMatrix"]
   },
   "dependencies": {
     "apps/web": {

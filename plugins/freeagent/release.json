@@ -11,7 +11,7 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.1",
-      "digest": "c77ed8c2bfb8cbe8fef4ecf62a02a7b73280beadca03a6f5d5fe8b7b24491752",
+      "digest": "187484c0ac0c26612bea7fa2f091b63ab05149c0ea7f2afa00de39e74c1be3d1",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -20,7 +20,7 @@
         "README.md": "d63cfbce07e82d5fd21f2e7327436c7382df45afd6c2516f49442d7264d217ba",
         "migrations/plugin-freeagent-on-integrations.sql": "9b3b5dbc776dda8b5834863d978b3af7ba1a5773eb87656bf43f56973f18771a",
         "package.json": "f0a049cdaf4e32825be7c416fb070c504533097ecb32966d325516870e0a0b72",
-        "plugin.json": "cfb48cee05dcfe2449b57f05927ac31bea4f14f574af81522b0518e5942479d2",
+        "plugin.json": "dc951cb74e8315b2eebbccd5c8187df812104056650c7a5dfe8f3ae7a37f760b",
         "scaffold/apps/cli/src/plugins/freeagent/index.ts": "002a3b64e9906f22976a8bc8f26d52efeadb9f0c13356d4bce4c867b4a948729",
         "scaffold/apps/web/src/plugins/freeagent/api/routes.ts": "8350346f2faf59fd84259750ca376f4a9fbb80a343f73821884137190bb52ea0",
         "scaffold/apps/web/src/plugins/freeagent/server.ts": "c41876b4816994975a09aec4bbd2e26dc95d8696abd57a397fbdfa54b7072a4a",
@@ -28,7 +28,7 @@
         "scaffold/apps/web/src/plugins/freeagent/tests/api/routes/freeagent.test.ts": "427a456fd8289aca8bd7257014d4eb4579bcce542c7bd5e3498f71b575782369",
         "scaffold/apps/web/src/plugins/freeagent/tests/ui/routes/freeagent-page.test.tsx": "3ab1a45b253bf03acd3f1a990cf060d68ae55ac35960b27a000141a84a123390",
         "scaffold/apps/web/src/plugins/freeagent/ui.ts": "8065677a2a5ace38b1ab42274e62d498d1f2447ad0083fa38d0059c474cc5d87",
-        "scaffold/apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "45d09118a771c964c70a54ba688528384470b7a6677f2b0e1bb0239f91b7ead5",
+        "scaffold/apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "110c5a1334980bd46fbe48710b57f39713ec1b5874e7d4305a3f8fad9166866d",
         "skills/freeagent/SKILL.md": "7b6da8b59ca3db6349fb5756091d3ef53f011b6425cca0da6734d5d4369eeb0a",
         "src/contracts/errors.ts": "10c23fa6f5b783c8d01abdcaa8da3d7b7470e1cc1e5bb50eece0674603fee1b8",
         "src/contracts/index.ts": "48fca20415c1a3cbb3828500edbddbc04598a5a175010a44b64d4f1e8f26e38c",
@@ -42,7 +42,7 @@
         "src/schema/index.ts": "03703a8381ad1949d155843371d187c87dd5a235ff55370431f7f80a2a7ffa61",
         "src/server.ts": "56ed1920bfdd51233ad511211f477b977f552ee2a01bf18752205f29c3f14b9a",
         "src/services/client.ts": "213d1f5d82c8febf49496dad6e259a0e3886f569f236027fab7d030ae70bf4af",
-        "src/services/connection.ts": "d927c1b72d32665244f9cef843e1bf804caa5740ed405dd3c04db9b9af70d3ff",
+        "src/services/connection.ts": "3104136c848377c2866ecf077b57959b414fb7eacba724d37471ae3f67519179",
         "src/services/env.ts": "56cf7adb1ff97f8ec1467a19e48c9d4f9817e172644035f8c83d8e21d30a0083",
         "src/services/errors.ts": "1394ea497cc627e79170db1adcc049afca1b844be2d3cd0f7c414090da3b3c68",
         "src/services/mapping.ts": "b333bb26de7be000b58e6ee909ff4b3fe50748a518c7c7ad073ebce16dbc3435",
@@ -64,7 +64,7 @@
         "tests/api/freeagent-fixtures.ts": "16be08cc8036f379c04aa1760a3a768e8c0be45af3b89059d9085c87fc1ea99d",
         "tests/api/freeagent.test.ts": "f61bdbea41000863bbb4c0b69f7fbf298a047516983580755c51add6801fd77a",
         "tests/api/migration.test.ts": "ffab4efdf5c78e694ee1fcbd85a9957821b30671dafe81f9a97bf297611db5ce",
-        "tests/api/tools.test.ts": "b0c1ac6ecd9ba2a95367c15ae76a74815fedcf2ebee0406e5ac6d76aa6d61d9d",
+        "tests/api/tools.test.ts": "f306b1522402bb4f50a6e5728fd5c80a147f133c92b1d077fbde2ebbce35f8a0",
         "tests/config/client.test.ts": "83103e6733f81210860c64f342b890ddd38ee3748c10abb9803cf3a693fe69d9",
         "tests/config/mapping.test.ts": "a5337d0b7dd5e5ddc14feaeee83347248597a7743a3690a4fd0b1dac48f2a8c2",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
@@ -79,6 +79,6 @@
     "apps/web/src/plugins/freeagent/tests/api/routes/freeagent.test.ts": "427a456fd8289aca8bd7257014d4eb4579bcce542c7bd5e3498f71b575782369",
     "apps/web/src/plugins/freeagent/tests/ui/routes/freeagent-page.test.tsx": "3ab1a45b253bf03acd3f1a990cf060d68ae55ac35960b27a000141a84a123390",
     "apps/web/src/plugins/freeagent/ui.ts": "8065677a2a5ace38b1ab42274e62d498d1f2447ad0083fa38d0059c474cc5d87",
-    "apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "45d09118a771c964c70a54ba688528384470b7a6677f2b0e1bb0239f91b7ead5"
+    "apps/web/src/plugins/freeagent/ui/pages/FreeAgentPage.tsx": "110c5a1334980bd46fbe48710b57f39713ec1b5874e7d4305a3f8fad9166866d"
   }
 }
