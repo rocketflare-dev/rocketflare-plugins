@@ -6,7 +6,6 @@
  * plugin's routes, the scaffold's `./routes/`.
  */
 import { readFileSync } from 'node:fs'
-import { tenants } from '@rocketflare/kit-sdk/schema-symbols'
 import {
   createExecutionContext,
   runCron,
@@ -70,23 +69,31 @@ const booksOf = async (tenantId: string) =>
  * this plugin's task alone, read from the host's merged registry (so the expression and the
  * registration still meet), and the task sees every organisation outside `tenantIds` as off, which
  * the loop skips without a query. Where the host turned freeagent off stays off.
+ *
+ * "Outside `tenantIds`" is answered, never listed: the loop reads the organisations itself, so one
+ * that another test file made and connected after a list was read would have been synced too.
  */
+class AllBut extends Set<string> {
+  constructor(
+    private readonly named: readonly string[],
+    private readonly off: ReadonlySet<string> = new Set()
+  ) {
+    super()
+  }
+  override has(id: string) {
+    return this.off.has(id) || !this.named.includes(id)
+  }
+}
+
 async function tick(env: TestEnv, tenantIds: readonly string[]) {
   const tasks = (SCHEDULED_TASKS[FREEAGENT_CRON] ?? []).filter(task =>
     task.name.startsWith('freeagent.')
-  )
-  const others = new Set(
-    (await db.select({ id: tenants.id }).from(tenants))
-      .map(row => row.id)
-      .filter(id => !tenantIds.includes(id))
   )
   const spies = tasks.map(task => {
     const run = task.run
     return vi
       .spyOn(task, 'run')
-      .mockImplementation(ctx =>
-        run({ ...ctx, tenantsOff: new Set([...(ctx.tenantsOff ?? []), ...others]) })
-      )
+      .mockImplementation(ctx => run({ ...ctx, tenantsOff: new AllBut(tenantIds, ctx.tenantsOff) }))
   })
   const execution = createExecutionContext()
   try {

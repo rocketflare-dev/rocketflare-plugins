@@ -18,6 +18,8 @@ import { and, eq } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { freeagentClientFor } from '../../src/public'
 import { freeagentBankTransactions, freeagentContacts } from '../../src/schema'
+import { listInvoices, listTransactions } from '../../src/services/requests'
+import { loadStatus } from '../../src/services/status'
 import { syncTenant } from '../../src/services/sync'
 import { freeagentAgentTools, FREEAGENT_TOOL_NAMES as NAMES } from '../../src/tools/freeagent-tools'
 import {
@@ -147,6 +149,47 @@ describe('another organisation', () => {
       expect(mine.text, tool).not.toEqual(theirs.text)
       expect(theirs.text, tool).not.toMatch(/GuideMode|\/v2\/|Acme/)
     }
+  })
+
+  /**
+   * On the database's own handle, which row-level security does not narrow, so what is proved here
+   * is each query's own filter. Over `/mcp` and the routes the policy would hide a missing one.
+   */
+  it('is kept out by every read’s own filter, not by row-level security alone', async () => {
+    const other = await tenantWithOwner()
+    const forTenant = (tenantId: string, userId: string) =>
+      freeagentAgentTools(
+        makeToolCtx({ db, env: freeagentEnv(), tenantId, userId, role: 'member' as never })
+      )
+    const answers = async (who: { tenantId: string; userId: string }) =>
+      Promise.all(
+        forTenant(who.tenantId, who.userId).map(
+          async t => [t.name, String(await t.handler?.({} as never))] as const
+        )
+      )
+    const mine = Object.fromEntries(await answers(a))
+    for (const [name, text] of await answers(other)) {
+      expect(mine[name], name).toMatch(/GuideMode|\/v2\//)
+      expect(text, name).not.toMatch(/GuideMode|\/v2\//)
+    }
+    const status = await loadStatus(
+      db,
+      makeJobCtx({ db, env: freeagentEnv() }).config,
+      other.tenantId
+    )
+    expect(status).toMatchObject({
+      status: null,
+      companyName: null,
+      counts: { bankAccounts: 0, transactions: 0, unexplained: 0, invoices: 0, bills: 0 },
+    })
+    const page = { page: 1, pageSize: 25 }
+    expect((await listTransactions(db, a.tenantId, page as never)).total).toBeGreaterThan(0)
+    expect((await listInvoices(db, a.tenantId, page as never)).total).toBeGreaterThan(0)
+    expect(await listTransactions(db, other.tenantId, page as never)).toEqual({
+      items: [],
+      total: 0,
+    })
+    expect(await listInvoices(db, other.tenantId, page as never)).toEqual({ items: [], total: 0 })
   })
 
   it('cannot borrow a connection: a context of one organisation refuses another’s', async () => {
