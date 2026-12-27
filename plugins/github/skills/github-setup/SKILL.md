@@ -17,10 +17,10 @@ be checked. GitHub renames labels: when one does not match, describe what to loo
 
 ```bash
 pnpm plugin check github
-grep -E '^(APP_URL|FEATURES_ENABLED|GITHUB_CLIENT_ID|GITHUB_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
+grep -E '^(APP_URL|FEATURES_DISABLED|GITHUB_CLIENT_ID|GITHUB_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
 ```
 
-`FEATURES_ENABLED` must name `integrations`, and `OAUTH_ENCRYPTION_KEY` must be set.
+`OAUTH_ENCRYPTION_KEY` must be set, and `FEATURES_DISABLED` must not name `integrations`.
 
 ## 2. Ask two things
 

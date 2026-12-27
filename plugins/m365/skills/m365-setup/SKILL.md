@@ -22,11 +22,11 @@ press, one step at a time. Microsoft renames labels: when one does not match, de
 
 ```bash
 pnpm plugin check m365
-grep -E '^(APP_URL|FEATURES_ENABLED|M365_CLIENT_ID|M365_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
+grep -E '^(APP_URL|FEATURES_DISABLED|M365_CLIENT_ID|M365_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
 ```
 
-`FEATURES_ENABLED` must name `integrations`, and `m365` for the directory sync and My calendar.
-`OAUTH_ENCRYPTION_KEY` must be set.
+`OAUTH_ENCRYPTION_KEY` must be set. `FEATURES_DISABLED` must not name `integrations`, nor `m365` where the
+directory sync or My calendar is wanted.
 
 ## 2. Ask three things
 

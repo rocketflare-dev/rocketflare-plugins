@@ -11,13 +11,13 @@
     "plugin-freeagent": {
       "name": "@rocketflare/plugin-freeagent",
       "version": "4.0.1",
-      "digest": "0b816e9dec3411908da0b09e06dff32d480d0c12f073a66f17a1dc8be809fec9",
+      "digest": "b9256132c443e511b418286ef7c849a89fcf17e9d52ac116a616d41cc04b014c",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "d63cfbce07e82d5fd21f2e7327436c7382df45afd6c2516f49442d7264d217ba",
+        "README.md": "12d7de0fe6f8da7c2ee17b9767fa9da6bf5faef5c2af158286be8ff633041b90",
         "migrations/plugin-freeagent-on-integrations.sql": "9b3b5dbc776dda8b5834863d978b3af7ba1a5773eb87656bf43f56973f18771a",
         "package.json": "f0a049cdaf4e32825be7c416fb070c504533097ecb32966d325516870e0a0b72",
         "plugin.json": "dc951cb74e8315b2eebbccd5c8187df812104056650c7a5dfe8f3ae7a37f760b",

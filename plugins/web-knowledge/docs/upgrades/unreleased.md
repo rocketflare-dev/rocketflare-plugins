@@ -18,8 +18,8 @@ search**: the provider, how many results a search may return, one key for the or
 allow, Needs approval or Off for each of the two tools. A 4.x organisation is moved by a migration and
 nobody gives a key again.
 
-- **Needs kit 1.24 and `integrations` in `FEATURES_ENABLED`.** 4.x needed neither. Without the flag there
-  is no web search at all.
+- **Needs kit 1.24 and its Integrations feature**, which is on by default. An app that turned it off
+  (`FEATURES_DISABLED`, or Admin → Feature flags) has no web search.
 - **`fetch_page` is now `web_fetch_page`.** The kit puts an integration's id in front of its tools' names.
   `web_search` keeps its name.
 - **A key is checked when it is given.** A wrong one is refused and not kept. The check is a request that searches
@@ -48,7 +48,7 @@ For a plugin or an app of your own that builds on this one:
 
 ## How to apply
 
-1. Add `integrations` to `FEATURES_ENABLED` in both tomls (and `.dev.vars`) if it is not there.
+1. If `FEATURES_DISABLED` names `integrations`, take it out.
 2. `pnpm plugin upgrade web-knowledge --apply`.
 3. Delete what the upgrade leaves, because those files import what is gone:
    `apps/web/src/plugins/web-knowledge/` and `apps/cli/src/plugins/web-knowledge/`. Keep a file of your own there.

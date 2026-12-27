@@ -17,10 +17,10 @@ and check what can be checked. Google renames labels: when one does not match, d
 
 ```bash
 pnpm plugin check google
-grep -E '^(APP_URL|FEATURES_ENABLED|GOOGLE_APPS_CLIENT_ID|GOOGLE_APPS_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
+grep -E '^(APP_URL|FEATURES_DISABLED|GOOGLE_APPS_CLIENT_ID|GOOGLE_APPS_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
 ```
 
-`FEATURES_ENABLED` must name `integrations`, and `OAUTH_ENCRYPTION_KEY` must be set.
+`OAUTH_ENCRYPTION_KEY` must be set, and `FEATURES_DISABLED` must not name `integrations`.
 
 ## 2. Ask two things
 

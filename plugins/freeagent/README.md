@@ -33,9 +33,9 @@ Needs kit 1.24 or later (4.x is for the 1.x kits before it), a FreeAgent app reg
 kit's `JOBS_QUEUE`.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@freeagent-v4.0.1 --subdir plugins/freeagent
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@freeagent-v5.0.0 --subdir plugins/freeagent
 pnpm plugin add … --apply
-pnpm db:generate --name plugin-freeagent-4.0.0 && pnpm db:migrate
+pnpm db:generate --name plugin-freeagent-5.0.0 && pnpm db:migrate
 ```
 
 The first command prints the plan and stops; `--apply` installs. Then set the three keys,

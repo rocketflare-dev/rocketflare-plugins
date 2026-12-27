@@ -38,8 +38,7 @@ connect their own account.
 
 ## Install
 
-Needs a Rocketflare kit of 1.24 or later, with `integrations` in `FEATURES_ENABLED`, and `m365` for the
-directory sync and My calendar.
+Needs a Rocketflare kit of 1.24 or later.
 
 ```bash
 pnpm plugin add m365            # the plan

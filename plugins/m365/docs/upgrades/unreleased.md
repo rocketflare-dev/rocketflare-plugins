@@ -47,7 +47,7 @@ Needs kit 1.24. From `connectors` 5 and `m365` 5:
 4. `pnpm db:generate --custom --name plugin-m365-repair`, and paste
    `packages/plugin-m365/migrations/plugin-m365-repair-sealed-values.sql` into the file.
 5. `pnpm db:migrate`.
-6. Replace `connectors` with `m365` in `FEATURES_ENABLED`, in role grants, in links and in your own imports.
+6. Replace `connectors` with `m365` in `FEATURES_DISABLED`, in role grants, in links and in your own imports.
 7. To offer people their own account, add the delegated permissions in the README to your Entra app, and
    personal accounts if you want them.
 

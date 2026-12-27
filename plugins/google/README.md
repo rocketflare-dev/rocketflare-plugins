@@ -38,8 +38,7 @@ kit's. The plugin is a declaration: `src/integration.ts`, and one file per produ
 
 ## Install
 
-Needs a Rocketflare kit of 1.24 or later, with `integrations` in `FEATURES_ENABLED`. There are no tables, so
-there is no migration.
+Needs a Rocketflare kit of 1.24 or later. There are no tables, so there is no migration.
 
 ```bash
 pnpm plugin add google            # the plan

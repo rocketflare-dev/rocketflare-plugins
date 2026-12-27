@@ -15,8 +15,7 @@ organisation is.
 
 ## Install
 
-Needs kit 1.24 or later with `integrations` in `FEATURES_ENABLED`, `OAUTH_ENCRYPTION_KEY` set, and a key
-with one of the providers. No binding or other plugin.
+Needs kit 1.24 or later, `OAUTH_ENCRYPTION_KEY` set, and a key with one of the providers. No binding or other plugin.
 
 ```bash
 pnpm plugin add web-knowledge            # the plan

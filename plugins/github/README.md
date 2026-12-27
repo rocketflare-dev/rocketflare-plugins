@@ -51,8 +51,7 @@ to all GitHub users regardless of plan type".
 
 ## Install
 
-Needs a Rocketflare kit of 1.24 or later, with `integrations` in `FEATURES_ENABLED`. There are no tables, so there is no
-migration.
+Needs a Rocketflare kit of 1.24 or later. There are no tables, so there is no migration.
 
 ```bash
 pnpm plugin add github            # the plan

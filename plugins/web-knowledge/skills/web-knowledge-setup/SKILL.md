@@ -13,11 +13,11 @@ print it or put it in a file**; one that appears is replaced at the provider.
 
 ```bash
 pnpm plugin check web-knowledge
-grep -E '^(FEATURES_ENABLED|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
+grep -E '^(FEATURES_DISABLED|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
 ```
 
-`FEATURES_ENABLED` must name `integrations`, in `.dev.vars` or the toml's `[vars]`, and
-`OAUTH_ENCRYPTION_KEY` must be set.
+`OAUTH_ENCRYPTION_KEY` must be set. `FEATURES_DISABLED`, there or in the toml's `[vars]`, must not name
+`integrations`.
 
 ## 2. Choose a provider
 
