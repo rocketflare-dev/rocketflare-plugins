@@ -1,18 +1,17 @@
 /**
  * `freeagent` — an organisation's FreeAgent books (UK accounting), shared half (D31).
  *
- * One OAuth connection per organisation. The deployment registers ONE FreeAgent app
- * (`FREEAGENT_CLIENT_ID` / `FREEAGENT_CLIENT_SECRET`, sandbox or production by
- * `FREEAGENT_ENVIRONMENT`); an admin approves it for their company and the callback stores the
- * refresh token sealed. FreeAgent has no webhooks, so an hourly cron enqueues `freeagent.sync`
- * per connected organisation, which mirrors bank accounts, transactions, explanations, categories,
- * contacts, bills and invoices into `freeagent_*` tables (incremental by `updated_since`). Agents
- * read the mirror; the two write tools (explain a transaction, create a bill) need approval. After
- * each sync every `freeagent:sync-listeners` extension is called, which is how a receipts matcher
- * built on top rematches.
+ * One connection per organisation, held by the kit (`kit:integrations`, `../integration.ts`): an
+ * admin connects their company in Settings → Integrations. FreeAgent has no webhooks, so an hourly
+ * cron enqueues `freeagent.sync` per connected organisation, which mirrors bank accounts,
+ * transactions, explanations, categories, contacts, bills and invoices into `freeagent_*` tables
+ * (incremental by `updated_since`). Agents read the mirror; the two tools that write (explain a
+ * transaction, create a bill) start on Needs approval. After each sync every
+ * `freeagent:sync-listeners` extension is called, which is how a receipts matcher built on top
+ * rematches.
  *
  * Everything it keys carries the id: tables `freeagent_*`, jobs `freeagent.*`, `/api/freeagent`,
- * `/api/hooks/freeagent`, query-key roots `freeagent:…`, the CLI command `rocketflare freeagent`.
+ * query-key roots `freeagent:…`, the CLI command `rocketflare freeagent`.
  *
  * Money is a decimal STRING everywhere (`"-12.50"`), as FreeAgent sends it and as Postgres
  * `numeric` returns it. Never a float.
@@ -103,14 +102,20 @@ export type FreeAgentConfig = z.infer<typeof freeagentConfigSchema>
 
 // ---- Connection ---------------------------------------------------------------------------------
 
-/** `connected` works; `needs_reconnect` means FreeAgent refused the refresh token (`invalid_grant`). */
-export const FREEAGENT_CONNECTION_STATUSES = ['connected', 'needs_reconnect'] as const
+/**
+ * `connected` works; `needs_reconnect` means FreeAgent refused the credential; `disconnected` and
+ * `turned_off` are an admin's doing, and the copy of the books stays until the connection is removed.
+ */
+export const FREEAGENT_CONNECTION_STATUSES = [
+  'connected',
+  'needs_reconnect',
+  'disconnected',
+  'turned_off',
+] as const
 export const freeagentConnectionStatusSchema = z.enum(FREEAGENT_CONNECTION_STATUSES)
 export type FreeAgentConnectionStatus = z.infer<typeof freeagentConnectionStatusSchema>
 
 export const freeagentStatusSchema = z.object({
-  /** The deployment has an app (client id and secret). */
-  configured: z.boolean(),
   /** What new connections use. */
   environment: freeagentEnvironmentSchema,
   connected: z.boolean(),
@@ -133,10 +138,6 @@ export const freeagentStatusSchema = z.object({
   }),
 })
 export type FreeAgentStatus = z.infer<typeof freeagentStatusSchema>
-
-/** `POST /api/freeagent/connect` — where to send the admin's browser. */
-export const freeagentConnectResponseSchema = z.object({ approveUrl: z.string().url() })
-export type FreeAgentConnectResponse = z.infer<typeof freeagentConnectResponseSchema>
 
 /** `POST /api/freeagent/sync` — the envelope of the queued sync. */
 export const freeagentSyncResponseSchema = z.object({
@@ -250,7 +251,7 @@ export type FreeAgentSyncRequest = z.infer<typeof freeagentSyncRequestSchema>
 export const freeagentShared = {
   id: FREEAGENT_ID,
   label: 'FreeAgent',
-  version: '3.5.1',
+  version: '5.0.0',
   subjects: [FREEAGENT_SUBJECT],
   jobs: [z.object({ type: z.literal(FREEAGENT_SYNC_JOB), payload: freeagentSyncPayloadSchema })],
   config: freeagentConfigShape,

@@ -19,6 +19,11 @@ An organisation that has connected GitHub can choose its own repository for Idea
 New: GitHub issues, pull requests, repositories and Actions in chat and agents, each person as their own GitHub account.
 [Porting note](plugins/github/docs/upgrades/0.1.0.md).
 
+## freeagent 5.0.0 — unreleased
+
+FreeAgent is an integration of the kit (needs kit 1.24; every FreeAgent app adds the redirect URI `<APP_URL>/api/integrations/callback`). An admin connects it in Settings → Integrations and sets each of its seven tools to Always allow, Needs approval or Off; the plugin's own sign-in, token store and settings tab are gone. A data migration moves a connected 4.x organisation in place, so nobody connects again.
+[Porting note](plugins/freeagent/docs/upgrades/unreleased.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.

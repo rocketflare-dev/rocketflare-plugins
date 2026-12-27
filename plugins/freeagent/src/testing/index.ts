@@ -1,27 +1,24 @@
 /**
  * `@rocketflare/plugin-freeagent/testing`: what the engine's tests and the scaffold's route tests
- * share to stand in for FreeAgent — a fake API behind the injected fetch, its canned books, the
- * vars that configure it, and a connection written directly. Test code only: nothing the Worker
- * loads imports it. It imports no test kit, so the package's typecheck covers it as it is.
+ * share to stand in for FreeAgent: its canned books (routes for the test kit's `fakeVendor`), the
+ * integration to connect with `connectAs`, and the vars that configure both. Test code only: nothing
+ * the Worker loads imports it.
  */
-import type { FreeAgentCtx } from '../services/connection'
-import { saveConnection } from '../services/connection'
-import type { FetchLike, FreeAgentDeps } from '../services/env'
+export { freeagentIntegration } from '../integration'
 
 export const API = 'https://api.sandbox.freeagent.com'
 export const ORIGIN = { Origin: 'http://localhost:3000' }
 
-/** The vars a test env needs for FreeAgent to count as configured (sandbox). */
+/** The vars a test env needs for FreeAgent to be connectable (sandbox), with the test kit's key. */
 export const FREEAGENT_TEST_VARS = {
+  OAUTH_ENCRYPTION_KEY: 'testkit-integrations-key-0123456789-abcdefghijklmnopqrstuvwxyz',
   FREEAGENT_CLIENT_ID: 'test-client',
   FREEAGENT_CLIENT_SECRET: 'test-secret',
   FREEAGENT_ENVIRONMENT: 'sandbox',
 } as const
 
-// ---- A fake FreeAgent -----------------------------------------------------------------------------
-
+/** What a route of the fake is told of the call. */
 export interface Call {
-  method: string
   url: URL
   headers: Headers
   body: string | null
@@ -35,27 +32,6 @@ export function reply(body: unknown, init: ResponseInit = {}): Response {
   })
 }
 
-/** Routes keyed `METHOD /path`; records every call. An unknown route is a 404 the test will see. */
-export function fakeFreeAgent(routes: Record<string, Handler>) {
-  const calls: Call[] = []
-  const fetch: FetchLike = async (input, init) => {
-    const url = new URL(String(input))
-    const call: Call = {
-      method: init?.method ?? 'GET',
-      url,
-      headers: new Headers(init?.headers),
-      body: typeof init?.body === 'string' ? init.body : null,
-    }
-    calls.push(call)
-    const handler = routes[`${call.method} ${url.pathname}`]
-    return handler
-      ? handler(call)
-      : reply({ errors: { error: { message: 'no route' } } }, { status: 404 })
-  }
-  const deps: FreeAgentDeps = { fetch, sleep: async () => {} }
-  return { deps, calls, routes }
-}
-
 export function tokenReply(n: number) {
   return reply({
     access_token: `access-${n}`,
@@ -67,34 +43,7 @@ export function tokenReply(n: number) {
 }
 
 export const company = {
-  company: { url: `${API}/v2/company`, name: 'GuideMode Ltd', currency: 'GBP' },
-}
-
-/**
- * Connect a tenant directly (no browser): a fresh access token, so no refresh on first use. `ctx`
- * is any context over the test database (`makeJobCtx({ db, env })`).
- */
-export async function connectWith(
-  ctx: FreeAgentCtx,
-  tenantId: string,
-  userId: string,
-  expiresInMs = 3_600_000
-) {
-  await saveConnection(ctx, {
-    tenantId,
-    userId,
-    environment: 'sandbox',
-    tokens: {
-      accessToken: 'access-0',
-      refreshToken: 'refresh-0',
-      expiresAt: new Date(Date.now() + expiresInMs),
-    },
-    company: {
-      companyUrl: `${API}/v2/company`,
-      companyName: 'GuideMode Ltd',
-      companyCurrency: 'GBP',
-    },
-  })
+  company: { url: `${API}/v2/company`, id: 12345, name: 'GuideMode Ltd', currency: 'GBP' },
 }
 
 // ---- The books the fake serves --------------------------------------------------------------------
@@ -128,13 +77,13 @@ export function booksRoutes(state: { pass: number }): Record<string, Handler> {
           { url: `${API}/v2/categories/001`, description: 'Sales', nominal_code: '001' },
         ],
       }),
-    // Two pages, to prove the sync follows Link.
+    // Two pages, to prove the sync follows Link, quoted as FreeAgent does.
     'GET /v2/contacts': ({ url }) =>
       url.searchParams.get('page') === '2'
         ? reply({ contacts: [{ url: `${API}/v2/contacts/2`, organisation_name: 'Rail Co' }] })
         : reply(
             { contacts: [{ url: `${API}/v2/contacts/1`, organisation_name: 'Acme Ltd' }] },
-            { headers: { Link: `<${API}/v2/contacts?page=2&per_page=100>; rel="next"` } }
+            { headers: { Link: `<${API}/v2/contacts?page=2&per_page=100>; rel='next'` } }
           ),
     'GET /v2/bank_transactions': () =>
       state.pass === 1

@@ -28,7 +28,7 @@ import {
 } from '../schema'
 import type { FreeAgentClient } from './client'
 import { type FreeAgentCtx, freeagentClientFor } from './connection'
-import { type FreeAgentDeps, freeagentHttp } from './env'
+import type { FreeAgentDeps } from './env'
 import { FreeAgentError } from './errors'
 import { mapBankTransaction, mapBill, mapExplanation, type SafeParser } from './mapping'
 import { deleteByUrl, MIRROR_TABLES, pruneExplanations, upsertMirror } from './mirror'
@@ -61,9 +61,10 @@ async function refreshTransaction(
 ): Promise<void> {
   const body = await client.get<{ bank_transaction?: unknown }>(bankTransactionUrl)
   const mapped = mapBankTransaction(body.bank_transaction)
-  await upsertMirror(ctx.db, MIRROR_TABLES.bankTransactions, tenantId, [mapped.row])
+  const owner = { tenantId, connectionId: client.connectionId }
+  await upsertMirror(ctx.db, MIRROR_TABLES.bankTransactions, owner, [mapped.row])
   if (mapped.explanations) {
-    await upsertMirror(ctx.db, MIRROR_TABLES.explanations, tenantId, mapped.explanations)
+    await upsertMirror(ctx.db, MIRROR_TABLES.explanations, owner, mapped.explanations)
     await pruneExplanations(
       ctx.db,
       tenantId,
@@ -83,7 +84,7 @@ export async function explainTransaction(
   ctx: FreeAgentCtx,
   tenantId: string,
   raw: FreeAgentExplainInput,
-  deps: FreeAgentDeps = freeagentHttp
+  deps?: FreeAgentDeps
 ): Promise<ExplanationView> {
   const body = input(freeagentExplainInputSchema, raw)
   const client = await freeagentClientFor(ctx, tenantId, deps)
@@ -104,7 +105,8 @@ export async function explainTransaction(
     }
   )
   const explanation = mapExplanation(created.bank_transaction_explanation)
-  await upsertMirror(ctx.db, MIRROR_TABLES.explanations, tenantId, [
+  const owner = { tenantId, connectionId: client.connectionId }
+  await upsertMirror(ctx.db, MIRROR_TABLES.explanations, owner, [
     {
       ...explanation,
       bankTransactionUrl: explanation.bankTransactionUrl ?? body.bankTransactionUrl,
@@ -147,7 +149,7 @@ export async function attachToExplanation(
   tenantId: string,
   explanationUrl: string,
   file: AttachmentInput,
-  deps: FreeAgentDeps = freeagentHttp
+  deps?: FreeAgentDeps
 ): Promise<{ attachmentCount: number; attachmentUrls: string[] }> {
   const bytes = file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(file.bytes)
   const contentType = freeagentContentType(file.contentType)
@@ -197,7 +199,7 @@ export async function deleteExplanation(
   ctx: FreeAgentCtx,
   tenantId: string,
   explanationUrl: string,
-  deps: FreeAgentDeps = freeagentHttp
+  deps?: FreeAgentDeps
 ): Promise<void> {
   const client = await freeagentClientFor(ctx, tenantId, deps)
   requireOwned(client, explanationUrl, 'explanationUrl')
@@ -225,7 +227,7 @@ export async function createBill(
   ctx: FreeAgentCtx,
   tenantId: string,
   raw: FreeAgentCreateBillInput,
-  deps: FreeAgentDeps = freeagentHttp
+  deps?: FreeAgentDeps
 ): Promise<BillView> {
   const body = input(freeagentCreateBillInputSchema, raw)
   const client = await freeagentClientFor(ctx, tenantId, deps)
@@ -246,7 +248,8 @@ export async function createBill(
     },
   })
   const bill = mapBill(created.bill)
-  await upsertMirror(ctx.db, MIRROR_TABLES.bills, tenantId, [bill])
+  const owner = { tenantId, connectionId: client.connectionId }
+  await upsertMirror(ctx.db, MIRROR_TABLES.bills, owner, [bill])
   return bill
 }
 

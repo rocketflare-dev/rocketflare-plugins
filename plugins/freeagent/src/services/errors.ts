@@ -6,6 +6,7 @@
  * and a pure guard needs no organisation; they are re-exported here so the server imports one
  * module.
  */
+import { IntegrationError, NotConnectedError } from '@rocketflare/kit-sdk/integrations'
 import {
   FREEAGENT_ERROR_CODES,
   FreeAgentError,
@@ -15,12 +16,39 @@ import {
 
 export { FREEAGENT_ERROR_CODES, FreeAgentError, type FreeAgentErrorCode, isFreeAgentError }
 
-/** The code an HTTP status maps to, for a response that was not OK and not a 429. */
+/** What the kit's client throws, by the code a caller of this plugin branches on. */
+const KIT_CODES: Partial<Record<IntegrationError['code'], FreeAgentErrorCode>> = {
+  not_connected: 'not_connected',
+  needs_reconnect: 'needs_reconnect',
+  // The app's own id or secret is missing or wrong: reconnecting would not fix it.
+  credential_missing: 'unauthorized',
+  token_refused: 'unauthorized',
+  rate_limited: 'rate_limited',
+  token_unavailable: 'network',
+  timeout: 'network',
+  request_failed: 'network',
+}
+
+/** Any failure of a call as a `FreeAgentError`; the kit's messages hold no secret. */
+export function asFreeAgentError(err: unknown): FreeAgentError {
+  if (err instanceof FreeAgentError) return err
+  if (err instanceof IntegrationError) {
+    const message = err instanceof NotConnectedError ? err.hint : err.message
+    return new FreeAgentError(KIT_CODES[err.code] ?? 'bad_response', message, err.extra)
+  }
+  return new FreeAgentError(
+    'network',
+    `FreeAgent did not answer: ${err instanceof Error ? err.message : String(err)}`
+  )
+}
+
+/** The code an HTTP status maps to, for a response that was not OK. */
 export function codeForStatus(status: number): FreeAgentErrorCode {
   if (status === 401) return 'unauthorized'
   if (status === 403) return 'forbidden'
   if (status === 404) return 'not_found'
   if (status === 400 || status === 422) return 'validation'
+  if (status === 429) return 'rate_limited'
   if (status >= 500) return 'upstream'
   return 'bad_response'
 }

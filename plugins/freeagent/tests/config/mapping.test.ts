@@ -194,10 +194,8 @@ describe('everything else', () => {
         is_primary: true,
       })
     ).toMatchObject({ name: 'Current', currentBalance: '10.5', isPrimary: true })
-    expect(
-      mapCompany({ company: { url: `${API}/company`, name: 'GuideMode Ltd', currency: 'GBP' } })
-    ).toEqual({
-      companyUrl: `${API}/company`,
+    expect(mapCompany({ company: { id: 12345, name: 'GuideMode Ltd', currency: 'GBP' } })).toEqual({
+      companyId: '12345',
       companyName: 'GuideMode Ltd',
       companyCurrency: 'GBP',
     })

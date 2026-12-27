@@ -1,23 +1,28 @@
 /**
- * FreeAgent: the organisation's unexplained bank transactions and its recent invoices, from the
- * mirror. Two plain tables — the place to see what a receipts matcher (or a person) still has to
+ * FreeAgent: how the copy of the books is doing, the organisation's unexplained bank transactions and
+ * its recent invoices, from the mirror. Connecting is in Settings → Integrations. Two plain tables — the place to see what a receipts matcher (or a person) still has to
  * explain, and who still owes money. Amounts are shown exactly as FreeAgent sent them.
  */
 import { BanknotesIcon } from '@heroicons/react/24/outline'
 import {
   EmptyState,
+  formatDateTime,
   PageHeader,
   PaginationControls,
   SectionPanel,
   SkeletonRows,
   timeAgo,
+  usePermissions,
 } from '@rocketflare/kit-sdk/ui-kit'
+import { FREEAGENT_SUBJECT, type FreeAgentStatus } from '@rocketflare/plugin-freeagent/contracts'
 import {
   useFreeAgentInvoices,
   useFreeAgentStatus,
   useFreeAgentTransactions,
+  useSyncFreeAgent,
 } from '@rocketflare/plugin-freeagent/ui/public'
 import { useState } from 'react'
+import { Link } from 'react-router'
 
 function Money({ value, currency }: { value: string | null; currency?: string | null }) {
   if (value === null) return <span className="opacity-50">—</span>
@@ -30,38 +35,136 @@ function Money({ value, currency }: { value: string | null; currency?: string | 
   )
 }
 
+/** Where FreeAgent is connected. A link only for whoever that page opens to. */
+function ConnectionSettings() {
+  const { can } = usePermissions()
+  if (!can('manage', 'Integration')) return <>Settings → Integrations</>
+  return (
+    <Link to="/settings/integrations/freeagent" className="link">
+      Settings → Integrations
+    </Link>
+  )
+}
+
 export default function FreeAgentPage() {
   const status = useFreeAgentStatus()
-  const connected = status.data?.status != null
   return (
     <div className="space-y-4">
       <PageHeader
         title="FreeAgent"
         description={
           status.data?.companyName
-            ? `${status.data.companyName} · last synced ${timeAgo(status.data.lastSyncAt)}`
-            : 'Your FreeAgent books, mirrored every hour. Connect in Settings → FreeAgent.'
+            ? `${status.data.companyName}. Copied from FreeAgent every hour.`
+            : 'Your FreeAgent books, copied here every hour.'
         }
       />
       {status.isPending ? (
         <SectionPanel>
           <SkeletonRows rows={6} />
         </SectionPanel>
-      ) : !connected ? (
+      ) : status.isError || !status.data ? (
+        <SectionPanel>
+          <p className="text-sm text-error">The FreeAgent status could not be loaded.</p>
+        </SectionPanel>
+      ) : status.data.status === null ? (
         <SectionPanel>
           <EmptyState
             icon={BanknotesIcon}
             message="FreeAgent is not connected"
-            description="An admin connects the organisation's FreeAgent company in Settings → FreeAgent."
+            description="An admin connects the organisation's FreeAgent company in Settings → Integrations."
           />
         </SectionPanel>
       ) : (
         <>
+          {/* A finished sync gives the button back. */}
+          <SyncStatus
+            key={`${status.data.lastSyncAt?.getTime()} ${status.data.lastErrorAt?.getTime()}`}
+            status={status.data}
+          />
           <UnexplainedTransactions />
           <RecentInvoices />
         </>
       )}
     </div>
+  )
+}
+
+/** Why the books are not being copied, and who puts it right. Null while they are. */
+function stoppedBecause(status: FreeAgentStatus) {
+  if (status.status === 'needs_reconnect')
+    return (
+      <>
+        FreeAgent has to be connected again. An admin does that in <ConnectionSettings />.
+      </>
+    )
+  if (status.status === 'disconnected')
+    return (
+      <>
+        FreeAgent is disconnected. These are the books as they were last copied. An admin connects
+        it again, or removes it and this copy, in <ConnectionSettings />.
+      </>
+    )
+  if (status.status === 'turned_off')
+    return (
+      <>
+        FreeAgent is turned off. These are the books as they were last copied. An admin turns it on
+        in <ConnectionSettings />.
+      </>
+    )
+  return null
+}
+
+const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
+
+function SyncStatus({ status }: { status: FreeAgentStatus }) {
+  const { counts } = status
+  const { can } = usePermissions()
+  const sync = useSyncFreeAgent()
+  const stopped = stoppedBecause(status)
+  const moved =
+    status.connectionEnvironment !== null && status.connectionEnvironment !== status.environment
+  return (
+    <SectionPanel
+      title="Last copied"
+      actions={
+        status.connected && can('manage', FREEAGENT_SUBJECT) ? (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={sync.isPending || sync.isSuccess}
+            onClick={() => sync.mutate()}
+          >
+            {sync.isSuccess ? 'Sync requested' : 'Sync now'}
+          </button>
+        ) : undefined
+      }
+    >
+      <p className="text-sm" title={formatDateTime(status.lastSyncAt)}>
+        {status.lastSyncAt
+          ? `${timeAgo(status.lastSyncAt)}: ${n(counts.transactions, 'transaction')} (${counts.unexplained} unexplained), ${n(counts.invoices, 'invoice')} and ${n(counts.bills, 'bill')}`
+          : 'Nothing copied yet. The first copy starts by itself and can take a few minutes.'}
+      </p>
+      {stopped && (
+        <div role="alert" className="alert alert-warning mt-3 text-sm">
+          <span>{stopped}</span>
+        </div>
+      )}
+      {moved && (
+        <div role="alert" className="alert alert-warning mt-3 text-sm">
+          <span>
+            This connection is to FreeAgent's {status.connectionEnvironment}, and this app now
+            connects to its {status.environment}. Reconnect in <ConnectionSettings /> to switch.
+          </span>
+        </div>
+      )}
+      {status.lastError && (
+        <div role="alert" className="alert alert-error mt-3 text-sm">
+          <span>
+            The last try failed {timeAgo(status.lastErrorAt)}: {status.lastError}
+          </span>
+        </div>
+      )}
+    </SectionPanel>
   )
 }
 

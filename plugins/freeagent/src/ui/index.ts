@@ -1,7 +1,7 @@
 /**
- * `freeagent` — the UI entry: the engine's UI half (its contracts and query keys). The page, its
- * nav item and the settings tab are scaffold, attached by the app's `ui.ts` assembly through
- * `withPages`, each page through `lazy()` so none of it rides in the main bundle.
+ * `freeagent` — the UI entry: the engine's UI half (its contracts and query keys). The page and
+ * its nav item are scaffold, attached by the app's `ui.ts` assembly through
+ * `withPages`, through `lazy()` so it does not ride in the main bundle.
  */
 
 import type { UiPlugin } from '@rocketflare/kit-sdk/ui-wiring'
