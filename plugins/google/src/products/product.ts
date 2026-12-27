@@ -1,9 +1,8 @@
 /**
- * How a Google product's tools are declared. Google's own servers ask the person before most
- * changes, and the kit shows that question in chat and in an agent run, so a tool that changes
- * something starts with no approval of ours in front of it: two questions for one change is one too
- * many. Google does not ask before every change, and one it does not question happens at once. An
- * admin can set any tool to Needs approval or Off.
+ * How a Google product's tools are declared. A tool that changes something starts on Needs approval,
+ * and Settings says so: Google's own servers ask the person before most changes, but not before
+ * every one. Where Google asks too, its question comes next. An admin who wants only Google's sets
+ * the tool to Always allow, which means that in chat and in an agent run alike.
  */
 import type { McpIntegrationTool } from '@rocketflare/kit-sdk/integrations'
 
@@ -11,8 +10,8 @@ import type { McpIntegrationTool } from '@rocketflare/kit-sdk/integrations'
 export const reads = (...names: string[]): McpIntegrationTool[] =>
   names.map(name => ({ name, reads: true }))
 
-/** Tools that change something: the only question is Google's own. */
+/** Tools that change something: a person approves each call, until an admin chooses Always allow. */
 export const changes = (...names: string[]): McpIntegrationTool[] =>
-  names.map(name => ({ name, approval: 'never' }))
+  names.map(name => ({ name, approval: 'ask' }))
 
 export const scope = (name: string) => `https://www.googleapis.com/auth/${name}`

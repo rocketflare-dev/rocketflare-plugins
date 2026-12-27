@@ -12,15 +12,16 @@ manual: false
 
 ## What changed
 
-A change in Google takes one answer in an agent run, Google's own, as it does in chat; and Google has its own logo.
+Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.
 
-- Tools that change something no longer ask before Google does in an agent run. Settings already showed them as Always allow, and now they are.
-- A change Google does not question (a task, a draft, an event with no guests) therefore happens at once in an agent run too.
+- In an agent run these tools already asked first, while Settings showed Always allow. Now the setting and what happens agree.
+- In chat they now ask first too, before Google's own question where Google has one.
+- Always allow leaves only Google's question, in chat and in agent runs. A change Google does not question then happens at once.
 - The integration's card, its settings and My connections show Google's mark instead of a letter.
 
 ## How to apply
 
-- To keep a yes before every change in agent runs, set the tools to Needs approval in Settings → Integrations → Google → Tools. That then asks in chat too.
+- To keep chat as it was, with Google's question alone, set the tools to Always allow in Settings → Integrations → Google → Tools. A choice an admin already made stays.
 
 ## Conflicts to expect
 
@@ -28,4 +29,4 @@ None.
 
 ## Verify
 
-- In Settings → Integrations → Google → Tools, no tool that changes something says it asks in agent runs.
+- In Settings → Integrations → Google → Tools, the tools that change something show Needs approval where nobody has chosen otherwise.

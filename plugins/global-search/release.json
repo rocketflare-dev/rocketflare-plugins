@@ -11,7 +11,7 @@
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
       "version": "4.1.0",
-      "digest": "faa1d130089ef0486db422ad7887e2e29cd52134b1e9f78a899363257fbda3fe",
+      "digest": "3bbede270d90a9e7b8b2d8498fdc69a90074cdd67b1272c879c6ee505b2bf577",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -26,9 +26,9 @@
         "scaffold/apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "328f3815ab3de116c29f6ac68a7c0982ac6f25ccfd6cc98d0669534264647778",
         "scaffold/apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "8d6a763e29c9c1ee36c604857143076e9c1aeaa504b693f3a8a47b9396cce043",
         "scaffold/apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "ebeaa842646ec22a5a3dd103cdb8abad56719291dc52434a411b6f03eab65a09",
-        "scaffold/apps/web/src/plugins/global-search/ui.ts": "e24dd39eb4b2fe7e793df25b364f102cc30f0470347211d7bb7f98df65da04c2",
+        "scaffold/apps/web/src/plugins/global-search/ui.ts": "c874a427b8e963e5928e368a51c4735c511b705390b6780c252a129b7f13aaf3",
         "scaffold/apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx": "10274110a70be679ba8e9181258596ff7d66d0fca7d2dbc90dbf0dd7c19098d2",
-        "scaffold/apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "9a61aae695563d2ab49e5c9066a295e88057588a76ddac0368f8f91111bc1e6f",
+        "scaffold/apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "2536e50d18e3052c01aa4f61ac5d381210930c5622e2b0fc1120dd139465fe73",
         "src/contracts/index.ts": "34a222a0705bb3e1043a62e05c3c8a383f828431cd9778ad04d8447d1655c30a",
         "src/contracts/search-text.ts": "a3f3d2ece0176e60b99a3bcbcc9b72f199c826ad3e470b8118ab96bacc0aa2a1",
         "src/providers/agents.ts": "aca5253ce77c314114d9605c5145be5a3907cb4d01936d59aa709a068cfb9258",
@@ -76,8 +76,8 @@
     "apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts": "328f3815ab3de116c29f6ac68a7c0982ac6f25ccfd6cc98d0669534264647778",
     "apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx": "8d6a763e29c9c1ee36c604857143076e9c1aeaa504b693f3a8a47b9396cce043",
     "apps/web/src/plugins/global-search/tests/ui/routes/search-settings.test.tsx": "ebeaa842646ec22a5a3dd103cdb8abad56719291dc52434a411b6f03eab65a09",
-    "apps/web/src/plugins/global-search/ui.ts": "e24dd39eb4b2fe7e793df25b364f102cc30f0470347211d7bb7f98df65da04c2",
+    "apps/web/src/plugins/global-search/ui.ts": "c874a427b8e963e5928e368a51c4735c511b705390b6780c252a129b7f13aaf3",
     "apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx": "10274110a70be679ba8e9181258596ff7d66d0fca7d2dbc90dbf0dd7c19098d2",
-    "apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "9a61aae695563d2ab49e5c9066a295e88057588a76ddac0368f8f91111bc1e6f"
+    "apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx": "2536e50d18e3052c01aa4f61ac5d381210930c5622e2b0fc1120dd139465fe73"
   }
 }
