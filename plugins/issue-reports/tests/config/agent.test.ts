@@ -181,6 +181,8 @@ function conversation(script: unknown[], config: PluginConfig = CONFIGURED, tena
     modelCalls: () => modelCalls,
     /** The messages each model turn was handed. */
     modelTurns: () => modelTurns,
+    /** What an earlier version of the agent left on the run. */
+    record: (key: string, value: unknown) => recorded.set(key, value),
     answer: (key: string, payload: unknown) => answers.set(key, payload),
     /** Run until it parks (→ the key it waits on) or finishes (→ its output). */
     run: async () => {
@@ -319,6 +321,19 @@ describe('issue-reports agent', () => {
     expect((comment?.body as { body: string } | undefined)?.body).toMatch(
       /^\*\*Also reported by A teammate\.\*\*/
     )
+  })
+
+  it('goes on with a comment 4.x had asked about, whose lookup it recorded in another shape', async () => {
+    const c = conversation([
+      { action: 'draft', draft: { ...DRAFT, mode: 'comment', existingIssueNumber: 12 } },
+    ])
+    c.record('issue:0', { number: 12, title: 'As 4.x read it', state: 'open', url: 'x' })
+    c.answer('review:0', { value: ISSUE_REPORT_FILE_CHOICE })
+    expect((await c.run()).output).toMatchObject({
+      outcome: 'commented',
+      issueNumber: 12,
+      title: 'As 4.x read it',
+    })
   })
 
   it('a comment on an issue that does not exist goes back to the model, not to the person', async () => {

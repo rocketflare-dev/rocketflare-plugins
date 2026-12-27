@@ -11,7 +11,7 @@
     "plugin-issue-reports": {
       "name": "@rocketflare/plugin-issue-reports",
       "version": "4.0.0",
-      "digest": "6375a2d236257787b92bf6b4746797f074a8b68338e6fb1c8e8ef56d12de435c",
+      "digest": "d8dcd0cbebb250d7899bbe787b0dcdac7ca3fd9934438e092cc9c509b7c8a723",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -57,7 +57,7 @@
         "tests/api/filing.test.ts": "9edbe766070db21b305afd60837d79fb6a7537f6a4d095233c0997f25eb4fdc5",
         "tests/api/issue-reports-fixtures.ts": "11ba37b7509a5318904c0f65b8204b7468b6dfedaf1206094fbfc69ac4f4889c",
         "tests/api/status.test.ts": "a627e45cbd63ef61e11c2b3dc98a2966c611714b8778201ae1ecfe28a97cc754",
-        "tests/config/agent.test.ts": "e6f5b312c494bce0b90a20bb73f99f94e963a4a03d423e639dea4c30b4aca188",
+        "tests/config/agent.test.ts": "9296dbb90b57b852045693616c12613353f842a94f54c7f22c0925b0f6b820e3",
         "tests/config/contracts.test.ts": "d0cf89405f06a6cda8234c695dba5d298579eab420150ccdf1ed94a7dd83de3e",
         "tests/config/issue-body.test.ts": "b01e056d29498f2eb28c7d30baeca40829f5f6d97e6818f634ca80e715dfbcf2",
         "tests/ui/report-conversation.test.tsx": "d8693aba3db80682e91bd1f2c35f71ef526d2102ab10e11b7280ef20256ee8db",
