@@ -11,7 +11,7 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "6.0.0",
-      "digest": "9a3e4b3d4a37c5d39b3afad2b4f543f652b573904b4a5b0c5d4c4c0c35a21c00",
+      "digest": "35886672a0ee89ca7e3f87ed72e5fb8ea535b22f3e6240c767edc54ab844048a",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -21,7 +21,7 @@
         "migrations/plugin-m365-repair-sealed-values.sql": "470c029d7f49899a51bc2252a1bea75c95652332ec62fd77f8c34223e3c6190a",
         "package.json": "88db46eece34d190b5bb813a3598796395853abf088353969fb96e5ee4ced46b",
         "plugin.json": "23999b2608e7cda6ec2515a48d8161e0daa719d67dcad866bc7460e029f623d8",
-        "scaffold/apps/cli/src/plugins/m365/index.ts": "cbc98ef164fa63dd7a07279a7531ae2723e805ba9e4bd12c1da914d34e63be8b",
+        "scaffold/apps/cli/src/plugins/m365/index.ts": "fdde44c4a780e4f3ef25020f7c9d0d7f6ecf0ea0cf01a8411e64e8bd7215b8f3",
         "scaffold/apps/web/src/plugins/m365/api/routes.ts": "9595265b6e3599a6a845f0f1ae7c1ebfd3a4aa4dcbdeb6edf2a6b1b42364bb98",
         "scaffold/apps/web/src/plugins/m365/server.ts": "c64a46d45f588529299fb5d468e3e0d53792db00755f63e9d5e7fb2ff6a2f067",
         "scaffold/apps/web/src/plugins/m365/tests/api/routes/m365-order.test.ts": "ad36e0684d3a8ee5a20997b34f161154cec9f281f5ed57b45d0f3d2acf2869ee",
@@ -85,7 +85,7 @@
     }
   },
   "scaffold": {
-    "apps/cli/src/plugins/m365/index.ts": "cbc98ef164fa63dd7a07279a7531ae2723e805ba9e4bd12c1da914d34e63be8b",
+    "apps/cli/src/plugins/m365/index.ts": "fdde44c4a780e4f3ef25020f7c9d0d7f6ecf0ea0cf01a8411e64e8bd7215b8f3",
     "apps/web/src/plugins/m365/api/routes.ts": "9595265b6e3599a6a845f0f1ae7c1ebfd3a4aa4dcbdeb6edf2a6b1b42364bb98",
     "apps/web/src/plugins/m365/server.ts": "c64a46d45f588529299fb5d468e3e0d53792db00755f63e9d5e7fb2ff6a2f067",
     "apps/web/src/plugins/m365/tests/api/routes/m365-order.test.ts": "ad36e0684d3a8ee5a20997b34f161154cec9f281f5ed57b45d0f3d2acf2869ee",

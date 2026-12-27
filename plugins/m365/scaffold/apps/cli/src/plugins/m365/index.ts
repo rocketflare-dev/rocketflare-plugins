@@ -94,7 +94,9 @@ export async function runM365Sync(
 export const m365Cli: CliPlugin<typeof m365Shared> = {
   shared: m365Shared,
   register(program, action) {
-    const root = program.command(M365_ID).description('M365 Sync, the Microsoft 365 directory sync (a plugin)')
+    const root = program
+      .command(M365_ID)
+      .description('M365 Sync, the Microsoft 365 directory sync (a plugin)')
     root
       .command('status', { isDefault: true })
       .description('the connection, its counts and its sync progress')
