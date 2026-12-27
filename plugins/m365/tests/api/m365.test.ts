@@ -208,6 +208,12 @@ describe('the admin proof, end to end', () => {
     expect(started.status).toBe(200)
     const consentUrl = new URL(((await started.json()) as { url: string }).url)
     expect(consentUrl.host).toBe('login.microsoftonline.com')
+    // Everything Entra requires here: it refuses the address when one is missing.
+    expect(consentUrl.pathname).toBe('/organizations/v2.0/adminconsent')
+    expect(consentUrl.searchParams.get('scope')).toBe('https://graph.microsoft.com/.default')
+    for (const name of ['client_id', 'redirect_uri', 'state']) {
+      expect(consentUrl.searchParams.get(name), name).toBeTruthy()
+    }
     // Entra's redirect after consent: a claim, nothing more.
     const first = await callback(org.cookie, {
       state: consentUrl.searchParams.get('state') as string,

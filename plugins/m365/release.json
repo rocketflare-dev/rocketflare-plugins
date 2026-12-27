@@ -11,7 +11,7 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "5.0.0",
-      "digest": "3168d440ad254d363e31cb3b1d4e7e39210534e0dee38660965c3e560d026ea7",
+      "digest": "4bafb3fa214ad4d4e403bf1672b362196b36cc2fe977aefce74d6c04555bbe85",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -34,7 +34,7 @@
         "src/contracts/index.ts": "4cc6fc2f5dc0b90a439f0ad2e1eb472d2d0df897bcaf3531292c431e457314a5",
         "src/graph.ts": "db60de342fe67e327dae3ba1eda3b3773e886a9526572df4d85fd3bee56e5593",
         "src/icon.ts": "12d5fd0f21d890b9b3922a7297e39afa1740e18244d21b22151dffce074a8da7",
-        "src/integration.ts": "f21c8edb001672ce17dfacb3f1678a7c48ae58b93340b65ac5d584d5efb6924c",
+        "src/integration.ts": "7390593a3199ea0250c8c2f0e2d6a35bf712781e181c9f106fd9ef0db8d523f4",
         "src/microsoft/calendar.ts": "7b178b68c7aea44fa9d978d6ed0bda17924943c7d2175049e46e3c454f4c7137",
         "src/microsoft/files.ts": "0cd1aaa1344207cc00914d8f6526225e5fec0b540f84131fdbae8d179ad02bee",
         "src/microsoft/graph.ts": "1b3d1fb3c67951769a3aff0cc6386415b565417204de370a1461befc2e32650d",
@@ -71,7 +71,7 @@
         "src/ui/public.ts": "40831bcf1bd7f41c0e6f41fe4581999a282d73bcec25b0ba727c7884c8194e73",
         "src/ui/query-keys.ts": "1cee68bd34482eac8f65b467f83d9b1528d9aa64a96467d3d11a3cd7c410f6a2",
         "tests/api/m365-notifications.test.ts": "b022f05d9f61c8d2d7613a72832bf1d097a3f1461011c63bd9db15c08df53218",
-        "tests/api/m365.test.ts": "2e2fc594bdd5a9f3682055164ef291ebd4bded8a4f2b5bb020b1fa686cc8e4b8",
+        "tests/api/m365.test.ts": "4ccda5fa064412e8c88dcd710b58eebdd158133c09c85277a411ec0af2831c73",
         "tests/api/microsoft.test.ts": "cac5868c33d48366854cdf708d8efc4338a90b1a1063e91ef8384c1e6db7d905",
         "tests/api/page-access.test.ts": "747878c01799df2b9f668732c632b06ee49e1408d701c48a23923b066d7043c8",
         "tests/api/repair.test.ts": "03aeee5e44f91809a3ce492e9ece007d25383cc6f4e0c607f41b65bc2b2fd94f",

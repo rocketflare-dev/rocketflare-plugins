@@ -125,7 +125,9 @@ export const m365Integration = defineIntegration({
       scopes: [GRAPH_DEFAULT_SCOPE],
       pkce: true,
       flows: ['admin_consent', 'client_credentials'],
-      adminConsentUrl: `${LOGIN_ORIGIN}/organizations/v2.0/adminconsent`,
+      // Microsoft refuses this address without a scope (AADSTS900144), and `/.default` is how it is
+      // asked for the application permissions the app registration lists. The kit adds no scope here.
+      adminConsentUrl: `${LOGIN_ORIGIN}/organizations/v2.0/adminconsent?scope=${encodeURIComponent(GRAPH_DEFAULT_SCOPE)}`,
       clientCredentialsScope: GRAPH_DEFAULT_SCOPE,
       operatorApp: { clientIdKey: 'M365_CLIENT_ID', clientSecretKey: 'M365_CLIENT_SECRET' },
     }),
