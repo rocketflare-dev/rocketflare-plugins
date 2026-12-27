@@ -11,7 +11,7 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "5.0.0",
-      "digest": "4bafb3fa214ad4d4e403bf1672b362196b36cc2fe977aefce74d6c04555bbe85",
+      "digest": "87b01ef97441f626f959d6f820f3d28c3a4dd34a88ec70eb8025a5509f5610ac",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -30,7 +30,7 @@
         "scaffold/apps/web/src/plugins/m365/ui/pages/MyCalendarPage.tsx": "009b6614f5a60ca30b0853dbdd7560f67d84e58ccf4a5165147b280f94b25444",
         "scaffold/apps/web/src/plugins/m365/ui/routes.ts": "a58ee0acea528258bd053334a7aa4d0ad4811e77e9e7c73c439ba2f5b9ff9af8",
         "skills/m365-setup/SKILL.md": "73b1ce3f34a3cf5b7c6049a0d867877eeb8bff51029375e1a289837a78621ee9",
-        "skills/m365-setup/entra-app.md": "6dfbc62289e2d98b0a9b52eae04d86392cc620775deb733568062dec6a7b3ca6",
+        "skills/m365-setup/entra-app.md": "5c509a64d3570b3a80db749d442f9e3ee9891b28d9f4fba98d1cdf8f45589234",
         "src/contracts/index.ts": "4cc6fc2f5dc0b90a439f0ad2e1eb472d2d0df897bcaf3531292c431e457314a5",
         "src/graph.ts": "db60de342fe67e327dae3ba1eda3b3773e886a9526572df4d85fd3bee56e5593",
         "src/icon.ts": "12d5fd0f21d890b9b3922a7297e39afa1740e18244d21b22151dffce074a8da7",
