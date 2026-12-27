@@ -14,4 +14,11 @@ export const reads = (...names: string[]): McpIntegrationTool[] =>
 export const changes = (...names: string[]): McpIntegrationTool[] =>
   names.map(name => ({ name, approval: 'ask' }))
 
+/**
+ * {@link changes} that reach other people: a person reads `warning` before Always allow. Google asks
+ * too before most of these, but not all, so its question is not what the warning can lean on.
+ */
+export const reachesPeople = (warning: string, ...names: string[]): McpIntegrationTool[] =>
+  changes(...names).map(tool => ({ ...tool, alwaysAllowWarning: warning }))
+
 export const scope = (name: string) => `https://www.googleapis.com/auth/${name}`

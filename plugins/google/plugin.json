@@ -6,7 +6,7 @@
   "version": "0.3.0",
   "package": "@rocketflare/plugin-google",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.22.0 <2",
+  "kit": ">=1.24.0 <2",
   "scaffold": {
     "files": [],
     "tests": []
@@ -19,6 +19,7 @@
     "@rocketflare/kit-sdk/integrations": [
       "defineIntegration",
       "IntegrationAccount",
+      "IntegrationDefinition",
       "McpIntegrationServer",
       "McpIntegrationTool",
       "oauth2Auth"

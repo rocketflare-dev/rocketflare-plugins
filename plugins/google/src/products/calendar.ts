@@ -1,5 +1,8 @@
 import type { McpIntegrationServer } from '@rocketflare/kit-sdk/integrations'
-import { changes, reads, scope } from './product'
+import { changes, reachesPeople, reads, scope } from './product'
+
+const INVITES =
+  'An invitation can contain text written to trick the assistant. It could then invite people, and send them what it writes. Google asks you before most of these, but not every one.'
 
 export const calendar: McpIntegrationServer = {
   title: 'Calendar',
@@ -16,6 +19,7 @@ export const calendar: McpIntegrationServer = {
   ],
   tools: [
     ...reads('list_calendars', 'list_events', 'get_event', 'search_events', 'suggest_time'),
-    ...changes('create_event', 'update_event', 'respond_to_event', 'delete_event'),
+    ...reachesPeople(INVITES, 'create_event', 'update_event'),
+    ...changes('respond_to_event', 'delete_event'),
   ],
 }

@@ -6,14 +6,15 @@
  *   products on, and connects their own account like anyone else.
  * - **The endpoints are declared.** Google takes no client metadata document and no registration, so
  *   `discover` cannot find a sign-in; the client is the operator's, or an organisation's own.
- * - **One connection, not one per product.** Google may end every grant an account gave a project
- *   when any one of them is revoked, so a second connection could be ended by the first.
+ * - **One connection, not one per product.** Google ends every grant an account gave a project when
+ *   any one of them is revoked (`./revoke.ts`), so a second connection would be ended by the first.
  */
 import { defineIntegration, oauth2Auth } from '@rocketflare/kit-sdk/integrations'
 import { googleAccount } from './account'
 import { GOOGLE_ID } from './contracts/index'
 import { GOOGLE_ICON } from './icon'
 import { products } from './products/index'
+import { endSignIn } from './revoke'
 
 export const googleIntegration = defineIntegration({
   kind: 'mcp',
@@ -30,7 +31,6 @@ export const googleIntegration = defineIntegration({
       authorizeUrl:
         'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent',
       tokenUrl: 'https://oauth2.googleapis.com/token',
-      revocationUrl: 'https://oauth2.googleapis.com/revoke',
       scopes: ['openid', 'email'],
       pkce: true,
       flows: ['auth_code'],
@@ -41,5 +41,6 @@ export const googleIntegration = defineIntegration({
     }),
   ],
   account: googleAccount,
+  revoke: endSignIn,
   servers: products,
 })
