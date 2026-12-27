@@ -1,46 +1,36 @@
 /**
- * `FreeAgentClient` — the one typed fetch wrapper every call to FreeAgent goes through.
+ * `FreeAgentClient`: FreeAgent's own rules over the kit's client for one connection.
  *
- * What it does, so no caller has to:
+ * The kit's client (`ctx.integrations.client`) holds the token, refreshes it, pins the host, waits
+ * out a short 429 and records the call. This adds what is FreeAgent's:
  *
- * - **Headers.** `Authorization: Bearer`, JSON both ways, a `User-Agent` (FreeAgent requires
- *   one) and ALWAYS `X-Api-Version: 2026-09-01`, which opts into multiple attachments per
- *   explanation (`attachments[]`; the single `attachment` field goes on 1 Dec 2026).
- * - **Tokens.** It asks its `accessToken` source for a token per request; the source refreshes
- *   within two minutes of expiry, single-flight (`services/tokens.ts`). A 401 forces ONE refresh
- *   and one retry — a token revoked early looks exactly like that.
- * - **429.** FreeAgent allows 120 requests a minute and 3600 an hour per user. A 429 is waited out
- *   for its `Retry-After` (capped at a minute) up to three times, then becomes a
- *   `FreeAgentError('rate_limited')` carrying `retryAfterSeconds` — a sync job throws it and the
- *   queue's own backoff takes over, which is cheaper than holding a Worker open for an hour.
+ * - **Headers.** A `User-Agent` (FreeAgent answers 400 without one) and ALWAYS
+ *   `X-Api-Version: 2026-09-01`, which opts into multiple attachments per explanation
+ *   (`attachments[]`; the single `attachment` field goes on 1 Dec 2026).
  * - **Pagination.** `per_page=100` (the maximum) and the `Link` header's `rel="next"`.
- * - **Scope of the token.** Every URL it fetches — a path, a resource URL a caller passed in, a
- *   `Link` it was handed — must be on the connection's API host. Anything else is refused BEFORE
- *   the request, because the bearer token would go with it.
+ * - **Scope of a URL.** Every URL it fetches (a path, a resource URL a caller passed in, a `Link` it
+ *   was handed) must be under this connection's `/v2/`. Anything else is refused before the request.
  * - **Errors.** Anything not OK is a `FreeAgentError` with a code and FreeAgent's own message.
  */
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
 import { FREEAGENT_API_VERSION } from '../contracts/index'
 import type { FreeAgentDeps } from './env'
-import { codeForStatus, FreeAgentError, freeagentErrorMessage } from './errors'
+import { asFreeAgentError, codeForStatus, FreeAgentError, freeagentErrorMessage } from './errors'
 
 export const FREEAGENT_USER_AGENT = 'Rocketflare FreeAgent plugin (+https://rocketflare.dev)'
 export const FREEAGENT_PER_PAGE = 100
-const MAX_RATE_LIMIT_RETRIES = 3
-const MAX_RETRY_AFTER_MS = 60_000
 /** A runaway `Link` chain is a bug upstream, not a reason to page forever. */
 const MAX_PAGES = 500
 
+/** What every request to FreeAgent carries beside the credential. */
+export const FREEAGENT_HEADERS = {
+  Accept: 'application/json',
+  'User-Agent': FREEAGENT_USER_AGENT,
+  'X-Api-Version': FREEAGENT_API_VERSION,
+} as const
+
 export type QueryValue = string | number | boolean | null | undefined
 export type Query = Record<string, QueryValue>
-
-/** Supplies a bearer token; `force` means the last one was refused — refresh regardless of expiry. */
-export type AccessTokenSource = (opts: { force: boolean }) => Promise<string>
-
-export interface FreeAgentClientOptions {
-  baseUrl: string
-  accessToken: AccessTokenSource
-  deps: FreeAgentDeps
-}
 
 /**
  * `<https://…?page=2>; rel="next", <…>; rel="last"` → `{ next, last }`. Pure. FreeAgent may quote
@@ -57,26 +47,27 @@ export function parseLinkHeader(header: string | null): Record<string, string> {
   return links
 }
 
-/** `Retry-After` as milliseconds: delta-seconds or an HTTP date. Null when absent or unreadable. */
-export function retryAfterMs(header: string | null, now = Date.now()): number | null {
-  if (!header) return null
-  const seconds = Number(header)
-  if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000)
-  const at = Date.parse(header)
-  return Number.isNaN(at) ? null : Math.max(0, at - now)
-}
-
 export class FreeAgentClient {
   readonly baseUrl: string
+  /** The kit's connection this client calls as: what a mirrored row is keyed to. */
+  readonly connectionId: string
+  /** `sandbox` or `production`: where the connection was made, whatever the config says now. */
+  readonly environment: string | null
   readonly #origin: string
-  readonly #accessToken: AccessTokenSource
-  readonly #deps: FreeAgentDeps
+  readonly #client: IntegrationClient
+  readonly #fetch: FreeAgentDeps['fetch']
 
-  constructor(opts: FreeAgentClientOptions) {
-    this.baseUrl = opts.baseUrl.replace(/\/+$/, '')
+  constructor(client: IntegrationClient, deps: FreeAgentDeps = {}) {
+    if (!client.baseUrl) {
+      // A connection that names no environment calls nowhere until it is made again.
+      throw new FreeAgentError('needs_reconnect', 'FreeAgent has to be connected again')
+    }
+    this.baseUrl = client.baseUrl.replace(/\/+$/, '')
+    this.connectionId = client.connection.id
+    this.environment = client.environment
     this.#origin = new URL(this.baseUrl).origin
-    this.#accessToken = opts.accessToken
-    this.#deps = opts.deps
+    this.#client = client
+    this.#fetch = deps.fetch
   }
 
   /**
@@ -112,76 +103,51 @@ export class FreeAgentClient {
     }
   }
 
+  /** `resolve` has already held the URL to this connection's host. */
+  async #send(url: URL, init: RequestInit & { headers: Record<string, string> }) {
+    if (!this.#fetch) return this.#client.fetch(url, init)
+    const { access } = await this.#client.credentials()
+    const headers = { ...init.headers, Authorization: `Bearer ${access}` }
+    return this.#fetch(url.toString(), { ...init, headers, redirect: 'error' })
+  }
+
   async request<T = unknown>(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     pathOrUrl: string,
     opts: { query?: Query; body?: unknown } = {}
   ): Promise<{ data: T; response: Response }> {
     const url = this.resolve(pathOrUrl, opts.query)
-    let forced = false
-    let rateLimited = 0
-    for (;;) {
-      const token = await this.#accessToken({ force: forced })
-      const headers = new Headers({
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-        'User-Agent': FREEAGENT_USER_AGENT,
-        'X-Api-Version': FREEAGENT_API_VERSION,
+    const hasBody = opts.body !== undefined
+    let response: Response
+    let text: string
+    try {
+      response = await this.#send(url, {
+        method,
+        headers: { ...FREEAGENT_HEADERS, ...(hasBody && { 'Content-Type': 'application/json' }) },
+        ...(hasBody && { body: JSON.stringify(opts.body) }),
       })
-      if (opts.body !== undefined) headers.set('Content-Type', 'application/json')
-      let response: Response
-      try {
-        response = await this.#deps.fetch(url.toString(), {
-          method,
-          headers,
-          ...(opts.body !== undefined && { body: JSON.stringify(opts.body) }),
-        })
-      } catch (err) {
-        throw new FreeAgentError(
-          'network',
-          `FreeAgent did not answer: ${err instanceof Error ? err.message : String(err)}`
-        )
-      }
-
-      if (response.status === 401 && !forced) {
-        forced = true
-        continue
-      }
-      if (response.status === 429) {
-        const wait = retryAfterMs(response.headers.get('Retry-After')) ?? 1000
-        if (rateLimited < MAX_RATE_LIMIT_RETRIES && wait <= MAX_RETRY_AFTER_MS) {
-          rateLimited++
-          await this.#deps.sleep(wait)
-          continue
-        }
-        throw new FreeAgentError('rate_limited', 'FreeAgent rate limit reached; try again later', {
-          status: 429,
-          retryAfterSeconds: Math.ceil(wait / 1000),
-        })
-      }
-
-      const text = await response.text()
-      let body: unknown = null
-      if (text) {
-        try {
-          body = JSON.parse(text)
-        } catch {
-          if (response.ok) {
-            throw new FreeAgentError('bad_response', 'FreeAgent answered with something not JSON', {
-              status: response.status,
-            })
-          }
-        }
-      }
-      if (!response.ok) {
-        const message =
-          freeagentErrorMessage(body) ?? `FreeAgent answered ${response.status} for ${method}`
-        throw new FreeAgentError(codeForStatus(response.status), message, {
-          status: response.status,
-        })
-      }
-      return { data: body as T, response }
+      text = await response.text()
+    } catch (err) {
+      throw asFreeAgentError(err)
     }
+    let body: unknown = null
+    if (text) {
+      try {
+        body = JSON.parse(text)
+      } catch {
+        if (response.ok) {
+          throw new FreeAgentError('bad_response', 'FreeAgent answered with something not JSON', {
+            status: response.status,
+          })
+        }
+      }
+    }
+    if (!response.ok) {
+      const message =
+        freeagentErrorMessage(body) ?? `FreeAgent answered ${response.status} for ${method}`
+      throw new FreeAgentError(codeForStatus(response.status), message, { status: response.status })
+    }
+    return { data: body as T, response }
   }
 
   async get<T = unknown>(pathOrUrl: string, query?: Query): Promise<T> {
@@ -202,8 +168,8 @@ export class FreeAgentClient {
 
   /**
    * Every page of a list endpoint, one array per page. `key` is the list's root element
-   * (`bank_transactions`). Follows `Link: rel="next"` — through `resolve`, so a next link pointing
-   * anywhere else stops the walk with an error rather than leaking the token.
+   * (`bank_transactions`). Follows `Link: rel="next"` through `resolve`, so a next link pointing
+   * anywhere else stops the walk with an error rather than being followed.
    */
   async *pages<T = unknown>(path: string, key: string, query: Query = {}): AsyncGenerator<T[]> {
     let next: string | null = this.resolve(path, {

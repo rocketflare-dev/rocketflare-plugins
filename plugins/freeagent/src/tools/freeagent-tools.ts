@@ -1,23 +1,23 @@
 /**
- * Agent tools over the organisation's FreeAgent books.
+ * The integration's tools (`../integration.ts`), over the organisation's FreeAgent books.
  *
  * Five read tools answer from the MIRROR (no FreeAgent call, no rate limit spent): company and
- * sync status, transaction search, categories, invoices and bills. Two write tools call FreeAgent
- * and are `requiresApproval: true` — the loop stops and a person approves the exact arguments
- * before the handler runs (`Tool.requiresApproval`, enforced by the kit's tool loop, never here).
+ * sync status, transaction search, categories, invoices and bills. They are offered to whoever holds
+ * `read FreeAgent`, and to a run nobody asked for (a schedule, an event), which works for the
+ * organisation as the kit has it do with the organisation's account. Two write tools call FreeAgent,
+ * are offered only to a person who holds `manage FreeAgent`, and start on Needs approval. Both are the
+ * grants the page and its routes ask for.
  *
- * The builder offers nothing to a tenant that is not connected (`[]`), so a model is never shown a
- * tool that could only answer "not connected". The write tools are offered only to a requester
- * holding `manage FreeAgent` (`ctx.can`), the same grant the HTTP routes check: a member's run may
- * read the books but not propose changes to them. Chat has no approval gate, so the kit drops
- * these two there: they reach an admin's agent runs and never chat.
+ * The list is built without asking whether FreeAgent is connected: Settings shows an admin the tools
+ * before anyone has connected, and the kit answers `not_connected`, with a Connect card, for a call.
  *
  * Tools are bound to the RUN's tenant (`ctx.tenantId`); no input names a tenant.
  */
 
-import type { Tool, ToolCtx } from '@rocketflare/kit-sdk/ai'
-import { defineTool } from '@rocketflare/kit-sdk/ai'
-import { and, asc, desc, eq, gte, ilike, lte, or, type SQL, sql } from 'drizzle-orm'
+import type { Tool, ToolApprovalCard, ToolCtx } from '@rocketflare/kit-sdk/ai'
+import { defineTool, isolateName } from '@rocketflare/kit-sdk/ai'
+import { BadRequestError } from '@rocketflare/kit-sdk/errors'
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or, type SQL, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   FREEAGENT_SUBJECT,
@@ -32,9 +32,6 @@ import {
   freeagentContacts,
   freeagentInvoices,
 } from '../schema'
-import { isUsable } from '../services/connection'
-import type { FreeAgentDeps } from '../services/env'
-import { freeagentHttp } from '../services/env'
 import { isFreeAgentError } from '../services/errors'
 import { isOverdue } from '../services/mapping'
 import { overdueSql } from '../services/overdue'
@@ -79,7 +76,7 @@ function toolError(err: unknown): string {
       error: err.code,
       message: err.message,
       ...(err.code === 'needs_reconnect' && {
-        hint: 'Tell the user an admin must reconnect FreeAgent in Settings → FreeAgent.',
+        hint: 'Tell the user an admin must reconnect FreeAgent in Settings → Integrations.',
       }),
       ...(err.code === 'rate_limited' && {
         hint: `FreeAgent is rate limiting; retry in about ${err.retryAfterSeconds ?? 60} seconds.`,
@@ -95,6 +92,7 @@ function toolError(err: unknown): string {
 export function companyTool(ctx: ToolCtx): Tool<Record<string, never>> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.company,
+    mcp: { title: 'Check the FreeAgent connection' },
     label: 'Checking the FreeAgent connection',
     description:
       "The organisation's FreeAgent connection: company name, currency, environment, when the books " +
@@ -136,6 +134,7 @@ export type SearchTransactionsInput = z.infer<typeof searchTransactionsInputSche
 export function searchTransactionsTool(ctx: ToolCtx): Tool<SearchTransactionsInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.searchTransactions,
+    mcp: { title: 'Search bank transactions' },
     label: 'Searching FreeAgent transactions',
     description:
       'Search bank transactions in FreeAgent by date range, signed amount (money out is negative), ' +
@@ -208,6 +207,7 @@ export type ListCategoriesInput = z.infer<typeof listCategoriesInputSchema>
 export function listCategoriesTool(ctx: ToolCtx): Tool<ListCategoriesInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.listCategories,
+    mcp: { title: 'List accounting categories' },
     label: 'Looking up FreeAgent categories',
     description:
       'List FreeAgent accounting categories (nominal codes): URL, description, code, group and ' +
@@ -265,6 +265,7 @@ function documentsTool(ctx: ToolCtx, kind: 'invoices' | 'bills'): Tool<ListDocum
   const t = table as typeof freeagentInvoices
   return defineTool({
     name: kind === 'invoices' ? FREEAGENT_TOOL_NAMES.listInvoices : FREEAGENT_TOOL_NAMES.listBills,
+    mcp: { title: kind === 'invoices' ? 'List sales invoices' : 'List supplier bills' },
     label: kind === 'invoices' ? 'Looking up FreeAgent invoices' : 'Looking up FreeAgent bills',
     description:
       kind === 'invoices'
@@ -294,6 +295,7 @@ function documentsTool(ctx: ToolCtx, kind: 'invoices' | 'bills'): Tool<ListDocum
           url: doc.url,
           reference: doc.reference,
           contact,
+          contactUrl: doc.contactUrl,
           status: doc.status,
           datedOn: doc.datedOn,
           dueOn: doc.dueOn,
@@ -312,14 +314,109 @@ function documentsTool(ctx: ToolCtx, kind: 'invoices' | 'bills'): Tool<ListDocum
 export const listInvoicesTool = (ctx: ToolCtx) => documentsTool(ctx, 'invoices')
 export const listBillsTool = (ctx: ToolCtx) => documentsTool(ctx, 'bills')
 
+/** The names behind the FreeAgent URLs a card is about, from the mirror. */
+async function categoryNames(ctx: ToolCtx, urls: readonly string[]): Promise<Map<string, string>> {
+  const c = freeagentCategories
+  const rows = await ctx.db
+    .select({ url: c.url, description: c.description, code: c.nominalCode })
+    .from(c)
+    .where(and(eq(c.tenantId, ctx.tenantId), inArray(c.url, [...urls])))
+  return new Map(rows.map(r => [r.url, r.code ? `${r.description} (${r.code})` : r.description]))
+}
+
+/** The model named something the copy of the books does not hold: a person cannot judge a bare URL. */
+const unknown = (what: string, tool: string) =>
+  new BadRequestError(`That ${what} is not in the books here. Take its URL from ${tool}.`)
+
+const taxRow = (rate: string | undefined) => ({
+  label: 'VAT',
+  value: rate === undefined ? "The category's own rate" : `${rate}%`,
+})
+
+async function explainCard(
+  ctx: ToolCtx,
+  input: ExplainTransactionToolInput
+): Promise<ToolApprovalCard> {
+  const t = freeagentBankTransactions
+  const [[transaction], categories] = await Promise.all([
+    ctx.db
+      .select({
+        datedOn: t.datedOn,
+        amount: t.amount,
+        unexplained: t.unexplainedAmount,
+        description: t.description,
+      })
+      .from(t)
+      .where(and(eq(t.tenantId, ctx.tenantId), eq(t.url, input.bankTransactionUrl))),
+    categoryNames(ctx, [input.categoryUrl]),
+  ])
+  if (!transaction) throw unknown('transaction', FREEAGENT_TOOL_NAMES.searchTransactions)
+  const category = categories.get(input.categoryUrl)
+  if (!category) throw unknown('category', FREEAGENT_TOOL_NAMES.listCategories)
+  return {
+    title: 'Explain this bank transaction in FreeAgent?',
+    rows: [
+      {
+        label: 'Transaction',
+        value: `${transaction.datedOn}: ${isolateName(transaction.description ?? 'no description')}`,
+      },
+      { label: 'Amount', value: transaction.amount },
+      { label: 'Not yet explained', value: transaction.unexplained },
+      { label: 'Explain', value: input.grossValue },
+      { label: 'Category', value: category },
+      { label: 'Description', value: input.description },
+      { label: 'Date', value: input.datedOn },
+      taxRow(input.salesTaxRate),
+      ...(input.receiptReference
+        ? [{ label: 'Receipt reference', value: input.receiptReference }]
+        : []),
+    ],
+    undo: 'Delete the explanation in FreeAgent.',
+    confirmLabel: 'Explain',
+  }
+}
+
+async function billCard(ctx: ToolCtx, input: CreateBillToolInput): Promise<ToolApprovalCard> {
+  const c = freeagentContacts
+  const [[contact], categories] = await Promise.all([
+    ctx.db
+      .select({ name: c.displayName })
+      .from(c)
+      .where(and(eq(c.tenantId, ctx.tenantId), eq(c.url, input.contactUrl))),
+    categoryNames(
+      ctx,
+      input.items.map(i => i.categoryUrl)
+    ),
+  ])
+  if (!contact) throw unknown('supplier', FREEAGENT_TOOL_NAMES.listBills)
+  return {
+    title: 'Create this bill in FreeAgent?',
+    rows: [
+      { label: 'Supplier', value: contact.name },
+      { label: 'Reference', value: input.reference },
+      { label: 'Date', value: input.datedOn },
+      { label: 'Due', value: input.dueOn },
+      {
+        label: 'Items, each with its category and its total including VAT',
+        // An amount has a line of its own: a name written right to left turns round what follows it.
+        value: input.items.flatMap((item, i) => {
+          const category = categories.get(item.categoryUrl)
+          if (!category) throw unknown('category', FREEAGENT_TOOL_NAMES.listCategories)
+          return [`${i + 1}. ${isolateName(item.description)}`, category, item.totalValue]
+        }),
+      },
+    ],
+    undo: 'Delete the bill in FreeAgent.',
+    confirmLabel: 'Create bill',
+  }
+}
+
 export type ExplainTransactionToolInput = z.infer<typeof freeagentExplainInputSchema>
 
-export function explainTransactionTool(
-  ctx: ToolCtx,
-  deps: FreeAgentDeps = freeagentHttp
-): Tool<ExplainTransactionToolInput> {
+export function explainTransactionTool(ctx: ToolCtx): Tool<ExplainTransactionToolInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.explainTransaction,
+    mcp: { title: 'Explain a bank transaction' },
     label: 'Preparing a transaction explanation',
     description:
       'Explain a bank transaction in FreeAgent (WRITES to the books; a person approves first): the ' +
@@ -329,12 +426,14 @@ export function explainTransactionTool(
     // Sends the explanation to the FreeAgent API: a web request out of the app.
     egress: true,
     readsContent: true,
+    sideEffects: true,
     requiresApproval: true,
     approvalMessage: 'Explain this bank transaction in FreeAgent?',
+    approvalCard: input => explainCard(ctx, input),
     allowEdits: true,
     async handler(input) {
       try {
-        const explanation = await explainTransaction(ctx, ctx.tenantId, input, deps)
+        const explanation = await explainTransaction(ctx, ctx.tenantId, input)
         return JSON.stringify({ explained: true, explanation })
       } catch (err) {
         return toolError(err)
@@ -345,27 +444,27 @@ export function explainTransactionTool(
 
 export type CreateBillToolInput = z.infer<typeof freeagentCreateBillInputSchema>
 
-export function createBillTool(
-  ctx: ToolCtx,
-  deps: FreeAgentDeps = freeagentHttp
-): Tool<CreateBillToolInput> {
+export function createBillTool(ctx: ToolCtx): Tool<CreateBillToolInput> {
   return defineTool({
     name: FREEAGENT_TOOL_NAMES.createBill,
+    mcp: { title: 'Create a bill' },
     label: 'Preparing a FreeAgent bill',
     description:
       'Create a supplier bill in FreeAgent (WRITES to the books; a person approves first): the ' +
-      'supplier contact URL, a reference, dated and due dates, and one or more items each with a ' +
+      'supplier contact URL from freeagent_list_bills, a reference, dated and due dates, and one or more items each with a ' +
       'category URL, description and total including VAT.',
     schema: freeagentCreateBillInputSchema,
     // Sends the bill to the FreeAgent API: a web request out of the app.
     egress: true,
     readsContent: true,
+    sideEffects: true,
     requiresApproval: true,
     approvalMessage: 'Create this bill in FreeAgent?',
+    approvalCard: input => billCard(ctx, input),
     allowEdits: true,
     async handler(input) {
       try {
-        const bill = await createBill(ctx, ctx.tenantId, input, deps)
+        const bill = await createBill(ctx, ctx.tenantId, input)
         return JSON.stringify({ created: true, bill })
       } catch (err) {
         return toolError(err)
@@ -374,24 +473,22 @@ export function createBillTool(
   })
 }
 
-/**
- * What `tools` offers this run: nothing unless the organisation is connected (and the
- * deployment configured); the two write tools only to a requester who holds `manage FreeAgent`.
- */
-export async function freeagentAgentTools(
-  ctx: ToolCtx,
-  deps: FreeAgentDeps = freeagentHttp
-): Promise<Tool[]> {
-  if (!(await isUsable(ctx, ctx.tenantId))) return []
-  const tools: Tool[] = [
-    companyTool(ctx) as Tool,
-    searchTransactionsTool(ctx) as Tool,
-    listCategoriesTool(ctx) as Tool,
-    listInvoicesTool(ctx) as Tool,
-    listBillsTool(ctx) as Tool,
+/** What the integration offers whoever asks: by what they may do with the books, not by their role. */
+export function freeagentAgentTools(ctx: ToolCtx): Tool[] {
+  // `scope.userId`, not `requester`: it still names a person who has since lost their access.
+  const nobody = ctx.scope.userId === null
+  return [
+    ...(nobody || ctx.can('read', FREEAGENT_SUBJECT)
+      ? [
+          companyTool(ctx) as Tool,
+          searchTransactionsTool(ctx) as Tool,
+          listCategoriesTool(ctx) as Tool,
+          listInvoicesTool(ctx) as Tool,
+          listBillsTool(ctx) as Tool,
+        ]
+      : []),
+    ...(ctx.can('manage', FREEAGENT_SUBJECT)
+      ? [explainTransactionTool(ctx) as Tool, createBillTool(ctx) as Tool]
+      : []),
   ]
-  if (ctx.can('manage', FREEAGENT_SUBJECT)) {
-    tools.push(explainTransactionTool(ctx, deps) as Tool, createBillTool(ctx, deps) as Tool)
-  }
-  return tools
 }

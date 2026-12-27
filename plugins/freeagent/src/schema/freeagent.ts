@@ -2,9 +2,12 @@
  * The freeagent plugin's tables (D31). Kit conventions throughout: `tenantRef()` first,
  * `timestamps()`, every index led by `tenant_id`, `tenantIsolation()` on each table.
  *
- * - `freeagent_connections` — one row per organisation (unique `tenant_id`): the environment it
- *   was made in, the refresh token and the cached access token (both SEALED with `sealSecret`,
- *   never plaintext), the company it approved, the sync claim and the last outcome.
+ * The connection itself is the kit's (`integration_connections`), credential included. What is kept
+ * here points at it by `(tenant_id, connection_id)` and cascades, so removing the connection removes
+ * the copy of the books.
+ *
+ * - `freeagent_books` — one row per organisation (unique `tenant_id`): whose books the mirror holds
+ *   (company, environment), the sync claim and how the last sync went.
  * - `freeagent_sync_state` — one `updated_since` cursor per (organisation, resource). Per-account
  *   resources carry the account in the key (`bank_transactions:<account url>`).
  * - The mirror: `freeagent_bank_accounts`, `freeagent_bank_transactions`, `freeagent_explanations`,
@@ -13,12 +16,18 @@
  *   foreign reference here (`bank_account_url`, `category_url`, `contact_url`), which keeps an
  *   upsert one statement and lets a row arrive before the row it points at. Unique per tenant on
  *   `(tenant_id, url)`; the sync upserts on exactly that.
+ * - `freeagent_connections` — where 4.x kept the connection. Emptied by the 5.0.0 migration, read by
+ *   nothing, and dropped in the next major version.
+ *
+ * `connection_id` is nullable on the tables 4.x already had, because their rows exist before the
+ * migration fills it; every row written since has one.
  *
  * Money is `numeric`, which drizzle returns as a STRING — never a float. FreeAgent's own
  * timestamps are kept as `fa_updated_at` beside the kit's `updated_at`, which is when WE wrote it.
  */
 
 import {
+  integrationConnections,
   tenantIsolation,
   tenantRef,
   tenants,
@@ -28,9 +37,11 @@ import {
 import {
   boolean,
   date,
+  foreignKey,
   index,
   integer,
   numeric,
+  type PgColumn,
   pgTable,
   text,
   timestamp,
@@ -43,6 +54,43 @@ const money = (name: string) => numeric(name, { precision: 18, scale: 2 })
 /** A percentage such as `20` or `5.5`. */
 const rate = (name: string) => numeric(name, { precision: 7, scale: 4 })
 
+/** The kit's connection a row was copied through: removing it removes the row. */
+const connectionId = () => uuid('connection_id')
+const connectionFk = (name: string, table: { tenantId: PgColumn; connectionId: PgColumn }) =>
+  foreignKey({
+    name: `${name}_connection_fk`,
+    columns: [table.tenantId, table.connectionId],
+    foreignColumns: [integrationConnections.tenantId, integrationConnections.id],
+  }).onDelete('cascade')
+
+export const freeagentBooks = pgTable(
+  'freeagent_books',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantRef(tenants),
+    connectionId: connectionId().notNull(),
+    /** The environment the mirror was read from; null until the first sync. */
+    environment: text('environment'),
+    /** FreeAgent's id of the company the mirror was read from; null until a sync has said. */
+    companyId: text('company_id'),
+    companyName: text('company_name'),
+    companyCurrency: text('company_currency'),
+    /** The DB claim one sync holds — a second job (cron overlapping "Sync now") acks without work. */
+    syncClaimedUntil: timestamp('sync_claimed_until', { withTimezone: true }),
+    lastSyncStartedAt: timestamp('last_sync_started_at', { withTimezone: true }),
+    lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+    lastError: text('last_error'),
+    lastErrorAt: timestamp('last_error_at', { withTimezone: true }),
+    ...timestamps(),
+  },
+  table => [
+    uniqueIndex('freeagent_books_tenant_uidx').on(table.tenantId),
+    connectionFk('freeagent_books', table),
+    tenantIsolation('freeagent_books'),
+  ]
+)
+
+/** @deprecated The 4.x connection. The kit holds it now; this is empty and goes in 6.0.0. */
 export const freeagentConnections = pgTable(
   'freeagent_connections',
   {
@@ -81,6 +129,7 @@ export const freeagentSyncState = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     /** `contacts`, `bills`, `invoices`, `bank_transactions:<account url>`, … */
     resource: text('resource').notNull(),
     /** The next pass asks for `updated_since` this; null = never synced (a full pass). */
@@ -91,6 +140,7 @@ export const freeagentSyncState = pgTable(
   },
   table => [
     uniqueIndex('freeagent_sync_state_resource_uidx').on(table.tenantId, table.resource),
+    connectionFk('freeagent_sync_state', table),
     tenantIsolation('freeagent_sync_state'),
   ]
 )
@@ -100,6 +150,7 @@ export const freeagentBankAccounts = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     name: text('name').notNull(),
     /** `StandardBankAccount` | `CreditCardAccount` | `PaypalAccount`. */
@@ -114,6 +165,7 @@ export const freeagentBankAccounts = pgTable(
   },
   table => [
     uniqueIndex('freeagent_bank_accounts_url_uidx').on(table.tenantId, table.url),
+    connectionFk('freeagent_bank_accounts', table),
     tenantIsolation('freeagent_bank_accounts'),
   ]
 )
@@ -123,6 +175,7 @@ export const freeagentBankTransactions = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     bankAccountUrl: text('bank_account_url').notNull(),
     datedOn: date('dated_on', { mode: 'string' }).notNull(),
@@ -145,6 +198,7 @@ export const freeagentBankTransactions = pgTable(
       table.isUnexplained,
       table.datedOn
     ),
+    connectionFk('freeagent_bank_transactions', table),
     tenantIsolation('freeagent_bank_transactions'),
   ]
 )
@@ -154,6 +208,7 @@ export const freeagentExplanations = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     bankTransactionUrl: text('bank_transaction_url'),
     bankAccountUrl: text('bank_account_url'),
@@ -175,6 +230,7 @@ export const freeagentExplanations = pgTable(
       table.tenantId,
       table.bankTransactionUrl
     ),
+    connectionFk('freeagent_explanations', table),
     tenantIsolation('freeagent_explanations'),
   ]
 )
@@ -184,6 +240,7 @@ export const freeagentCategories = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     description: text('description').notNull(),
     nominalCode: text('nominal_code'),
@@ -197,6 +254,7 @@ export const freeagentCategories = pgTable(
   },
   table => [
     uniqueIndex('freeagent_categories_url_uidx').on(table.tenantId, table.url),
+    connectionFk('freeagent_categories', table),
     tenantIsolation('freeagent_categories'),
   ]
 )
@@ -206,6 +264,7 @@ export const freeagentContacts = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     /** Organisation name, else "first last" — what every list shows. */
     displayName: text('display_name').notNull(),
@@ -219,6 +278,7 @@ export const freeagentContacts = pgTable(
   },
   table => [
     uniqueIndex('freeagent_contacts_url_uidx').on(table.tenantId, table.url),
+    connectionFk('freeagent_contacts', table),
     tenantIsolation('freeagent_contacts'),
   ]
 )
@@ -228,6 +288,7 @@ export const freeagentBills = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     contactUrl: text('contact_url'),
     reference: text('reference'),
@@ -247,6 +308,7 @@ export const freeagentBills = pgTable(
   table => [
     uniqueIndex('freeagent_bills_url_uidx').on(table.tenantId, table.url),
     index('freeagent_bills_tenant_dated_idx').on(table.tenantId, table.datedOn),
+    connectionFk('freeagent_bills', table),
     tenantIsolation('freeagent_bills'),
   ]
 )
@@ -256,6 +318,7 @@ export const freeagentInvoices = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     tenantId: tenantRef(tenants),
+    connectionId: connectionId(),
     url: text('url').notNull(),
     contactUrl: text('contact_url'),
     reference: text('reference'),
@@ -275,11 +338,12 @@ export const freeagentInvoices = pgTable(
   table => [
     uniqueIndex('freeagent_invoices_url_uidx').on(table.tenantId, table.url),
     index('freeagent_invoices_tenant_dated_idx').on(table.tenantId, table.datedOn),
+    connectionFk('freeagent_invoices', table),
     tenantIsolation('freeagent_invoices'),
   ]
 )
 
-export type FreeAgentConnectionRow = typeof freeagentConnections.$inferSelect
+export type FreeAgentBooksRow = typeof freeagentBooks.$inferSelect
 export type FreeAgentSyncStateRow = typeof freeagentSyncState.$inferSelect
 export type FreeAgentBankAccountRow = typeof freeagentBankAccounts.$inferSelect
 export type FreeAgentBankTransactionRow = typeof freeagentBankTransactions.$inferSelect

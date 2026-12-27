@@ -13,15 +13,11 @@
  */
 
 export const FREEAGENT_ERROR_CODES = [
-  /** The deployment has no FreeAgent app (`FREEAGENT_CLIENT_ID` / `_SECRET`). */
-  'not_configured',
-  /** This organisation has no connection. */
+  /** This organisation has no FreeAgent connection, or an admin turned it off. */
   'not_connected',
-  /** FreeAgent refused the refresh token (`invalid_grant`): an admin must reconnect. */
+  /** FreeAgent refused the credential: an admin must reconnect. */
   'needs_reconnect',
-  /** The token endpoint said `invalid_grant` — internal; surfaced to callers as `needs_reconnect`. */
-  'invalid_grant',
-  /** 429 after the bounded back-off; `retryAfterSeconds` says when. */
+  /** 429, past what the kit waits out; `retryAfterSeconds` says when. */
   'rate_limited',
   'unauthorized',
   'forbidden',

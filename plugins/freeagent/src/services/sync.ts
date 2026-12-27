@@ -3,10 +3,12 @@
  *
  * FreeAgent has no webhooks, so this polls. Order, and why:
  *
- * 1. **Claim** — one conditional UPDATE on the connection (`sync_claimed_until`). A second job for
+ * 1. **Claim** — one conditional UPDATE on the organisation's books (`sync_claimed_until`). A second job for
  *    the same tenant (the cron overlapping "Sync now", a redelivery) sees the claim and acks
  *    without work. The claim expires on its own, so a job that died never wedges the tenant.
- * 2. **Company** — name and currency, so Settings stays right after a rename.
+ * 2. **Company** — name and currency, so the page stays right after a rename. Another company, or
+ *    another environment, than the mirror was read from (an admin reconnected with a different
+ *    login) clears the mirror first: two companies' books are never mixed under one organisation.
  * 3. **Bank accounts, categories** — small, and FreeAgent offers no `updated_since` for either,
  *    so both are listed whole and anything no longer listed is removed.
  * 4. **Contacts, then per bank account: transactions and explanations, then bills, invoices** —
@@ -27,7 +29,8 @@
  * lines, and a decade of history would cost the rate limit an afternoon.
  *
  * **Failure.** A `rate_limited` or `upstream` error is rethrown so the queue retries with backoff;
- * `needs_reconnect` (the token was refused) is recorded and NOT retried — no retry can fix it.
+ * `needs_reconnect` and `not_connected` are NOT retried — no retry can fix them, and the kit already
+ * shows why in Settings → Integrations.
  */
 
 import type { JobCtx } from '@rocketflare/kit-sdk/jobs'
@@ -40,16 +43,16 @@ import {
   FREEAGENT_EXTENSION_KEYS,
 } from '../contracts/index'
 import {
-  type FreeAgentConnectionRow,
+  type FreeAgentBooksRow,
   freeagentBankAccounts,
+  freeagentBooks,
   freeagentCategories,
-  freeagentConnections,
   freeagentSyncState,
 } from '../schema'
 import type { FreeAgentClient, Query } from './client'
-import { clientForConnection } from './connection'
-import { type FreeAgentDeps, freeagentHttp } from './env'
-import { FreeAgentError, isFreeAgentError } from './errors'
+import { clearMirror, freeagentClientFor, loadConnection } from './connection'
+import type { FreeAgentDeps } from './env'
+import { FreeAgentError } from './errors'
 import {
   mapBankAccount,
   mapBankTransaction,
@@ -60,7 +63,13 @@ import {
   mapExplanation,
   mapInvoice,
 } from './mapping'
-import { deleteMissing, MIRROR_TABLES, pruneExplanations, upsertMirror } from './mirror'
+import {
+  deleteMissing,
+  MIRROR_TABLES,
+  type MirrorOwner,
+  pruneExplanations,
+  upsertMirror,
+} from './mirror'
 
 /** How long one sync may hold the tenant before another may take over. */
 export const SYNC_CLAIM_MS = 15 * 60_000
@@ -112,7 +121,7 @@ export function freeagentSyncListeners(ctx: Pick<JobCtx, 'units'>): FreeAgentSyn
 export type SyncOutcome =
   | { status: 'synced'; summary: FreeAgentSyncSummary }
   | { status: 'skipped'; reason: 'not_connected' | 'claimed' }
-  | { status: 'needs_reconnect'; message: string }
+  | { status: 'needs_reconnect' | 'not_connected'; message: string }
 
 interface SyncOptions {
   deps?: FreeAgentDeps
@@ -125,36 +134,32 @@ interface SyncOptions {
   full?: boolean
 }
 
-/** Take the tenant's sync claim, or answer why not. */
+/** Take the organisation's sync claim, or answer why not. */
 async function claim(
   ctx: JobCtx,
   tenantId: string,
   now: Date
-): Promise<FreeAgentConnectionRow | 'not_connected' | 'claimed'> {
+): Promise<FreeAgentBooksRow | 'not_connected' | 'claimed'> {
+  const connection = await loadConnection(ctx.db, tenantId)
+  if (connection?.status !== 'connected') return 'not_connected'
+  const taken = {
+    connectionId: connection.id,
+    syncClaimedUntil: new Date(now.getTime() + SYNC_CLAIM_MS),
+    lastSyncStartedAt: now,
+  }
   const [row] = await ctx.db
-    .update(freeagentConnections)
-    .set({
-      syncClaimedUntil: new Date(now.getTime() + SYNC_CLAIM_MS),
-      lastSyncStartedAt: now,
+    .insert(freeagentBooks)
+    .values({ tenantId, ...taken })
+    .onConflictDoUpdate({
+      target: freeagentBooks.tenantId,
+      set: taken,
+      setWhere: or(
+        isNull(freeagentBooks.syncClaimedUntil),
+        lt(freeagentBooks.syncClaimedUntil, now)
+      ),
     })
-    .where(
-      and(
-        eq(freeagentConnections.tenantId, tenantId),
-        eq(freeagentConnections.status, 'connected'),
-        or(
-          isNull(freeagentConnections.syncClaimedUntil),
-          lt(freeagentConnections.syncClaimedUntil, now)
-        )
-      )
-    )
     .returning()
-  if (row) return row
-  const [existing] = await ctx.db
-    .select({ status: freeagentConnections.status })
-    .from(freeagentConnections)
-    .where(eq(freeagentConnections.tenantId, tenantId))
-    .limit(1)
-  return existing?.status === 'connected' ? 'claimed' : 'not_connected'
+  return row ?? 'claimed'
 }
 
 async function cursorFor(ctx: JobCtx, tenantId: string, resource: string): Promise<Date | null> {
@@ -170,13 +175,13 @@ async function cursorFor(ctx: JobCtx, tenantId: string, resource: string): Promi
 
 async function saveCursor(
   ctx: JobCtx,
-  tenantId: string,
+  { tenantId, connectionId }: MirrorOwner,
   resource: string,
   updatedSince: Date,
   items: number,
   now: Date
 ): Promise<void> {
-  const values = { updatedSince, lastSyncedAt: now, itemsSynced: items }
+  const values = { connectionId, updatedSince, lastSyncedAt: now, itemsSynced: items }
   await ctx.db
     .insert(freeagentSyncState)
     .values({ tenantId, resource, ...values })
@@ -197,7 +202,7 @@ function isoDate(d: Date): string {
 async function syncIncremental(
   ctx: JobCtx,
   client: FreeAgentClient,
-  tenantId: string,
+  owner: MirrorOwner,
   spec: {
     resource: string
     path: string
@@ -209,7 +214,7 @@ async function syncIncremental(
   },
   passStartedAt: Date
 ): Promise<number> {
-  const since = await cursorFor(ctx, tenantId, spec.resource)
+  const since = await cursorFor(ctx, owner.tenantId, spec.resource)
   const query: Query = {
     ...spec.query,
     ...(since ? { updated_since: since.toISOString() } : spec.firstPassQuery),
@@ -219,7 +224,7 @@ async function syncIncremental(
     count += await spec.onPage(page)
   }
   const next = new Date(passStartedAt.getTime() - CURSOR_OVERLAP_MS)
-  await saveCursor(ctx, tenantId, spec.resource, next, count, new Date())
+  await saveCursor(ctx, owner, spec.resource, next, count, new Date())
   return count
 }
 
@@ -227,24 +232,29 @@ async function syncIncremental(
 async function runSync(
   ctx: JobCtx,
   client: FreeAgentClient,
-  connection: FreeAgentConnectionRow,
+  books: FreeAgentBooksRow,
   startedAt: Date
 ): Promise<Record<string, number>> {
-  const { tenantId } = connection
+  const { tenantId, connectionId } = books
+  const owner: MirrorOwner = { tenantId, connectionId }
   const counts: Record<string, number> = {}
 
-  // Company: cheap, and keeps the name Settings shows current.
-  const company = mapCompany(await client.get('/v2/company'))
+  const { companyId, companyName, companyCurrency } = mapCompany(await client.get('/v2/company'))
+  const { environment } = client
+  // A book that names no company yet (new, or moved from 4.x) is this one's.
+  const changed = (was: string | null, is: string | null) =>
+    was !== null && is !== null && was !== is
+  if (changed(books.companyId, companyId) || changed(books.environment, environment)) {
+    await clearMirror(ctx.db, tenantId)
+  }
   await ctx.db
-    .update(freeagentConnections)
-    .set({ companyName: company.companyName, companyCurrency: company.companyCurrency })
-    .where(
-      and(eq(freeagentConnections.tenantId, tenantId), eq(freeagentConnections.id, connection.id))
-    )
+    .update(freeagentBooks)
+    .set({ companyId, companyName, companyCurrency, environment })
+    .where(and(eq(freeagentBooks.tenantId, tenantId), eq(freeagentBooks.id, books.id)))
 
   // Listed whole: no updated_since on either endpoint.
   const accounts = (await client.all('/v2/bank_accounts', 'bank_accounts')).map(mapBankAccount)
-  counts.bankAccounts = await upsertMirror(ctx.db, MIRROR_TABLES.bankAccounts, tenantId, accounts)
+  counts.bankAccounts = await upsertMirror(ctx.db, MIRROR_TABLES.bankAccounts, owner, accounts)
   await deleteMissing(
     ctx.db,
     freeagentBankAccounts,
@@ -253,7 +263,7 @@ async function runSync(
   )
 
   const categories = mapCategories(await client.get('/v2/categories'))
-  counts.categories = await upsertMirror(ctx.db, MIRROR_TABLES.categories, tenantId, categories)
+  counts.categories = await upsertMirror(ctx.db, MIRROR_TABLES.categories, owner, categories)
   await deleteMissing(
     ctx.db,
     freeagentCategories,
@@ -264,14 +274,13 @@ async function runSync(
   counts.contacts = await syncIncremental(
     ctx,
     client,
-    tenantId,
+    owner,
     {
       resource: 'contacts',
       path: '/v2/contacts',
       key: 'contacts',
       query: { view: 'all' },
-      onPage: items =>
-        upsertMirror(ctx.db, MIRROR_TABLES.contacts, tenantId, items.map(mapContact)),
+      onPage: items => upsertMirror(ctx.db, MIRROR_TABLES.contacts, owner, items.map(mapContact)),
     },
     startedAt
   )
@@ -285,7 +294,7 @@ async function runSync(
     counts.bankTransactions += await syncIncremental(
       ctx,
       client,
-      tenantId,
+      owner,
       {
         resource: `bank_transactions:${account.url}`,
         path: '/v2/bank_transactions',
@@ -297,12 +306,12 @@ async function runSync(
           await upsertMirror(
             ctx.db,
             MIRROR_TABLES.bankTransactions,
-            tenantId,
+            owner,
             mapped.map(m => m.row)
           )
           for (const m of mapped) {
             if (m.explanations === null) continue
-            await upsertMirror(ctx.db, MIRROR_TABLES.explanations, tenantId, m.explanations)
+            await upsertMirror(ctx.db, MIRROR_TABLES.explanations, owner, m.explanations)
             await pruneExplanations(
               ctx.db,
               tenantId,
@@ -318,7 +327,7 @@ async function runSync(
     counts.explanations += await syncIncremental(
       ctx,
       client,
-      tenantId,
+      owner,
       {
         resource: `bank_transaction_explanations:${account.url}`,
         path: '/v2/bank_transaction_explanations',
@@ -326,7 +335,7 @@ async function runSync(
         query: { bank_account: account.url },
         firstPassQuery: firstPass,
         onPage: items =>
-          upsertMirror(ctx.db, MIRROR_TABLES.explanations, tenantId, items.map(mapExplanation)),
+          upsertMirror(ctx.db, MIRROR_TABLES.explanations, owner, items.map(mapExplanation)),
       },
       startedAt
     )
@@ -335,27 +344,26 @@ async function runSync(
   counts.bills = await syncIncremental(
     ctx,
     client,
-    tenantId,
+    owner,
     {
       resource: 'bills',
       path: '/v2/bills',
       key: 'bills',
       query: { view: 'all' },
-      onPage: items => upsertMirror(ctx.db, MIRROR_TABLES.bills, tenantId, items.map(mapBill)),
+      onPage: items => upsertMirror(ctx.db, MIRROR_TABLES.bills, owner, items.map(mapBill)),
     },
     startedAt
   )
   counts.invoices = await syncIncremental(
     ctx,
     client,
-    tenantId,
+    owner,
     {
       resource: 'invoices',
       path: '/v2/invoices',
       key: 'invoices',
       query: { view: 'all' },
-      onPage: items =>
-        upsertMirror(ctx.db, MIRROR_TABLES.invoices, tenantId, items.map(mapInvoice)),
+      onPage: items => upsertMirror(ctx.db, MIRROR_TABLES.invoices, owner, items.map(mapInvoice)),
     },
     startedAt
   )
@@ -373,29 +381,33 @@ export async function syncTenant(
   if (claimed === 'not_connected' || claimed === 'claimed') {
     return { status: 'skipped', reason: claimed }
   }
-  const release = (patch: Partial<typeof freeagentConnections.$inferInsert>) =>
+  const release = (patch: Partial<typeof freeagentBooks.$inferInsert>) =>
     ctx.db
-      .update(freeagentConnections)
+      .update(freeagentBooks)
       .set({ syncClaimedUntil: null, ...patch })
-      .where(
-        and(eq(freeagentConnections.tenantId, tenantId), eq(freeagentConnections.id, claimed.id))
-      )
+      .where(and(eq(freeagentBooks.tenantId, tenantId), eq(freeagentBooks.id, claimed.id)))
 
   let counts: Record<string, number>
   try {
     if (opts.full) {
       await ctx.db.delete(freeagentSyncState).where(eq(freeagentSyncState.tenantId, tenantId))
     }
-    const client = clientForConnection(ctx, claimed, opts.deps ?? freeagentHttp)
+    const client = await freeagentClientFor(ctx, tenantId, opts.deps)
     counts = await runSync(ctx, client, claimed, startedAt)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
-    if (isFreeAgentError(err, 'needs_reconnect')) {
-      // The token source already marked the row; just let go of the claim.
+    if (
+      err instanceof FreeAgentError &&
+      (err.code === 'needs_reconnect' || err.code === 'not_connected')
+    ) {
+      // The kit has already marked the connection; just let go of the claim.
       await release({})
       await ctx.nudge(tenantId, FREEAGENT_CONNECTION_ENTITY)
-      ctx.logger.warn({ tenantId }, 'freeagent.sync: the connection needs an admin to reconnect')
-      return { status: 'needs_reconnect', message }
+      ctx.logger.warn(
+        { tenantId, code: err.code },
+        'freeagent.sync: an admin has to connect FreeAgent'
+      )
+      return { status: err.code, message }
     }
     await release({ lastError: message.slice(0, 1000), lastErrorAt: now() })
     await ctx.nudge(tenantId, FREEAGENT_CONNECTION_ENTITY)

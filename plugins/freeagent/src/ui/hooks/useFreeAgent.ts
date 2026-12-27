@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   type FreeAgentInvoiceListQuery,
   type FreeAgentTransactionListQuery,
-  freeagentConnectResponseSchema,
   freeagentInvoiceListResponseSchema,
   freeagentStatusSchema,
   freeagentSyncResponseSchema,
@@ -23,23 +22,6 @@ export function useFreeAgentStatus() {
   return useQuery({
     queryKey: freeagentConnectionKeys.status(),
     queryFn: () => api.get(`${BASE}/status`, { schema: freeagentStatusSchema }),
-  })
-}
-
-export function useConnectFreeAgent() {
-  return useMutation({
-    mutationFn: () => api.post(`${BASE}/connect`, {}, { schema: freeagentConnectResponseSchema }),
-  })
-}
-
-export function useDisconnectFreeAgent() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: () => api.delete(`${BASE}/connection`),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: freeagentConnectionKeys.all })
-      await queryClient.invalidateQueries({ queryKey: freeagentBooksKeys.all })
-    },
   })
 }
 

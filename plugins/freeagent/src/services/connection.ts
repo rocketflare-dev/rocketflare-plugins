@@ -1,101 +1,130 @@
 /**
- * The organisation's connection: read it, build a client for it, store a new one, remove it.
+ * The organisation's FreeAgent connection, which the kit holds (`kit:integrations`): read it, and
+ * build a client for it. Connecting, the sealed tokens, their refresh, health and removal are the
+ * kit's; nothing here writes its tables or sees a token.
  *
  * `freeagentClientFor` is the front door every write and the sync use, and the one exported to
- * other plugins (behind the kill switch, `../public.ts`): it answers a client bound to THIS
- * tenant's tokens and API host, or throws a `FreeAgentError` saying exactly why it cannot
- * (`not_configured`, `not_connected`, `needs_reconnect`). Every query here names the tenant.
+ * other plugins (behind the kill switch, `../gated.ts`): it answers a client for THIS organisation's
+ * connection, or throws a `FreeAgentError` saying why it cannot (`not_connected`,
+ * `needs_reconnect`). Every query here names the tenant.
  */
 
-import { sealSecret } from '@rocketflare/kit-sdk/secrets'
-import type { Database, PluginConfig } from '@rocketflare/kit-sdk/types'
-import { eq } from 'drizzle-orm'
-import type { FreeAgentEnvironment } from '../contracts/index'
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
 import {
-  type FreeAgentConnectionRow,
+  integrationConnections,
+  integrationInstallations,
+} from '@rocketflare/kit-sdk/schema-symbols'
+import type { Database } from '@rocketflare/kit-sdk/types'
+import { and, eq } from 'drizzle-orm'
+import { FREEAGENT_ID, type FreeAgentConnectionStatus } from '../contracts/index'
+import {
   freeagentBankAccounts,
   freeagentBankTransactions,
   freeagentBills,
   freeagentCategories,
-  freeagentConnections,
   freeagentContacts,
   freeagentExplanations,
   freeagentInvoices,
   freeagentSyncState,
 } from '../schema'
 import { FreeAgentClient } from './client'
-import { appCredentials, FREEAGENT_HOSTS, type FreeAgentDeps, freeagentHttp } from './env'
-import { FreeAgentError } from './errors'
-import type { TokenSet } from './tokens'
-import { connectionTokenSource } from './tokens'
+import type { FreeAgentDeps } from './env'
+import { asFreeAgentError, FreeAgentError } from './errors'
 
-/** What every service here needs from whichever context called it (request, job, tool). */
+/**
+ * What every service here needs from whichever context called it. `integrations` is the context's own
+ * (`JobCtx`, `CronCtx`, `ToolCtx`, `EventCtx`, …): it decides who the call runs as, and a context
+ * bound to one organisation can only ever reach that organisation's connection.
+ */
 export interface FreeAgentCtx {
   db: Database
-  config: PluginConfig
-  logger?: { warn: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void }
+  integrations: {
+    client(target: {
+      integration: string
+      tenantId: string
+      connectionId?: string
+    }): Promise<IntegrationClient>
+  }
 }
 
+/** The kit's connection, as this plugin reads it. */
+export interface FreeAgentConnection {
+  id: string
+  status: FreeAgentConnectionStatus
+  environment: string | null
+  connectedAt: Date
+}
+
+/** An organisation has at most one: FreeAgent is connected by the organisation, never by a person. */
 export async function loadConnection(
   db: Database,
   tenantId: string
-): Promise<FreeAgentConnectionRow | undefined> {
+): Promise<FreeAgentConnection | undefined> {
   const [row] = await db
-    .select()
-    .from(freeagentConnections)
-    .where(eq(freeagentConnections.tenantId, tenantId))
-    .limit(1)
-  return row
-}
-
-/** True when tools and writes can work right now: a row, `connected`, and an app configured. */
-export async function isUsable(ctx: FreeAgentCtx, tenantId: string): Promise<boolean> {
-  if (!appCredentials(ctx.config)) return false
-  const row = await loadConnection(ctx.db, tenantId)
-  return row?.status === 'connected'
-}
-
-/** A client for an already-loaded connection row (the sync holds one from its claim). */
-export function clientForConnection(
-  ctx: FreeAgentCtx,
-  connection: FreeAgentConnectionRow,
-  deps: FreeAgentDeps = freeagentHttp
-): FreeAgentClient {
-  const credentials = appCredentials(ctx.config)
-  if (!credentials) {
-    throw new FreeAgentError(
-      'not_configured',
-      'FreeAgent is not set up on this deployment (FREEAGENT_CLIENT_ID / FREEAGENT_CLIENT_SECRET)'
+    .select({
+      id: integrationConnections.id,
+      state: integrationConnections.state,
+      environment: integrationConnections.environment,
+      connectedAt: integrationConnections.createdAt,
+      enabled: integrationInstallations.enabled,
+    })
+    .from(integrationConnections)
+    .innerJoin(
+      integrationInstallations,
+      and(
+        eq(integrationInstallations.id, integrationConnections.installationId),
+        eq(integrationInstallations.tenantId, integrationConnections.tenantId)
+      )
     )
-  }
-  if (connection.status !== 'connected') {
-    throw new FreeAgentError('needs_reconnect', 'Reconnect to FreeAgent in Settings → FreeAgent')
-  }
-  const environment = connection.environment as FreeAgentEnvironment
-  return new FreeAgentClient({
-    baseUrl: FREEAGENT_HOSTS[environment] ?? FREEAGENT_HOSTS.sandbox,
-    accessToken: connectionTokenSource(ctx.db, ctx.config, connection, credentials, deps),
-    deps,
-  })
+    .where(
+      and(
+        eq(integrationConnections.tenantId, tenantId),
+        eq(integrationConnections.integrationId, FREEAGENT_ID),
+        eq(integrationConnections.ownerType, 'org')
+      )
+    )
+    .limit(1)
+  if (!row) return undefined
+  const { state, enabled, ...connection } = row
+  const status =
+    state === 'needs_reconnect' || state === 'disconnected'
+      ? state
+      : enabled
+        ? 'connected'
+        : 'turned_off'
+  return { ...connection, status }
 }
 
 /**
  * A FreeAgent client for one organisation — the exported entry point for other plugins.
- * Throws `FreeAgentError` (`not_configured` | `not_connected` | `needs_reconnect`).
+ * Throws `FreeAgentError` (`not_connected` | `needs_reconnect`).
  */
 export async function freeagentClientFor(
   ctx: FreeAgentCtx,
   tenantId: string,
-  deps: FreeAgentDeps = freeagentHttp
+  deps?: FreeAgentDeps
 ): Promise<FreeAgentClient> {
   const connection = await loadConnection(ctx.db, tenantId)
-  if (!connection) {
+  if (connection?.status === 'needs_reconnect') {
+    throw new FreeAgentError('needs_reconnect', 'Reconnect FreeAgent in Settings → Integrations')
+  }
+  if (connection?.status !== 'connected') {
     throw new FreeAgentError('not_connected', 'This organisation has not connected FreeAgent')
   }
-  return clientForConnection(ctx, connection, deps)
+  try {
+    // Naming the connection is what refuses a context of another organisation: it has no such one.
+    const client = await ctx.integrations.client({
+      integration: FREEAGENT_ID,
+      tenantId,
+      connectionId: connection.id,
+    })
+    return new FreeAgentClient(client, deps)
+  } catch (err) {
+    throw asFreeAgentError(err)
+  }
 }
 
-/** Every mirrored row and cursor for one tenant — the books we can no longer keep current. */
+/** Every mirrored row and cursor of one organisation. */
 export async function clearMirror(db: Database, tenantId: string): Promise<void> {
   for (const table of [
     freeagentExplanations,
@@ -109,68 +138,4 @@ export async function clearMirror(db: Database, tenantId: string): Promise<void>
   ]) {
     await db.delete(table).where(eq(table.tenantId, tenantId))
   }
-}
-
-/**
- * Store a fresh approval: tokens sealed, the company recorded, status `connected`. A reconnect to
- * a DIFFERENT company (another FreeAgent login) clears the old mirror first, so two companies'
- * books are never mixed under one organisation; a reconnect to the same one keeps its cursors.
- */
-export async function saveConnection(
-  ctx: FreeAgentCtx,
-  input: {
-    tenantId: string
-    userId: string
-    environment: FreeAgentEnvironment
-    tokens: TokenSet
-    company: {
-      companyUrl: string | null
-      companyName: string | null
-      companyCurrency: string | null
-    }
-  }
-): Promise<FreeAgentConnectionRow> {
-  if (!input.tokens.refreshToken) {
-    throw new FreeAgentError('bad_response', 'FreeAgent did not issue a refresh token')
-  }
-  const existing = await loadConnection(ctx.db, input.tenantId)
-  if (
-    existing &&
-    (existing.environment !== input.environment ||
-      (existing.companyUrl && existing.companyUrl !== input.company.companyUrl))
-  ) {
-    await clearMirror(ctx.db, input.tenantId)
-  }
-  const values = {
-    environment: input.environment,
-    status: 'connected',
-    refreshTokenEnc: await sealSecret(ctx.config, input.tokens.refreshToken),
-    accessTokenEnc: await sealSecret(ctx.config, input.tokens.accessToken),
-    accessTokenExpiresAt: input.tokens.expiresAt,
-    companyUrl: input.company.companyUrl,
-    companyName: input.company.companyName,
-    companyCurrency: input.company.companyCurrency,
-    connectedByUserId: input.userId,
-    connectedAt: new Date(),
-    syncClaimedUntil: null,
-    lastError: null,
-    lastErrorAt: null,
-  }
-  const [row] = await ctx.db
-    .insert(freeagentConnections)
-    .values({ tenantId: input.tenantId, ...values })
-    .onConflictDoUpdate({ target: freeagentConnections.tenantId, set: values })
-    .returning()
-  if (!row) throw new Error('freeagent_connections: upsert returned no row')
-  return row
-}
-
-/** Disconnect: the tokens go, and with them the mirror and its cursors. */
-export async function deleteConnection(db: Database, tenantId: string): Promise<boolean> {
-  const deleted = await db
-    .delete(freeagentConnections)
-    .where(eq(freeagentConnections.tenantId, tenantId))
-    .returning({ id: freeagentConnections.id })
-  await clearMirror(db, tenantId)
-  return deleted.length > 0
 }
