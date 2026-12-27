@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## m365 6.0.0 — unreleased
+
+Each person can connect their own Microsoft account, and the assistant works with their calendar, mail and files; what changes something asks first. The `connectors` plugin is now part of `m365` and has no later release: an app that has it removes it when it upgrades. Needs kit 1.24.
+[Porting note](plugins/m365/docs/upgrades/unreleased.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.
