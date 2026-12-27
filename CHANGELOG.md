@@ -14,6 +14,11 @@ shipped at one version under a plain `X.Y.Z` tag; those sections below cover eve
 The app warns before a Google tool that reaches other people is set to Always allow (needs kit 1.24), and disconnecting an account whose sign-in Google has already ended no longer says that it failed. The README and the setup skill say what disconnecting ends at Google, and that AI tool connections must be on.
 [Porting note](plugins/google/docs/upgrades/unreleased.md).
 
+## global-search 4.2.0 — unreleased
+
+`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24 (which it needs). Nothing in the app changes.
+[Porting note](plugins/global-search/docs/upgrades/unreleased.md).
+
 ## inbox 4.1.1 — unreleased
 
 Settings → Inbox is in the Workspace group, not under Integrations: it is the organisation's own address, not an account somebody connects.
