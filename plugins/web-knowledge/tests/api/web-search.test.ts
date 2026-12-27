@@ -83,7 +83,7 @@ describe('setting it up', () => {
     const { calls } = theWeb()
     expect(await card(admin)).toMatchObject({
       needsSetting: 'Search provider',
-      settingsForm: { keyFollows: 'provider' },
+      settingsForm: { keyFollows: 'provider', values: { maxResults: '5' } },
       declaredTools: {
         tools: [
           { name: WEB_SEARCH_TOOL, agentName: WEB_SEARCH_TOOL, approval: 'allow' },

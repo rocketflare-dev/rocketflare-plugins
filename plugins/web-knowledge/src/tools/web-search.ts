@@ -34,6 +34,7 @@ export function webSearchTool(client: IntegrationClient): Tool<WebSearchInput> {
       'Cite the URLs you use.',
     schema: webSearchInputSchema,
     approvalMessage: 'Search the web?',
+    mcp: { title: 'Search the web' },
     // Sends the query to the organisation's search provider.
     egress: true,
     readsContent: true,

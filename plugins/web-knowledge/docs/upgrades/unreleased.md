@@ -52,8 +52,7 @@ For a plugin or an app of your own that builds on this one:
 2. `pnpm plugin upgrade web-knowledge --apply`.
 3. Delete what the upgrade leaves, because those files import what is gone:
    `apps/web/src/plugins/web-knowledge/` and `apps/cli/src/plugins/web-knowledge/`. Keep a file of your own there.
-   Check that no barrel (`apps/web/src/plugins/server.ts`, `ui.ts`, `apps/cli/src/plugins/index.ts`) still
-   imports them.
+   The upgrade has already taken them out of the barrels.
 4. `pnpm db:generate --name plugin-web-knowledge-5.0.0`. From 4.1.0 it finds nothing to change; from 4.0.x it adds
    the column `tools`.
 5. `pnpm db:generate --custom --name plugin-web-knowledge-integrations`, and paste
@@ -68,7 +67,7 @@ What the migration does with each organisation:
 
 - One that searched goes on searching: same provider, key, limit and tool choices.
 - One that had search turned off keeps its key, and stays off.
-- One with no key keeps its provider and its choices, and an admin turns it on and gives a key.
+- One with no key keeps its provider and its choices, and an admin connects it with one.
 - 4.x held one key per organisation, so there is never a second one to choose between.
 - One that already set up web search on 5.0.0 keeps that. Its old row stays in `web_search_settings`, unused.
 

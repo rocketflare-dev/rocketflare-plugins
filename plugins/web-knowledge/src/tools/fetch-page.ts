@@ -64,6 +64,7 @@ export function fetchPageTool(ctx: ToolCtx, client: IntegrationClient): Tool<Fet
       'in windows: pass nextOffset to read on. Only public http(s) pages can be read.',
     schema: fetchPageInputSchema,
     approvalMessage: 'Read this web page?',
+    mcp: { title: 'Read a web page' },
     // Fetches a public URL; the page it returns is untrusted text.
     egress: true,
     readsContent: true,

@@ -233,6 +233,13 @@ describe('the upgrade from 4.x', () => {
     expect((await stored(admin.tenantId)).old).toBe(1)
   })
 
+  it('does not join a key to another provider an admin has chosen since', async () => {
+    const admin = await on4x({ provider: 'exa' })
+    await save(admin, { enabled: true, settings: { provider: 'brave' } })
+    await migrate()
+    expect(await stored(admin.tenantId)).toMatchObject({ old: 1, connections: [], credentials: [] })
+  })
+
   it('leaves a row it could not have written where it is', async () => {
     const { tenantId } = await on4x({ provider: 'altavista' })
     await migrate()
