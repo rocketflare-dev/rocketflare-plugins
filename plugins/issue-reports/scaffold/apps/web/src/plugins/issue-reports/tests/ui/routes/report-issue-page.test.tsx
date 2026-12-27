@@ -13,7 +13,7 @@ import type {
   IssueReportsRepository,
   IssueReportsStatus,
 } from '@rocketflare/plugin-issue-reports/contracts'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { issueReportsSettingsTabs } from '../../../ui'
@@ -106,6 +106,24 @@ describe('Settings → Ideas & issues', () => {
     expect(await screen.findByText(/connect your organisation’s GitHub account/)).toBeVisible()
     expect(screen.getByText('operator/reports')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Check and use' })).toBeNull()
+  })
+
+  it('says whether it is on, and an admin can turn it off', async () => {
+    const { asked } = mount({
+      ...CONNECTED,
+      deploymentRepo: null,
+      chosen: { repository: 'acme/app', isPublic: false, problem: null },
+    })
+    const strip = await screen.findByRole('group', { name: 'On or off' })
+    expect(strip).toHaveTextContent(/^On/)
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off' }))
+    await waitFor(() => expect(asked('DELETE')).toHaveLength(1))
+  })
+
+  it('with nowhere to log a report, says it is not set up', async () => {
+    mount({ ...CONNECTED, deploymentRepo: null })
+    expect(await screen.findByRole('group', { name: 'On or off' })).toHaveTextContent(/^Not set up/)
+    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull()
   })
 
   it('an admin names a repository, and a bad name is refused before it is sent', async () => {
