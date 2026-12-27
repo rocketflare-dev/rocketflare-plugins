@@ -11,7 +11,7 @@
     "plugin-issue-reports": {
       "name": "@rocketflare/plugin-issue-reports",
       "version": "4.0.0",
-      "digest": "3cafcb425fd4978dbb81c1d6c89d0d18c8c456cac69d0f953e005d9f9990ce2c",
+      "digest": "fb0c05e79b1d158a97cd58ed495a513c9e49b1ff5f6103a98455353171ef3bf3",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -25,8 +25,8 @@
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/repository.test.ts": "cf96005fd660a53735f42ca60b4d68eae9769de7ab00ae1b3f61a97b41771fe0",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
-        "scaffold/apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "41d04329a20d4fc106ce05db2a6f5d4c75c01d0f5f79f627be677fca7da2e167",
-        "scaffold/apps/web/src/plugins/issue-reports/ui.ts": "fc5b66a2bd0abdbd26ac793dfddaf9adafa3bb1c54977f672a223b621c7be35e",
+        "scaffold/apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "2b4a8008a4b9371c16482fed1121b0d87b8729d64cd752e9c06f90454bedbd1d",
+        "scaffold/apps/web/src/plugins/issue-reports/ui.ts": "3e5c4ba896c14753ee66190e535f50eb2d0e5a7f242c056cf0eb9c30d5d3ec0f",
         "scaffold/apps/web/src/plugins/issue-reports/ui/pages/IssueReportsSettings.tsx": "f94915ac90516f23164e66279f8a559341a08778a4b957df2bd0a730aeaa8cdc",
         "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "43508908fe6bfdaa29ce417ddfeb31bcf9bbc2cdb208a72c54527e028147e779",
         "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "1681ac7d74051f8b99b392080a03a3e0f15c4f8b74a374f455e49850380cbf11",
@@ -72,8 +72,8 @@
     "apps/web/src/plugins/issue-reports/tests/api/routes/repository.test.ts": "cf96005fd660a53735f42ca60b4d68eae9769de7ab00ae1b3f61a97b41771fe0",
     "apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
     "apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
-    "apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "41d04329a20d4fc106ce05db2a6f5d4c75c01d0f5f79f627be677fca7da2e167",
-    "apps/web/src/plugins/issue-reports/ui.ts": "fc5b66a2bd0abdbd26ac793dfddaf9adafa3bb1c54977f672a223b621c7be35e",
+    "apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "2b4a8008a4b9371c16482fed1121b0d87b8729d64cd752e9c06f90454bedbd1d",
+    "apps/web/src/plugins/issue-reports/ui.ts": "3e5c4ba896c14753ee66190e535f50eb2d0e5a7f242c056cf0eb9c30d5d3ec0f",
     "apps/web/src/plugins/issue-reports/ui/pages/IssueReportsSettings.tsx": "f94915ac90516f23164e66279f8a559341a08778a4b957df2bd0a730aeaa8cdc",
     "apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "43508908fe6bfdaa29ce417ddfeb31bcf9bbc2cdb208a72c54527e028147e779",
     "apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "1681ac7d74051f8b99b392080a03a3e0f15c4f8b74a374f455e49850380cbf11"

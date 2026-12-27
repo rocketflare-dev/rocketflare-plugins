@@ -98,7 +98,7 @@ describe('Settings → Ideas & issues', () => {
     const [tab] = issueReportsSettingsTabs({
       can: (action, subject) => action === 'manage' && subject === 'IssueReports',
     })
-    expect(tab).toMatchObject({ id: 'issue-reports', group: 'Workspace' })
+    expect(tab).toMatchObject({ id: 'issue-reports', group: 'Integrations' })
   })
 
   it('without a GitHub account, says where reports go and what to connect', async () => {

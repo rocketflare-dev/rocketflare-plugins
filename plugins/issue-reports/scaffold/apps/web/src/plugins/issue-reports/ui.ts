@@ -62,8 +62,8 @@ export const issueReportsSettingsTabs = ({
         {
           id: ISSUE_REPORTS_SETTINGS_TAB,
           label: 'Ideas & issues',
-          // Where reports go, not an account anybody connects, so not under Integrations.
-          group: 'Workspace',
+          // Beside GitHub, whose account it uses.
+          group: 'Integrations',
           icon: createElement(LightBulbIcon, { className: 'w-4 h-4' }),
           content: createElement(
             Suspense,
