@@ -83,7 +83,7 @@ export interface Call {
 const CLIENT_FAILURES: Partial<Record<IntegrationErrorCode, string>> = {
   rate_limited: 'Microsoft is limiting requests for this account. Try again in a few minutes.',
   needs_reconnect:
-    'Microsoft no longer accepts this sign-in. The person reconnects in Settings → Integrations.',
+    'Microsoft no longer accepts this sign-in. The person reconnects it under My connections.',
   response_too_large: 'Microsoft’s answer was too large to read. Ask for less.',
 }
 

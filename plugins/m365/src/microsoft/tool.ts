@@ -80,7 +80,7 @@ export function writeTool<Schema extends z.ZodType>(
         if (error instanceof MicrosoftError) throw new BadRequestError(error.hint)
         if (error instanceof NotConnectedError) {
           throw new BadRequestError(
-            'Their Microsoft 365 account is not connected. They connect it in Settings → Integrations.'
+            'Their Microsoft 365 account is not connected. They connect it under My connections.'
           )
         }
         throw error

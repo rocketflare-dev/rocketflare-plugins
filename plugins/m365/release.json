@@ -11,7 +11,7 @@
     "plugin-m365": {
       "name": "@rocketflare/plugin-m365",
       "version": "5.0.0",
-      "digest": "f2e186488b1c116548b261505391a87d224444f8f5f4e8e8f2d6c5f826c7bcc6",
+      "digest": "8736da90de15df4ef61d991be84d5b67f19cb7d6a1fed1ebd496b8909b994a9a",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -37,11 +37,11 @@
         "src/integration.ts": "f21c8edb001672ce17dfacb3f1678a7c48ae58b93340b65ac5d584d5efb6924c",
         "src/microsoft/calendar.ts": "3e9cb31dc230afc3e34cf74be6cf78701808855eeff78416dba72ecd1a8d26f5",
         "src/microsoft/files.ts": "0cd1aaa1344207cc00914d8f6526225e5fec0b540f84131fdbae8d179ad02bee",
-        "src/microsoft/graph.ts": "c62aca35b504ad6445a342c87a3f141db7b3d8627d7ebf646fa0b8a2f6ba1f7c",
+        "src/microsoft/graph.ts": "409702f19e77777649389b45bb9948fd1ce47e85490d7391fb4cf631d0ae0276",
         "src/microsoft/integration.ts": "188cb65cfa849b12a77c3e76dd808decc64955b94212297f50fe66e2c288e7e3",
         "src/microsoft/mail.ts": "ccf91500ce6c3f1f494d6a601cf7380d5f9252c5c9612dcd74b0e400a686e624",
         "src/microsoft/time.ts": "3061c34eca8a34815512f1393b80eb3cb8f69a46e15aba43e7870f0dc3add61a",
-        "src/microsoft/tool.ts": "57cc4cfb6294840b5cd71e195fdc71357eef0158df1d35f6470b897a635e2e34",
+        "src/microsoft/tool.ts": "d8737f56ba4ac74c1ca20711d2e0123e7bfe1c0f4b8d420589b6fffb41e199fa",
         "src/notifications.ts": "a4745db4cab963e99c3584ccd126596bb0025a131550fb74fe9d97e1c7eaedea",
         "src/public.ts": "a2015aba5dd7c191e121b44f44edbf78752ba3584bf2978dbd0e3a9cb7264562",
         "src/registry.test-d.ts": "63c9289c876ffd81168772def8fdbd356939e6a960bb5e97a48a3955f5566aad",
