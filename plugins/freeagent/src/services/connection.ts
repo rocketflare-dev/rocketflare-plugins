@@ -9,7 +9,7 @@
  * `needs_reconnect`). Every query here names the tenant.
  */
 
-import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import { type IntegrationClient, IntegrationError } from '@rocketflare/kit-sdk/integrations'
 import {
   integrationConnections,
   integrationInstallations,
@@ -120,7 +120,8 @@ export async function freeagentClientFor(
     })
     return new FreeAgentClient(client, deps)
   } catch (err) {
-    throw asFreeAgentError(err)
+    // Anything else is a fault of ours, not FreeAgent not answering.
+    throw err instanceof IntegrationError ? asFreeAgentError(err) : err
   }
 }
 

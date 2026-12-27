@@ -114,7 +114,10 @@ function stoppedBecause(status: FreeAgentStatus) {
   return null
 }
 
+const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
+
 function SyncStatus({ status }: { status: FreeAgentStatus }) {
+  const { counts } = status
   const { can } = usePermissions()
   const sync = useSyncFreeAgent()
   const stopped = stoppedBecause(status)
@@ -138,7 +141,7 @@ function SyncStatus({ status }: { status: FreeAgentStatus }) {
     >
       <p className="text-sm" title={formatDateTime(status.lastSyncAt)}>
         {status.lastSyncAt
-          ? `${timeAgo(status.lastSyncAt)}: ${status.counts.transactions} transactions (${status.counts.unexplained} unexplained), ${status.counts.invoices} invoices and ${status.counts.bills} bills`
+          ? `${timeAgo(status.lastSyncAt)}: ${n(counts.transactions, 'transaction')} (${counts.unexplained} unexplained), ${n(counts.invoices, 'invoice')} and ${n(counts.bills, 'bill')}`
           : 'Nothing copied yet. The first copy starts by itself and can take a few minutes.'}
       </p>
       {stopped && (

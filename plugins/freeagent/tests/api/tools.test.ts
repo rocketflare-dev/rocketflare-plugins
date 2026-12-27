@@ -4,21 +4,28 @@
  * sync, so every "no figures" below is asserted beside a caller who does get them.
  */
 import { buildRoleContracts } from '@rocketflare/kit-contracts/registry/roles'
-import { kitRoles, withAppRoles } from '@rocketflare/kit-core/permissions/roles'
+import type { RequestCtx } from '@rocketflare/kit-sdk/http'
 import { mcpTestEnv } from '@rocketflare/kit-testkit/fixtures/mcp'
-import { withRoleMatrix } from '@rocketflare/kit-testkit/fixtures/roles'
+import { kitDefaultRoleMatrix, withRoleMatrix } from '@rocketflare/kit-testkit/fixtures/roles'
 import { callMcpTool, setupTestDatabase } from '@rocketflare/kit-testkit/integration'
 import {
   buildAgentTools,
   makeAgentToolContext,
   makeJobCtx,
+  makeRequestCtx,
   makeToolCtx,
 } from '@rocketflare/kit-testkit/unit'
 import { and, eq } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { freeagentClientFor } from '../../src/public'
 import { freeagentBankTransactions, freeagentContacts } from '../../src/schema'
-import { listInvoices, listTransactions } from '../../src/services/requests'
+import {
+  freeagentStatusAs,
+  listInvoices,
+  listInvoicesAs,
+  listTransactions,
+  listTransactionsAs,
+} from '../../src/services/requests'
 import { loadStatus } from '../../src/services/status'
 import { syncTenant } from '../../src/services/sync'
 import { freeagentAgentTools, FREEAGENT_TOOL_NAMES as NAMES } from '../../src/tools/freeagent-tools'
@@ -41,7 +48,11 @@ afterEach(() => void vi.unstubAllGlobals())
 const ROLES = buildRoleContracts({
   noBooks: { label: 'No books', rank: 5, like: 'member', unitGrantsAs: null },
 } as never)
-withRoleMatrix(() => withAppRoles(kitRoles, ROLES) as never)
+withRoleMatrix(() => {
+  const kit = kitDefaultRoleMatrix()
+  const noBooks = { ...kit.roles.member, unitGrantsAs: null }
+  return { ...kit, contracts: ROLES, roles: { ...kit.roles, noBooks } } as never
+})
 
 const READ = [
   NAMES.company,
@@ -119,6 +130,29 @@ describe('who is offered the tools', () => {
     }
     const seen = await overMcp(NAMES.searchTransactions, memberId)
     expect(seen.text).toContain(TX1)
+  })
+
+  it('nor from what the page and the CLI read', async () => {
+    const as = (userId: string, role: string) =>
+      makeRequestCtx({
+        db,
+        env: freeagentEnv(),
+        tenantId: a.tenantId,
+        userId,
+        role: role as never,
+      })
+    const page = { page: 1, pageSize: 25 } as never
+    const reads = [
+      (ctx: RequestCtx) => freeagentStatusAs(ctx),
+      (ctx: RequestCtx) => listTransactionsAs(ctx, page),
+      (ctx: RequestCtx) => listInvoicesAs(ctx, page),
+    ]
+    for (const read of reads) {
+      await expect(read(as(memberId, 'member'))).resolves.toBeTruthy()
+      await expect((async () => read(as(noBooksId, 'noBooks')))()).rejects.toMatchObject({
+        statusCode: 403,
+      })
+    }
   })
 
   it('a run nobody asked for reads, and never writes', async () => {
@@ -263,6 +297,7 @@ describe('what a person is shown before a write', () => {
     expect(JSON.stringify(await card(NAMES.createBill, bill))).toContain(contact?.displayName)
     await expect(card(NAMES.createBill, bill, b.tenantId)).rejects.toMatchObject({
       statusCode: 400,
+      message: expect.stringContaining('supplier'),
     })
   })
 })
