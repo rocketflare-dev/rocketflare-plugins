@@ -1,10 +1,10 @@
 ---
 version: unreleased
-previous: 4.1.0
+previous: 4.1.1
 date: null
 breaking: false
 migrations: []
-areas: [ui]
+areas: []
 touches_surfaces: []
 requires_surfaces: []
 manual: false
@@ -12,19 +12,11 @@ manual: false
 
 ## What changed
 
-The settings tab that configures the re-ranking model is called Re-ranking, not Search, which is what it holds.
-
-- It is under a Knowledge heading, not Integrations.
-- Its address is the same, `?tab=search`.
+_Nothing yet. Add an entry here in the same pull request as the change — see `README.md` beside this
+file for the fields and for what "How to apply" has to say._
 
 ## How to apply
 
-- `apps/web/src/plugins/global-search/ui.ts` is yours: take the new `label` and `group` from the suggestion if you want it.
-
 ## Conflicts to expect
 
-None.
-
 ## Verify
-
-- Settings shows Re-ranking under Knowledge, and no Search under Integrations.

@@ -9,6 +9,21 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## google 0.3.0 — 2026-12-27
+
+Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.
+[Porting note](plugins/google/docs/upgrades/0.3.0.md).
+
+## web-knowledge 4.1.0 — 2026-12-27
+
+Settings → Web search has a Tools section: Always allow, Needs approval or Off for searching the web and for reading a page.
+[Porting note](plugins/web-knowledge/docs/upgrades/4.1.0.md).
+
+## global-search 4.1.1 — 2026-12-27
+
+The settings tab that configures the re-ranking model is called Re-ranking, not Search, which is what it holds.
+[Porting note](plugins/global-search/docs/upgrades/4.1.1.md).
+
 ## google 0.2.0 — 2026-12-26
 
 Agents can now change things in Google, and every such change waits for a person's yes.
