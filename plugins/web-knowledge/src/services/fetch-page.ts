@@ -1,5 +1,5 @@
 /**
- * `fetch_page` without a provider: the Worker fetches the URL itself and turns it into text.
+ * `web_fetch_page` without a provider: the Worker fetches the URL itself and turns it into text.
  *
  * **The model chooses the URL, so the URL is untrusted input.** On Cloudflare's network a Worker
  * cannot reach private address space, but under `wrangler dev` it runs on somebody's laptop, where

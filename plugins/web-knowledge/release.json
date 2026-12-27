@@ -11,7 +11,7 @@
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
       "version": "4.1.0",
-      "digest": "c879bf1e011402e7c69ae5e48dc054f41a661a27b9f289898f0f7981473ad4e6",
+      "digest": "f859bae2134945aa091483a52714cff9af0e8c627ed58dae783f4ef2b251e836",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -29,7 +29,7 @@
         "src/schema/index.ts": "80d93204ea86d66f2a075fb151b9da116c268dd21340c640e42f5f94654d76bd",
         "src/schema/web-search-settings.ts": "2968b3c818b84d571d268a8dc4b86927e035997ca57a4f9f1a0042b6a01ce251",
         "src/server.ts": "d02cb791fe5da779ce3d527b2cfa0090b69f1bad538098e5b345d44cb5952b04",
-        "src/services/fetch-page.ts": "d1646737cc1f037bb5533abf3c28b653d74d8d0b8874de670efd9069883ca529",
+        "src/services/fetch-page.ts": "ea15054314e75b82a607871fe1f3f3d4bb5fb65db4b0c4a36ae447790f01eb43",
         "src/services/providers/brave.ts": "8aa0d7df4c6dab8aec359e40a859bf14ff17b4139c19c29f96f9bb14e044e02e",
         "src/services/providers/exa.ts": "b9189209a6b471509ca5b29651a76c0eb266140eb9b3392418be3b7156d02190",
         "src/services/providers/firecrawl.ts": "5f1bd76356fa993d763756e232148c68cbb841d3449f698f7512d33011f150c7",
