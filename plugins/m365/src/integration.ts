@@ -1,6 +1,7 @@
 /**
- * Microsoft 365 as an integration of the kit (`kit:integrations`): what the organisation's admin
- * connects once in Settings → Integrations, and what the `connectors` plugin then syncs through.
+ * The directory sync's integration: what the organisation's admin connects once in Settings →
+ * Integrations, and what `./sync/` then copies people, groups and members' calendars through. The
+ * account each person connects for agents is another integration (`./microsoft/integration.ts`).
  *
  * - **Hosts** — Graph and the Entra login. The kit's client refuses every other host and attaches
  *   the credential itself; nothing here holds a token.
@@ -19,11 +20,11 @@
  *   audience, expiry, the nonce, `tid` equal to the consented tenant, and a Global or Privileged
  *   Role Administrator among `wids`). Only then does it answer a result, and only then does the kit
  *   bind the tenant: a refusal at either step leaves nothing behind.
- * - **`onConnected`** — queues `connectors`' first sync for the new connection (`startFirstSync`).
+ * - **`onConnected`** — queues the first sync for the new connection (`startFirstSync`).
  * - **`webhooks`** — Graph change notifications for users and groups, in the kit's per-endpoint
  *   mode (`./notifications.ts`): subscribed when the connection is made, renewed hourly by the kit,
  *   ended on disconnect. A notification becomes `m365.user_changed` / `m365.group_changed` (ids
- *   only), and `connectors` syncs that collection at once; its hourly sync remains the fallback.
+ *   only), and the sync reads that collection at once; its hourly sync remains the fallback.
  * - **`health`** — the organisation is readable and the three permissions are still granted.
  */
 import {
@@ -33,7 +34,6 @@ import {
   type IntegrationHealth,
   oauth2Auth,
 } from '@rocketflare/kit-sdk/integrations'
-import { startFirstSync } from '@rocketflare/plugin-connectors/server'
 import { M365_ID, M365_REQUIRED_ROLES } from './contracts/index'
 import {
   ConsentError,
@@ -44,6 +44,7 @@ import {
   tokenRoles,
   verifyConsentIdToken,
 } from './graph'
+import { MICROSOFT_ICON } from './icon'
 import {
   graphDeliveryId,
   m365Events,
@@ -53,6 +54,7 @@ import {
   unsubscribe,
   verifyNotifications,
 } from './notifications'
+import { startFirstSync } from './sync/start'
 
 /** An Entra tenant id is a GUID; anything else in the callback is not one we asked about. */
 const TENANT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -107,7 +109,8 @@ async function organisation(client: Pick<IntegrationClient, 'fetch'>) {
 
 export const m365Integration = defineIntegration({
   id: M365_ID,
-  title: 'Microsoft 365',
+  icon: MICROSOFT_ICON,
+  title: 'Microsoft 365 directory sync',
   description:
     'Sync your organisation’s people and groups from Microsoft 365, and your members’ Outlook calendars.',
   permissions: [
@@ -197,7 +200,7 @@ export const m365Integration = defineIntegration({
     return { externalTenantId: tenant }
   },
 
-  /** The first sync starts now, as a job of `connectors` (ids only), not at the next hourly tick. */
+  /** The first sync starts now, as a job (ids only), not at the next hourly tick. */
   onConnected: (ctx, connection) => startFirstSync(ctx, connection),
 
   async identify(client) {

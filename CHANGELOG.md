@@ -24,6 +24,11 @@ New: GitHub issues, pull requests, repositories and Actions in chat and agents, 
 FreeAgent is an integration of the kit (needs kit 1.24; every FreeAgent app adds the redirect URI `<APP_URL>/api/integrations/callback`). An admin connects it in Settings → Integrations and sets each of its seven tools to Always allow, Needs approval or Off; the plugin's own sign-in, token store and settings tab are gone. A data migration moves a connected 4.x organisation in place, so nobody connects again.
 [Porting note](plugins/freeagent/docs/upgrades/unreleased.md).
 
+## m365 6.0.0 — unreleased
+
+Each person can connect their own Microsoft account, and the assistant works with their calendar, mail and files; what changes something asks first. The `connectors` plugin is now part of `m365` and has no later release: an app that has it removes it when it upgrades. Needs kit 1.24.
+[Porting note](plugins/m365/docs/upgrades/unreleased.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.

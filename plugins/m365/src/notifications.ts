@@ -4,7 +4,7 @@
  * endpoint (its URL and secret), the inbox, deduplication, the 202, the hourly renewal and Replay;
  * this file holds only what is Graph's.
  *
- * - **What is subscribed**: `users` and `groups`, the two directory collections `connectors` syncs
+ * - **What is subscribed**: `users` and `groups`, the two directory collections the sync copies
  *   through delta queries (`updated` and `deleted`: Graph reports a created or soft-deleted user as
  *   `updated`). Calendars are NOT subscribed: Graph has no tenant-wide events subscription (each is
  *   `users/{id}/events`, one per mailbox) and the kit's slot holds one subscription per endpoint, so

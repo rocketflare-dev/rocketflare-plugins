@@ -70,5 +70,5 @@ jobs:
     needs: kit
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/web-knowledge", "plugins/connectors", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics", "plugins/google", "plugins/github"]'
+      plugin_subdirs: '["plugins/web-knowledge", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics", "plugins/google", "plugins/github"]'
       kit_ref: ${{ needs.kit.outputs.kit_ref }}
