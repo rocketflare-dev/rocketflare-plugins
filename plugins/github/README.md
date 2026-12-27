@@ -64,8 +64,9 @@ Then ask your coding agent to *set up GitHub*: the `github-setup` skill walks th
 each product needs, and a token. An admin must also have turned on **AI tool connections** in Settings → Integrations,
 which starts off: while it is off, agents use none of these tools.
 
-**An app that already has a plugin with the id `github`** is refused by `pnpm plugin add`, and nothing is written. Keep
-yours, or rename it first.
+**An app that already has its own plugin with the id `github`** is refused by `pnpm plugin add`, and nothing is written,
+when `pnpm plugin list` names yours or it is in `packages/plugin-github`. One wired in by hand elsewhere is not noticed:
+yours is not overwritten, but the app no longer builds. Remove or rename yours first.
 
 ## Limits
 
