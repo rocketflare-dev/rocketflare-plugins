@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## issue-reports 5.0.0 — unreleased
+
+An organisation that has connected GitHub can choose its own repository for Ideas & issues, and its reports are logged there as the organisation (needs kit 1.24 and one new table; the `github` plugin is optional). Without a choice, reports go to the deployment's repository as before. The review names the repository, a report GitHub refuses can be tried again, and one whose answer was lost is not logged twice.
+[Porting note](plugins/issue-reports/docs/upgrades/unreleased.md).
+
 ## github 0.1.0 — 2026-12-27
 
 New: GitHub issues, pull requests, repositories and Actions in chat and agents, each person as their own GitHub account.
