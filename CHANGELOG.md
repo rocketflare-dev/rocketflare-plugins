@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## web-knowledge 5.0.0 — unreleased
+
+Web search is an integration of the kit (needs kit 1.24 and `integrations` in `FEATURES_ENABLED`). An admin picks the provider, gives one key and sets each tool to Always allow, Needs approval or Off in Settings → Integrations; the plugin's own page, routes and CLI command are gone, and `fetch_page` is now `web_fetch_page`. A data migration moves each organisation's provider, key and choices, so nobody gives a key again.
+[Porting note](plugins/web-knowledge/docs/upgrades/unreleased.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.
