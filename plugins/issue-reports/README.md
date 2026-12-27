@@ -17,7 +17,7 @@ organisation uses the one repository the deployment names.
 
 | Area | What you get |
 |---|---|
-| UI | **Ideas & issues** (`/ideas-and-issues`, nav group "Feedback"): start a conversation, answer the agent, review the draft, and see the conversations you have shared. On the same page an admin whose organisation has connected GitHub sees **Where reports go** |
+| UI | **Ideas & issues** (`/ideas-and-issues`, nav group "Feedback"): start a conversation, answer the agent, review the draft, and see the conversations you have shared. **Settings → Ideas & issues**, for owners and admins: where reports go |
 | Agent | `issue-reports`, non-exclusive: each person's conversation is its own run, parked on their answers, so many can be in progress at once |
 | Prompt | `issue-reports`: override it per organisation in Settings → Prompts, pick its model in Settings → agent models |
 | API | `GET /api/issue-reports/status` → `{ configured, repo, problem? }`; `GET`, `PUT` and `DELETE /api/issue-reports/repository`. Everything else is the kit's own `/api/agents/runs…` |
@@ -56,7 +56,7 @@ both keys to `apps/web/.dev.vars.example` and set them in `apps/web/.dev.vars`. 
 ## First run
 
 1. Open **Ideas & issues** from the sidebar. While there is nowhere to log a report, the page says
-   why and the form is disabled.
+   why, sends an admin to the settings, and the form is disabled.
 2. Describe a problem or an idea. A page can link here with `?from=<path>` so the issue records
    where the person was.
 3. Answer the agent's questions. Usually two to five are enough.
@@ -105,9 +105,10 @@ add` copies `scaffold/` into the app once, each file at the path it shows, and f
 files are the app's:
 
 - `apps/web/src/plugins/issue-reports/server.ts`: the server assembly, `withRoutes(issueReportsEngine, { mounts })`
-- `apps/web/src/plugins/issue-reports/ui.ts`: the UI assembly, `withPages(issueReportsUiEngine, { routes, nav })`; the guard is the kit's own `create AgentRun`
+- `apps/web/src/plugins/issue-reports/ui.ts`: the UI assembly, `withPages(issueReportsUiEngine, { routes, nav, settingsTabs })`; the guard is the kit's own `create AgentRun`
 - `apps/web/src/plugins/issue-reports/api/router.ts`: the status and repository routes, thin over `./public`
 - `apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx`: the form and the list of your conversations
+- `apps/web/src/plugins/issue-reports/ui/pages/IssueReportsSettings.tsx`: where an admin chooses the repository
 - `apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx`: one conversation, its asks and the review step
 - `apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts`
 - `apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts`

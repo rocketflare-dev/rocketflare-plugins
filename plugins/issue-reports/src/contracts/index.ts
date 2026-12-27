@@ -23,6 +23,10 @@ export const ISSUE_REPORTS_PROMPT_KEY = 'issue-reports'
 export const ISSUE_REPORTS_API_ROOT = '/api/issue-reports'
 /** CASL subject: where an organisation's reports go. `manage` chooses the repository. */
 export const ISSUE_REPORTS_SUBJECT = 'IssueReports'
+
+/** Settings → Ideas & issues, where an admin chooses the repository. */
+export const ISSUE_REPORTS_SETTINGS_TAB = 'issue-reports'
+export const ISSUE_REPORTS_SETTINGS_PATH = `/settings?tab=${ISSUE_REPORTS_SETTINGS_TAB}`
 /** Checks a repository an admin asked for, and puts it in force when it passes. */
 export const ISSUE_REPORTS_CHECK_JOB = 'issue-reports.check-repository'
 /** Query-key roots, and the `entity.changed` entities the server nudges. */

@@ -11,7 +11,7 @@
     "plugin-web-knowledge": {
       "name": "@rocketflare/plugin-web-knowledge",
       "version": "4.1.0",
-      "digest": "b17100e27f3989376140bd83a71dd6010454b456a8129ba7f914311129c462b5",
+      "digest": "441042a95f15c8dd4656af8092cf7de87862a527291eca30bde33d4da6ffbf85",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -21,10 +21,10 @@
         "migrations/plugin-web-knowledge-on-integrations.sql": "729a854145f41ec193d3d4278a071d1aed2e8d3e278170bd70566bbef84d088d",
         "package.json": "ca63f3699a4db96c6e384497e907c5ac0333c7acf68bb5c19eeebb29246183c9",
         "plugin.json": "ab0010f4b35fbcab3dd1c9929a2f8792121ef9be0f1ed6f155096bd9941cc919",
-        "skills/web-knowledge-setup/SKILL.md": "9215236c62b9e45f9386c6d609f9b77674221be1cdc082147d99c145e9544161",
+        "skills/web-knowledge-setup/SKILL.md": "7957528ee0e4853fb76763ec8556dc2cbc2b4854985828e9f1795bbd53b9bd59",
         "src/contracts/index.ts": "dec0b65bf09ee76884ff508318179ec4a9076673cacd5388212f6201ba4e7716",
         "src/icon.ts": "b2791fe8f83ba7aefa4d66b16e3f93e07821825d50c528153b433c4b1ccfd0ed",
-        "src/integration.ts": "be568e4805dfbe029881b0fe99d54a5f98ea18d0fb292ec5be1c4486fd5205bf",
+        "src/integration.ts": "f3b409b25af8eea28edc80b9c9ba84442805bd7a8534016f91ef6f90b280e919",
         "src/registry.test-d.ts": "6375f51dc5313b7d38524f3d761f65af5c9dd7a45db381b2896eb8d5664142b4",
         "src/schema/index.ts": "80d93204ea86d66f2a075fb151b9da116c268dd21340c640e42f5f94654d76bd",
         "src/schema/web-search-settings.ts": "2968b3c818b84d571d268a8dc4b86927e035997ca57a4f9f1a0042b6a01ce251",

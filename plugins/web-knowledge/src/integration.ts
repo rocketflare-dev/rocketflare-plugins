@@ -36,7 +36,7 @@ export const webIntegration = defineIntegration({
           name: 'apiKey',
           label: 'API key',
           secret: true,
-          help: 'Your key with the provider chosen in Settings above. Each provider has its own.',
+          help: 'Your key with the search provider you chose. Each provider has its own.',
         },
       ],
       place: 'bearer',

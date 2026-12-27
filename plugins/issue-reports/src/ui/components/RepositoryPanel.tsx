@@ -1,9 +1,8 @@
 /**
- * "Where reports go": an admin chooses the organisation's own repository. Draws nothing for anybody
- * who may not, and nothing while the organisation has no GitHub account and has chosen nothing, so an
- * app without the `github` plugin looks as it did.
+ * "Where reports go": an admin chooses the organisation's own repository, on Settings → Ideas & issues.
+ * With no GitHub account to do it with, it says where reports go and what to connect.
  */
-import { SectionPanel, usePermissions } from '@rocketflare/kit-sdk/ui-kit'
+import { SectionPanel, SectionPanelSkeleton, usePermissions } from '@rocketflare/kit-sdk/ui-kit'
 import { type FormEvent, useState } from 'react'
 import {
   chosenRepositorySchema,
@@ -16,17 +15,17 @@ import {
   useIssueReportsRepository,
 } from '../hooks/useIssueReports'
 
-/** True when the person looking can name the first repository now, in `RepositoryPanel`. */
-export function useCanChooseRepository(): boolean {
-  const { can } = usePermissions()
-  const { data } = useIssueReportsRepository(can('manage', ISSUE_REPORTS_SUBJECT))
-  return data?.connection?.status === 'connected' && !data.chosen
-}
-
 export function RepositoryPanel() {
   const { can } = usePermissions()
-  const { data } = useIssueReportsRepository(can('manage', ISSUE_REPORTS_SUBJECT))
-  if (!data || (!data.connection && !data.chosen)) return null
+  const { data, isError } = useIssueReportsRepository(can('manage', ISSUE_REPORTS_SUBJECT))
+  if (isError) {
+    return (
+      <SectionPanel title="Where reports go">
+        <p className="text-sm text-error">This setting could not be loaded.</p>
+      </SectionPanel>
+    )
+  }
+  if (!data) return <SectionPanelSkeleton rows={2} />
   return (
     <SectionPanel title="Where reports go">
       <div className="space-y-4">
@@ -37,6 +36,9 @@ export function RepositoryPanel() {
   )
 }
 
+const NEEDS_ACCOUNT =
+  'To choose a repository of your own, connect your organisation’s GitHub account under Integrations first.'
+
 /** Where they go today, and anything wrong with it. */
 function Now({ repository }: { repository: IssueReportsRepository }) {
   const { chosen, connection, deploymentRepo } = repository
@@ -45,11 +47,15 @@ function Now({ repository }: { repository: IssueReportsRepository }) {
       <p className="text-sm">
         {deploymentRepo ? (
           <>
-            Reports go to <strong>{deploymentRepo}</strong>, which whoever runs this app chose.
-            Choose a repository of your own to have them there instead.
+            Reports go to <strong>{deploymentRepo}</strong>, which whoever runs this app chose.{' '}
+            {connection
+              ? 'Choose a repository of your own to have them there instead.'
+              : NEEDS_ACCOUNT}
           </>
-        ) : (
+        ) : connection ? (
           'Nowhere yet. Choose the GitHub repository reports are logged in.'
+        ) : (
+          `Nowhere yet. ${NEEDS_ACCOUNT}`
         )}
       </p>
     )

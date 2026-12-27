@@ -33,7 +33,7 @@ Locally, both go in `apps/web/.dev.vars`.
 1. `pnpm plugin check github`. Not installed: `pnpm plugin add github`, then its `github-setup` skill.
 2. An admin connects **the organisation's** account in Settings → Integrations → GitHub. A person's own is never used.
    Its token, or the GitHub App, must include the repository, with **Issues: Read and write**.
-3. The admin opens **Ideas & issues**, and under **Where reports go** enters `owner/name` and presses **Check and use**.
+3. The admin opens **Settings → Ideas & issues** and enters `owner/name` and presses **Check and use**.
 
 Sharing the account with everyone is not needed, and does not change where reports go.
 

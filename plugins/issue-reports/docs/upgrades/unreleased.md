@@ -15,7 +15,7 @@ manual: false
 
 **An organisation can have its reports logged in its own GitHub repository, as the organisation.**
 Where the `github` plugin is installed and an admin has connected the organisation's account, owners and
-admins see **Where reports go** on the Ideas & issues page. They enter a repository, GitHub is asked
+admins choose it in **Settings → Ideas & issues**. They enter a repository, GitHub is asked
 whether the account may open issues there, and it is used from then on. Without the `github` plugin, or
 without a choice, reports go to `ISSUE_REPORTS_GITHUB_REPO` with `ISSUE_REPORTS_GITHUB_TOKEN` as before.
 
@@ -56,14 +56,13 @@ A conversation waiting for an answer continues, and what it already asked is not
 
 ## Conflicts to expect
 
-- Scaffold you edited: `api/router.ts`, `ui/pages/ReportIssuePage.tsx` and
-  `ui/pages/ReportConversationPage.tsx` changed. The two pages can stay as they are, but then nobody can
-  choose a repository, and what to know before approving is shown inside the draft. The router must take the
+- Scaffold you edited: `ui.ts`, `api/router.ts`, `ui/pages/ReportIssuePage.tsx` and
+  `ui/pages/ReportConversationPage.tsx` changed. The two pages can stay as they are, but then what to know before approving is shown inside the draft. The router must take the
   new name above.
 
 ## Verify
 
 1. `pnpm plugin check issue-reports` passes.
 2. Share a test report on Ideas & issues. The review names your repository, and logging it opens one issue.
-3. With the `github` plugin and an organisation account connected: choose a repository under **Where reports
-   go**, share a report, and see the issue there, opened by that account.
+3. With the `github` plugin and an organisation account connected: choose a repository in **Settings → Ideas &
+   issues**, share a report, and see the issue there, opened by that account.

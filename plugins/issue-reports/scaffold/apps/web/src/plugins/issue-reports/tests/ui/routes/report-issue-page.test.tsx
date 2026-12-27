@@ -1,5 +1,6 @@
 /**
- * The Ideas & issues page: who is shown where reports go, and what an admin is told while choosing.
+ * The Ideas & issues page, which points an admin to its settings until reports have somewhere to go, and
+ * Settings → Ideas & issues, where the repository is chosen.
  */
 import {
   jsonResponse,
@@ -12,8 +13,11 @@ import type {
   IssueReportsRepository,
   IssueReportsStatus,
 } from '@rocketflare/plugin-issue-reports/contracts'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { issueReportsSettingsTabs } from '../../../ui'
+import IssueReportsSettingsPage from '../../../ui/pages/IssueReportsSettings'
 import ReportIssuePage from '../../../ui/pages/ReportIssuePage'
 
 const NONE: IssueReportsRepository = {
@@ -32,7 +36,8 @@ function mount(
   {
     role = 'admin',
     status = { configured: true, repo: 'operator/reports' },
-  }: { role?: string; status?: IssueReportsStatus } = {}
+    page = <IssueReportsSettingsPage />,
+  }: { role?: string; status?: IssueReportsStatus; page?: ReactElement } = {}
 ) {
   const fetchMock = stubFetch({
     '/api/issue-reports/status': status,
@@ -41,7 +46,7 @@ function mount(
       jsonResponse({ ...repository, check: { repository: 'acme/app', problem: null } }, 202),
     '/api/agents/runs': { items: [], nextCursor: null },
   })
-  renderWithProviders(<ReportIssuePage />, {
+  renderWithProviders(page, {
     session: makeSession({ tenant: makeTenant({ role: role as never }) }),
     route: '/report-an-issue',
   })
@@ -56,38 +61,51 @@ const panel = () => screen.queryByText('Where reports go')
 
 afterEach(() => void vi.unstubAllGlobals())
 
-describe('where reports go', () => {
-  it('a member neither sees it nor asks for it', async () => {
-    const { asked } = mount(CONNECTED, { role: 'member' })
+describe('the page people share from', () => {
+  const page = <ReportIssuePage />
+  const nowhere: IssueReportsStatus = { configured: false, repo: null }
+
+  it('has no repository to choose, for an admin too', async () => {
+    const { asked } = mount(CONNECTED, { page })
     expect(await screen.findByText(/you share show up here/)).toBeInTheDocument()
     expect(panel()).toBeNull()
     expect(asked('GET')).toEqual([])
   })
 
-  it('an admin without a GitHub account sees the page as it was', async () => {
-    const { asked } = mount(NONE)
-    await waitFor(() => expect(asked('GET')).toHaveLength(1))
-    // The answer has been drawn by the time this resolves.
-    await act(() => new Promise(done => setTimeout(done)))
-    expect(await screen.findByText(/you share show up here/)).toBeInTheDocument()
-    expect(panel()).toBeNull()
+  it('with nowhere to log a report, sends an admin to the settings', async () => {
+    mount(CONNECTED, { page, status: nowhere })
+    expect(await screen.findByRole('link', { name: 'Open settings' })).toHaveAttribute(
+      'href',
+      '/settings?tab=issue-reports'
+    )
   })
 
-  it('before there is a repository, an admin is told to choose it and finds that first', async () => {
-    mount({ ...CONNECTED, deploymentRepo: null }, { status: { configured: false, repo: null } })
-    expect(
-      await screen.findByText(/Choose the GitHub repository reports go to, below/)
-    ).toBeVisible()
-    expect(screen.queryByText(/an administrator has to say/)).toBeNull()
-    const form = screen.getByText('What’s on your mind?')
-    const where = screen.getByText('Where reports go')
-    expect(where.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-  })
-
-  it('before there is a repository, a member is told who chooses it', async () => {
-    mount(CONNECTED, { role: 'member', status: { configured: false, repo: null } })
+  it('with nowhere to log a report, tells a member who chooses it', async () => {
+    mount(CONNECTED, { page, role: 'member', status: nowhere })
     expect(await screen.findByText(/an administrator has to say/)).toBeInTheDocument()
-    expect(panel()).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Open settings' })).toBeNull()
+  })
+
+  it('says what is wrong with the organisation’s account', async () => {
+    mount(CONNECTED, { page, status: { ...nowhere, problem: 'Connect GitHub again.' } })
+    expect(await screen.findByText('Connect GitHub again.')).toBeInTheDocument()
+  })
+})
+
+describe('Settings → Ideas & issues', () => {
+  it('is a tab only for whoever may choose the repository', () => {
+    expect(issueReportsSettingsTabs({ can: () => false })).toEqual([])
+    const [tab] = issueReportsSettingsTabs({
+      can: (action, subject) => action === 'manage' && subject === 'IssueReports',
+    })
+    expect(tab).toMatchObject({ id: 'issue-reports', group: 'Workspace' })
+  })
+
+  it('without a GitHub account, says where reports go and what to connect', async () => {
+    mount(NONE)
+    expect(await screen.findByText(/connect your organisation’s GitHub account/)).toBeVisible()
+    expect(screen.getByText('operator/reports')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Check and use' })).toBeNull()
   })
 
   it('an admin names a repository, and a bad name is refused before it is sent', async () => {
@@ -120,16 +138,12 @@ describe('where reports go', () => {
   })
 
   it('a broken account: says so, and offers no repository to check', async () => {
-    mount(
-      {
-        ...CONNECTED,
-        connection: { account: 'acme-bot', status: 'needs_reconnect' },
-        chosen: { repository: 'acme/app', isPublic: false, problem: 'Connect it again.' },
-      },
-      { status: { configured: false, repo: null, problem: 'Connect GitHub again.' } }
-    )
+    mount({
+      ...CONNECTED,
+      connection: { account: 'acme-bot', status: 'needs_reconnect' },
+      chosen: { repository: 'acme/app', isPublic: false, problem: 'Connect it again.' },
+    })
     expect(await screen.findByText(/Connect it again/)).toBeInTheDocument()
-    expect(screen.getByText('Connect GitHub again.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Check and use' })).toBeNull()
   })
 })

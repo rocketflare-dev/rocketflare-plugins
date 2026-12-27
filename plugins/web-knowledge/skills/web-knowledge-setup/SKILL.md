@@ -29,10 +29,10 @@ Prices change: send them to the provider's own page. Where to get each key: `WEB
 
 ## 3. Connect (an owner or admin)
 
-1. **Settings → Integrations → Web search**: choose the provider and how many results a search may return, and Save.
-2. Connect, and paste the key. It is checked at once; a wrong one is refused and not kept.
-3. **Tools**: Always allow, Needs approval or Off for each of the two.
-4. Ask the chat something that needs the web.
+1. **Settings → Integrations → Web search**: choose the provider and how many results a search may return, paste the
+   key, and Save. The key is checked at once; a wrong one is refused and not kept.
+2. **Tools**: Always allow, Needs approval or Off for each of the two.
+3. Ask the chat something that needs the web.
 
 `pnpm cli integrations settings web` shows the choices from a terminal.
 

@@ -3,10 +3,6 @@
  * from there. Below the box: everything you have shared, newest first, with its GitHub link once
  * logged.
  *
- * `RepositoryPanel` is for whoever may choose the repository, and only where the organisation has
- * connected GitHub; anybody else sees nothing of it. Until there is one it comes first, because nothing
- * else on the page can be used.
- *
  * `?from=/some/path` (any page may link here with it) is recorded as where the person was.
  */
 
@@ -20,15 +16,16 @@ import {
   SectionPanel,
   SkeletonRows,
   timeAgo,
+  usePermissions,
 } from '@rocketflare/kit-sdk/ui-kit'
 import {
   ISSUE_REPORT_DESCRIPTION_MAX,
+  ISSUE_REPORTS_SETTINGS_PATH,
+  ISSUE_REPORTS_SUBJECT,
   issueReportInputSchema,
   issueReportOutputSchema,
 } from '@rocketflare/plugin-issue-reports/contracts'
 import {
-  RepositoryPanel,
-  useCanChooseRepository,
   useIssueReportsStatus,
   useMyIssueReports,
   useStartIssueReport,
@@ -70,7 +67,8 @@ export default function ReportIssuePage() {
   const from = params.get('from')
   const pagePath = from?.startsWith('/') ? from.slice(0, 300) : undefined
   const configured = status.data?.configured ?? true
-  const canChoose = useCanChooseRepository()
+  const { can } = usePermissions()
+  const mayChoose = can('manage', ISSUE_REPORTS_SUBJECT)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -88,13 +86,19 @@ export default function ReportIssuePage() {
 
       {!configured && (
         <div role="alert" className="alert alert-warning">
-          {status.data?.problem ??
-            (canChoose
-              ? 'Ideas & issues is not set up yet. Choose the GitHub repository reports go to, below.'
-              : 'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.')}
+          <span>
+            {status.data?.problem ??
+              (mayChoose
+                ? 'Ideas & issues is not set up yet: choose which GitHub repository reports go to.'
+                : 'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.')}
+          </span>
+          {mayChoose && (
+            <Link className="btn btn-sm" to={ISSUE_REPORTS_SETTINGS_PATH}>
+              Open settings
+            </Link>
+          )}
         </div>
       )}
-      {!configured && <RepositoryPanel />}
 
       <SectionPanel title="What’s on your mind?">
         <form onSubmit={submit} className="space-y-3">
@@ -158,8 +162,6 @@ export default function ReportIssuePage() {
           />
         )}
       </SectionPanel>
-
-      {configured && <RepositoryPanel />}
     </div>
   )
 }

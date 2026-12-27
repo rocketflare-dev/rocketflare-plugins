@@ -46,6 +46,7 @@
       "PageHeader",
       "PaginationControls",
       "SectionPanel",
+      "SectionPanelSkeleton",
       "SkeletonRows",
       "timeAgo",
       "useAgentContracts",
