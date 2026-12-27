@@ -2,8 +2,8 @@
  * Microsoft 365 as an integration of the kit, inside the host on real Postgres: the consent hook
  * (what it binds and refuses), the health probe, and the two rules the integration is built to
  * keep, each named by its number — R1 "foundational capabilities that make building integrations
- * fast, secure, simple to maintain and operate" and R2 "they need to be manageable". Tenant data
- * isolation of what is synced is `connectors`' to prove — this plugin owns no table.
+ * fast, secure, simple to maintain and operate" and R2 "they need to be manageable". Who may
+ * read what is synced is `./page-access.test.ts`.
  */
 import { rows } from '@rocketflare/kit-sdk/db'
 import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
@@ -261,7 +261,7 @@ describe('the admin proof, end to end', () => {
       .filter(job => job.payload.tenantId === run.org.tenantId)
     expect(mine).toHaveLength(1)
     expect(mine[0]).toMatchObject({
-      type: 'connectors.sync',
+      type: 'm365.sync',
       payload: { tenantId: run.org.tenantId, connectionId: connection?.id },
     })
     // Ids only: nothing but the two ids travels, and no other organisation is addressed.

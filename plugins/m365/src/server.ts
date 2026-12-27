@@ -1,25 +1,19 @@
 /**
- * `m365` — SERVER entry (D34).
- *
- * Two lines of substance: the Microsoft 365 integration the kit connects (`integrations`), and the
- * provider contributed to the `connectors` plugin through `extensions`. No mounts (the consent
- * callback is the kit's), no jobs, no cron, no tables — every row a sync writes belongs to
- * `connectors`.
- * That is why `plugin.json` REQUIRES `connectors` and `package.json` depends on its package:
- * installed alone, this would contribute to a registry nobody reads.
+ * `m365`, SERVER entry: the organisation's directory sync: its integration, job, hourly cron and grants. The routes are
+ * scaffold, attached by the app's `server.ts`.
  */
 
 import { type EventHandler, eventCtx } from '@rocketflare/kit-sdk/emit'
 import type { ServerPlugin } from '@rocketflare/kit-sdk/plugin-types'
-import { connectorExtensions, requestSync } from '@rocketflare/plugin-connectors/server'
-import { m365Shared } from './contracts/index'
+import { M365_SUBJECT, M365_SYNC_JOB, m365Shared } from './contracts/index'
 import { m365Integration } from './integration'
-import { m365Provider } from './provider'
+import { handleM365Sync } from './sync/job'
+import { enqueueDueSyncsTask, M365_CRON } from './sync/scheduled'
+import { requestSync } from './sync/start'
 
 /**
- * A Graph change notification (`./notifications.ts`, turned into an event by the kit) asks
- * `connectors` to sync that collection now: its delta query returns what changed, so the data
- * arrives in seconds rather than at the next hourly tick, which stays the fallback. The integration's
+ * A Graph change notification (`./notifications.ts`, turned into an event by the kit) syncs that
+ * collection now rather than at the next hourly tick, which stays the fallback. The integration's
  * events are the kit's (`kit:integrations`), so the names are cast like an `eventTrigger`'s.
  */
 const syncOnChange = (event: string, name: string, resource: 'users' | 'groups'): EventHandler =>
@@ -32,18 +26,22 @@ const syncOnChange = (event: string, name: string, resource: 'users' | 'groups')
     },
   }) as unknown as EventHandler
 
-/**
- * The contract and its typed builder come from `connectors`' provider entry
- * (`@rocketflare/plugin-connectors/server`), the one module of that package a provider imports.
- * `connectors` reads the contribution from each caller's context (`ctx.units`), never at module
- * scope, so building it here is safe.
- */
-export const m365Server = {
+export const m365Engine = {
   shared: m365Shared,
   integrations: [m365Integration],
-  extensions: connectorExtensions({ providers: [m365Provider] }),
+  jobHandlers: { [M365_SYNC_JOB]: handleM365Sync },
+  scheduledTasks: { [M365_CRON]: [enqueueDueSyncsTask] },
   eventHandlers: [
     syncOnChange('m365.user_changed', 'sync-users-on-change', 'users'),
     syncOnChange('m365.group_changed', 'sync-groups-on-change', 'groups'),
   ],
+  /**
+   * Over the synced data only. `support` may see that the sync runs and how it is doing, never
+   * anybody's calendar; members have no grant, and read their OWN events without one.
+   */
+  grants: {
+    owner: can => can('manage', M365_SUBJECT),
+    admin: can => can('manage', M365_SUBJECT),
+    support: can => can('read', M365_SUBJECT),
+  },
 } satisfies ServerPlugin<typeof m365Shared>

@@ -4,18 +4,14 @@
  * beside the kit's, and its contract unit, so its job types, events, features and subjects are
  * the closed unions its code is written against. Test-only: no entry exports it, and an app
  * never loads it.
- *
- * The plugins it depends on are registered first: their sources compile under this
- * registry too.
  */
 import type { KitConfig, KitSchema } from '@rocketflare/kit-sdk/types'
-import type { connectorsShared } from '@rocketflare/plugin-connectors/contracts'
-import type * as connectorsTables from '@rocketflare/plugin-connectors/schema'
 import type { m365Shared } from './contracts'
+import type * as tables from './schema'
 
 declare module '@rocketflare/kit-core/db/client' {
   interface DatabaseRegistry {
-    schema: KitSchema & typeof connectorsTables
+    schema: KitSchema & typeof tables
   }
 }
 
@@ -27,6 +23,6 @@ declare module '@rocketflare/kit-core/config/registry' {
 
 declare module '@rocketflare/kit-contracts/registry/registry' {
   interface KitRegistry {
-    units: readonly [typeof connectorsShared, typeof m365Shared]
+    units: readonly [typeof m365Shared]
   }
 }
