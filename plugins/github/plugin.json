@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "id": "github",
+  "label": "GitHub",
+  "description": "GitHub issues, pull requests, repositories and Actions in chat and agents, through GitHub's own MCP server: each person connects their own account by signing in or with a fine-grained token, an admin may connect one for the organisation, and chooses the products.",
+  "version": "0.1.0",
+  "package": "@rocketflare/plugin-github",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "kit": ">=1.24.0 <2",
+  "scaffold": {
+    "files": [],
+    "tests": []
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-sdk/integrations": [
+      "apiKeyAuth",
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationIdentity",
+      "McpIntegrationServer",
+      "McpIntegrationTool",
+      "oauth2Auth"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-testkit/integration": [
+      "aguiFrames",
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "customEvents",
+      "json",
+      "linkUserToTenant",
+      "PlatformChatCall",
+      "request",
+      "scriptPlatformChat",
+      "sessionCookieHeader",
+      "setupTestDatabase"
+    ],
+    "@rocketflare/kit-testkit/integrations": ["fakeVendor", "VendorCall"],
+    "@rocketflare/kit-testkit/unit": ["buildAgentTools", "makeAgentToolContext", "makeToolCtx"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+  },
+  "dependencies": {},
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [
+    {
+      "key": "GITHUB_CLIENT_ID",
+      "secret": true
+    },
+    {
+      "key": "GITHUB_CLIENT_SECRET",
+      "secret": true
+    }
+  ],
+  "workerExports": [],
+  "skills": ["github-setup"],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": []
+}
