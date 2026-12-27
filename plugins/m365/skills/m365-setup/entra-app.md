@@ -107,6 +107,12 @@ adds it back. Changes take 30 minutes to 2 hours to apply. Mailboxes outside the
 then fail on their own cursor while the rest sync. This combination is not exercised by the
 plugin's tests — treat it as a customer-run configuration and verify with `Test-ServicePrincipalAuthorization`.
 
+## "The service has not given this app the permissions it needs"
+
+The directory sync says it after Microsoft's approval page went through. The registration lacks the
+**Application** permissions of step 3: the Delegated ones of the same name do not count. Add them, then
+connect again.
+
 ## AADSTS codes
 
 | Code | Meaning (Microsoft's name) | Who fixes | Fix |
