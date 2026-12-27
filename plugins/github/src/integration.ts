@@ -16,6 +16,7 @@ import { githubAccount } from './account'
 import { GITHUB_ID } from './contracts/index'
 import { GITHUB_ICON } from './icon'
 import { products } from './products/index'
+import { endSignIn } from './revoke'
 
 export const githubIntegration = defineIntegration({
   kind: 'mcp',
@@ -47,5 +48,6 @@ export const githubIntegration = defineIntegration({
     }),
   ],
   identify: githubAccount,
+  revoke: endSignIn,
   servers: products,
 })

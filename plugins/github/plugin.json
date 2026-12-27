@@ -20,6 +20,7 @@
       "apiKeyAuth",
       "defineIntegration",
       "IntegrationClient",
+      "IntegrationDefinition",
       "IntegrationIdentity",
       "McpIntegrationServer",
       "McpIntegrationTool",

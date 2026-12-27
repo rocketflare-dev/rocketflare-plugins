@@ -56,6 +56,9 @@ function fresh() {
     signingIn: 'nobody',
     refresh: 'works' as 'works' | 'refused',
     issued: 0,
+    /** The bodies of the requests to end a sign-in, and what GitHub answers to one. */
+    ended: [] as string[],
+    ending: 204,
     /** What GitHub lists beyond `github-tools.json`, or says otherwise of. */
     alsoLists: {} as Record<string, Record<string, string>>,
   }
@@ -112,6 +115,11 @@ const vendor = fakeVendor({
   hosts: githubIntegration.hosts,
   routes: {
     'POST /login/oauth/access_token': signIn,
+    'DELETE /applications/github-client/token': (call: VendorCall) => {
+      if (github.ending !== 204) return new Response('no', { status: github.ending })
+      github.ended.push(call.body ?? '')
+      return new Response(null, { status: 204 })
+    },
     'GET /user': (call: VendorCall) => github.who.get(bearer(call)) ?? unauthorised(),
     'GET /repos/acme/shop/issues': (call: VendorCall) =>
       github.who.has(bearer(call)) ? [{ number: 7 }] : unauthorised(),
@@ -350,6 +358,58 @@ describe('connecting', () => {
     await bySigningIn(member, 'ada')
     github.who.clear()
     expect((await chat(member, LIST)).result).toContain('list_issues ran as ada')
+  })
+
+  it('refuses a token GitHub does not know, and keeps nothing of it', async () => {
+    const { member } = await organisation()
+    const answer = await start(member, {
+      method: 'api_key',
+      owner: 'user',
+      fields: { token: 'mistyped' },
+    })
+    expect(answer.status).toBe(422)
+    expect((await card(member)).myConnections).toEqual([])
+  })
+})
+
+describe('disconnecting', () => {
+  const disconnect = async (p: Person) => {
+    const [{ id }] = (await card(p)).myConnections
+    expect((await api(p, 'POST', `/api/integrations/connections/${id}/disconnect`)).status).toBe(
+      200
+    )
+  }
+  const asked = () => vendor.calls.filter(c => c.method === 'DELETE')
+
+  it('ends that one sign-in at GitHub, as the app, and not the others the person made', async () => {
+    const { member } = await organisation()
+    await bySigningIn(member, 'ada')
+    await disconnect(member)
+    expect(github.ended).toEqual([JSON.stringify({ access_token: 'access.ada.1' })])
+    expect(asked().map(c => c.url.pathname)).toEqual(['/applications/github-client/token'])
+    expect(asked()[0]?.headers.get('authorization')).toBe(
+      `Basic ${btoa('github-client:github-secret')}`
+    )
+  })
+
+  it.each([
+    [404, 'null'],
+    [500, 'said'],
+  ])('GitHub answering %i never keeps it connected', async (status, note) => {
+    const { member } = await organisation()
+    await bySigningIn(member, 'ada')
+    github.ending = status
+    await disconnect(member)
+    const [mine] = (await card(member)).myConnections
+    expect(mine.state).toBe('disconnected')
+    expect(mine.lastProblem?.code === 'revoke_failed').toBe(note === 'said')
+  })
+
+  it('sends a fine-grained token nowhere', async () => {
+    const { member } = await organisation()
+    await withToken(member, 'ada')
+    await disconnect(member)
+    expect(asked()).toEqual([])
   })
 })
 

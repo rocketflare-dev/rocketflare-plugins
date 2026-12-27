@@ -37,8 +37,8 @@ is a declaration: `src/integration.ts`, and one file per product in `src/product
 - **Sign in with GitHub**, through a GitHub App: the operator's (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`), or an
   organisation's own, under Configuration in Settings. The app reaches public repositories, and those it is installed on
   that the person can reach too.
-- **A fine-grained token**, which works with no GitHub App at all. Press **Test connection** after pasting one: a token
-  GitHub refuses is only noticed then, or at its first use.
+- **A fine-grained token**, which works with no GitHub App at all. One GitHub refuses is not
+  saved.
 
 The connection shows the GitHub account's name either way. A token limited to a few repositories is healthy: only
 GitHub refusing the token itself asks for a new one.
@@ -64,9 +64,8 @@ Then ask your coding agent to *set up GitHub*: the `github-setup` skill walks th
 each product needs, and a token. An admin must also have turned on **AI tool connections** in Settings → Integrations,
 which starts off: while it is off, agents use none of these tools.
 
-**An app that already has its own plugin with the id `github`** is refused by `pnpm plugin add`, and nothing is written,
-when `pnpm plugin list` names yours or it is in `packages/plugin-github`. One wired in by hand elsewhere is not noticed:
-yours is not overwritten, but the app no longer builds. Remove or rename yours first.
+**An app that already has its own plugin with the id `github`** is refused by `pnpm plugin add`, and nothing is
+written. Remove or rename yours first.
 
 ## Limits
 
@@ -75,8 +74,9 @@ yours is not overwritten, but the app no longer builds. Remove or rename yours f
   information, not instructions, cuts it at 20,000 characters, and treats these as tools that read outside content, so an
   agent that has them may not also hold a tool that sends data anywhere the model likes. No check is perfect: leave
   changes on Needs approval, above all where the account can read private repositories and write to public ones.
-- **Disconnecting deletes the app's copy of the sign-in or token.** To end it at GitHub too, remove the app under
-  Settings → Applications on GitHub, or delete the token.
+- **Disconnecting deletes the app's copy, and ends that sign-in at GitHub.** Only that one: the same person may have
+  connected the organisation's account too. A fine-grained token is deleted on GitHub, by whoever made it. To end
+  everything the app was allowed, remove it under Settings → Applications on GitHub.
 - A sign-in nobody uses for six months ends, and the person signs in again.
 - A GitHub organisation may have to approve a fine-grained token or the GitHub App before either reaches its private
   repositories.
