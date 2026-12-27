@@ -22,7 +22,7 @@ Settings → Inbox is in the Workspace group, not under Integrations: it is the 
 
 ## Conflicts to expect
 
-None.
+None, unless you edited the package.
 
 ## Verify
 

@@ -42,12 +42,14 @@ For a plugin or an app of your own that builds on this one:
 - `freeagentClientFor(ctx, tenantId, deps?)` and the other services in `./server` keep their
   signatures, but **`ctx` needs the kit's `integrations`**. A job's, a cron task's, an event's, a
   tool's and an agent run's context have it. A route's has none: enqueue a job.
-- Read the company's name and currency from `freeagentBooks`, not `freeagentConnections`.
+- Read the company's name and currency from `freeagentBooks`, not `freeagentConnections`. **Search your code for
+  `freeagentConnections`**: imported from `./schema` it still compiles, and finds no rows.
 - Gone from `./public`: `startConnectAs`, `disconnectAs`, `CONNECT_STATE_PURPOSE`, `freeagentHttp` and
   `freeagentConnections` (`./schema` still has the table). Gone from `./contracts`:
   `freeagentConnectResponseSchema`, and `configured` on the status, whose `status` may now also be
   `disconnected` or `turned_off`. Gone from `./ui/public`: `useCallbackToast`, `useConnectFreeAgent`,
-  `useDisconnectFreeAgent`.
+  `useDisconnectFreeAgent`. Gone from `./testing`: `fakeFreeAgent` and `connectWith`; use `fakeVendor` and
+  `connectAs` from `@testkit/integrations`.
 - `FreeAgentError` no longer has the codes `not_configured` and `invalid_grant`.
 - `deps.fetch` still replaces the network in a test; `deps.sleep` is accepted and ignored.
 
@@ -74,6 +76,10 @@ For a plugin or an app of your own that builds on this one:
 
 - Scaffold you edited: `api/routes.ts`, `server.ts`, `ui.ts`, `ui/pages/FreeAgentPage.tsx`, the CLI
   file and both route tests changed.
+- A package you edited: the sync, the writes, the tools, the schema and the tests changed, so expect conflicts
+  there. `upsertMirror` takes `{ tenantId, connectionId }`.
+- A mirror table of your own needs a `connection_id` with its foreign key, as the plugin's have, and its own
+  `UPDATE` in the fragment of step 4. Without them, Remove leaves its rows behind.
 
 ## Verify
 
