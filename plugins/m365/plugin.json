@@ -2,36 +2,120 @@
   "format": 1,
   "id": "m365",
   "label": "Microsoft 365",
-  "description": "Microsoft 365 for connectors: an admin consents once, and your app syncs the Entra ID directory and members' Outlook calendars, app-only.",
-  "version": "5.0.0",
+  "description": "Microsoft 365: each person signs in with their own account and agents work with their calendar, mail and files; an admin can also sync the organisation's people, groups and calendars.",
+  "version": "6.0.0",
   "package": "@rocketflare/plugin-m365",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.15.2 <2",
+  "kit": ">=1.24.0 <2",
   "scaffold": {
-    "files": [],
-    "tests": []
+    "files": [
+      "apps/web/src/plugins/m365/api/**",
+      "apps/web/src/plugins/m365/ui/pages/**",
+      "apps/web/src/plugins/m365/ui/routes.ts",
+      "apps/cli/src/plugins/m365/**"
+    ],
+    "tests": ["apps/web/src/plugins/m365/tests/api/routes/**"],
+    "assembly": {
+      "server": "apps/web/src/plugins/m365/server.ts",
+      "ui": "apps/web/src/plugins/m365/ui.ts",
+      "cli": "apps/cli/src/plugins/m365/index.ts"
+    }
   },
   "requires": {
     "surfaces": [],
-    "plugins": ["connectors"]
+    "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-sdk/db": ["rows"],
-    "@rocketflare/kit-sdk/emit": ["eventCtx", "EventHandler"],
+    "@rocketflare/kit-sdk/ai": [
+      "defineTool",
+      "isolateName",
+      "sameApprovalState",
+      "Tool",
+      "ToolApprovalCard",
+      "ToolCallInfo",
+      "toolCtx",
+      "ToolCtx"
+    ],
+    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
+    "@rocketflare/kit-sdk/auth": ["requireFeature"],
+    "@rocketflare/kit-sdk/db": ["allTables", "rows"],
+    "@rocketflare/kit-sdk/emit": ["eventCtx", "EventCtx", "EventHandler"],
+    "@rocketflare/kit-sdk/errors": ["BadRequestError"],
+    "@rocketflare/kit-sdk/http": [
+      "createRouter",
+      "pageWindow",
+      "requestCtx",
+      "RequestCtx",
+      "validate"
+    ],
     "@rocketflare/kit-sdk/integrations": [
       "defineIntegration",
       "defineWebhooks",
       "IntegrationClient",
+      "IntegrationConnectedContext",
       "IntegrationError",
+      "IntegrationErrorCode",
       "IntegrationHealth",
+      "IntegrationProduct",
       "IntegrationWebhookSubscribeContext",
       "IntegrationWebhookSubscription",
+      "NotConnectedError",
       "oauth2Auth"
     ],
+    "@rocketflare/kit-sdk/jobs": [
+      "jobCtx",
+      "JobCtx",
+      "JobEnvelope",
+      "JobHandler",
+      "JobInput",
+      "perTenantTask",
+      "TenantCronCtx"
+    ],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
-    "@rocketflare/kit-sdk/schema-symbols": ["integrationConnections", "integrationInstallations"],
-    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "integrationConnections",
+      "integrationInstallations",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "tenantUsers",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/secrets": ["sealSecret"],
+    "@rocketflare/kit-sdk/types": [
+      "Database",
+      "KitConfig",
+      "KitSchema",
+      "PluginContext",
+      "PluginLogger"
+    ],
+    "@rocketflare/kit-sdk/ui-kit": [
+      "api",
+      "EmptyStateCard",
+      "formatDateTime",
+      "LoadingIndicator",
+      "PageHeader"
+    ],
+    "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
+    "@rocketflare/kit-contracts/plugins/api": [
+      "FeatureDefinition",
+      "JobOf",
+      "paginatedResponse",
+      "paginationQuerySchema"
+    ],
+    "@rocketflare/kit-cli/plugins/api": [
+      "CliError",
+      "CliPlugin",
+      "CommandContext",
+      "EXIT_ERROR",
+      "formatDate",
+      "neutralise",
+      "renderTable",
+      "requireClient"
+    ],
     "@rocketflare/kit-testkit/integration": [
+      "callMcpTool",
       "createExecutionContext",
       "createTestEnv",
       "createTestSession",
@@ -43,17 +127,39 @@
       "request",
       "runCron",
       "runQueuedJobs",
+      "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
       "stubs",
       "waitOnExecutionContext"
     ],
-    "@rocketflare/kit-testkit/integrations": ["connectAs", "fakeVendor"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+    "@rocketflare/kit-testkit/integrations": [
+      "connectAs",
+      "ConnectedAs",
+      "fakeVendor",
+      "VendorCall"
+    ],
+    "@rocketflare/kit-testkit/unit": [
+      "buildAgentTools",
+      "makeAgentToolContext",
+      "makeCronCtx",
+      "makeJobCtx",
+      "makeRequestCtx"
+    ],
+    "@rocketflare/kit-contracts/integrations": ["integrationConnectionStateSchema"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-testkit/fixtures/mcp": ["mcpTestEnv"]
   },
-  "dependencies": {},
+  "dependencies": {
+    "apps/web": {
+      "@heroicons/react": "^2.2.0",
+      "drizzle-orm": "^0.45.4",
+      "react": "^19.3.1",
+      "vitest": "^5.0.5"
+    }
+  },
   "bindings": [],
-  "crons": [],
+  "crons": ["17 * * * *"],
   "apiPrefixes": [],
   "vars": [
     {
@@ -66,9 +172,21 @@
     }
   ],
   "workerExports": [],
+  "skills": ["m365-setup"],
   "schema": {
-    "tables": [],
+    "tables": [
+      "m365_sync_cursors",
+      "m365_directory_users",
+      "m365_directory_groups",
+      "m365_group_members",
+      "m365_calendar_events"
+    ],
     "rlsExcluded": []
   },
-  "migrations": []
+  "migrations": [
+    "m365_sync_cursors — one per (connection, resource): opaque Graph cursor, pass generation, DB claim; RLS policy",
+    "m365_directory_users / m365_directory_groups / m365_group_members — the synced directory; RLS policies",
+    "m365_calendar_events — synced events per mailbox, owner-visible; RLS policy",
+    "every table cascades from the kit's connection by (tenant_id, integration_connection_id)"
+  ]
 }

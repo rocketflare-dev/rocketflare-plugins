@@ -33,30 +33,39 @@ export const MIRROR_TABLES = {
 } as const
 export type MirrorTable = (typeof MIRROR_TABLES)[keyof typeof MIRROR_TABLES]
 
+/** Whose rows these are: the organisation, and the kit's connection they were read through. */
+export interface MirrorOwner {
+  tenantId: string
+  connectionId: string
+}
+
 /** Postgres caps a statement at 65 535 parameters; 200 rows × ~15 columns is far below it. */
 const BATCH = 200
 
 /**
- * Upsert `rows` (each already mapped, without `tenantId`) into one mirror table for one tenant.
+ * Upsert `rows` (each already mapped, without its owner) into one mirror table for one organisation.
  * Every row in a call must carry the same keys — true of every mapper's output.
  */
 export async function upsertMirror(
   db: Database,
   table: MirrorTable,
-  tenantId: string,
+  owner: MirrorOwner,
   rows: readonly Record<string, unknown>[]
 ): Promise<number> {
   if (rows.length === 0) return 0
   const columns = getTableColumns(table as PgTable) as Record<string, { name: string }>
   const keys = Object.keys(rows[0] ?? {}).filter(k => k !== 'url' && k in columns)
-  const set: Record<string, SQL | Date> = { updatedAt: new Date() }
+  const set: Record<string, SQL | Date | string> = {
+    connectionId: owner.connectionId,
+    updatedAt: new Date(),
+  }
   for (const key of keys) {
     const column = columns[key]
     if (column) set[key] = sql.raw(`excluded."${column.name}"`)
   }
   const target = table as typeof freeagentBills
   for (let i = 0; i < rows.length; i += BATCH) {
-    const values = rows.slice(i, i + BATCH).map(r => ({ ...r, tenantId }))
+    const values = rows.slice(i, i + BATCH).map(r => ({ ...r, ...owner }))
     await db
       .insert(target)
       .values(values as (typeof freeagentBills.$inferInsert)[])

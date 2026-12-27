@@ -7,10 +7,11 @@
  */
 import type { KitConfig, KitSchema } from '@rocketflare/kit-sdk/types'
 import type { issueReportsShared } from './contracts'
+import type * as tables from './schema'
 
 declare module '@rocketflare/kit-core/db/client' {
   interface DatabaseRegistry {
-    schema: KitSchema
+    schema: KitSchema & typeof tables
   }
 }
 

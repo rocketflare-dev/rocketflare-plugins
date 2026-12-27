@@ -13,6 +13,8 @@ import {
   ISSUE_REPORTS_AGENT_KEY,
   ISSUE_REPORTS_API_ROOT,
   type IssueReportInput,
+  type IssueReportsRepository,
+  issueReportsRepositorySchema,
   issueReportsStatusSchema,
 } from '../../contracts/index'
 import { issueReportsKeys } from '../query-keys'
@@ -93,3 +95,41 @@ export function useDiscardIssueReport(runId: string) {
     onSuccess: invalidate,
   })
 }
+
+const REPOSITORY = `${ISSUE_REPORTS_API_ROOT}/repository`
+
+/** Where the organisation's reports go: for whoever may choose it, so `enabled` is their ability. */
+export function useIssueReportsRepository(enabled: boolean) {
+  return useQuery({
+    queryKey: issueReportsKeys.repository,
+    queryFn: () => api.get(REPOSITORY, { schema: issueReportsRepositorySchema }),
+    enabled,
+    // The nudge says when a check is done; this is for a socket that is not there.
+    refetchInterval: query => {
+      const check = query.state.data?.check
+      return check && check.problem === null ? POLL_MS : false
+    },
+  })
+}
+
+function useRepositoryChange<Input>(mutationFn: (input: Input) => Promise<IssueReportsRepository>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: async repository => {
+      queryClient.setQueryData(issueReportsKeys.repository, repository)
+      await queryClient.invalidateQueries({ queryKey: issueReportsKeys.status })
+    },
+  })
+}
+
+/** Ask for a repository to be checked, and used once GitHub says it can be. */
+export const useChooseRepository = () =>
+  useRepositoryChange((repository: string) =>
+    api.put(REPOSITORY, { repository }, { schema: issueReportsRepositorySchema })
+  )
+
+export const useClearRepository = () =>
+  useRepositoryChange((_: undefined) =>
+    api.delete(REPOSITORY, { schema: issueReportsRepositorySchema })
+  )

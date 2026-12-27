@@ -16,9 +16,12 @@ import {
   SectionPanel,
   SkeletonRows,
   timeAgo,
+  usePermissions,
 } from '@rocketflare/kit-sdk/ui-kit'
 import {
   ISSUE_REPORT_DESCRIPTION_MAX,
+  ISSUE_REPORTS_SETTINGS_PATH,
+  ISSUE_REPORTS_SUBJECT,
   issueReportInputSchema,
   issueReportOutputSchema,
 } from '@rocketflare/plugin-issue-reports/contracts'
@@ -64,6 +67,8 @@ export default function ReportIssuePage() {
   const from = params.get('from')
   const pagePath = from?.startsWith('/') ? from.slice(0, 300) : undefined
   const configured = status.data?.configured ?? true
+  const { can } = usePermissions()
+  const mayChoose = can('manage', ISSUE_REPORTS_SUBJECT)
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -81,8 +86,17 @@ export default function ReportIssuePage() {
 
       {!configured && (
         <div role="alert" className="alert alert-warning">
-          Ideas & issues is not set up on this deployment yet — an administrator needs to add the
-          GitHub repository and token.
+          <span>
+            {status.data?.problem ??
+              (mayChoose
+                ? 'Ideas & issues is not set up yet: choose which GitHub repository reports go to.'
+                : 'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.')}
+          </span>
+          {mayChoose && (
+            <Link className="btn btn-sm" to={ISSUE_REPORTS_SETTINGS_PATH}>
+              Open settings
+            </Link>
+          )}
         </div>
       )}
 

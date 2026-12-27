@@ -1,11 +1,16 @@
 {
   "name": "@rocketflare/plugin-m365",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "exports": {
     "./server": "./src/server.ts",
-    "./contracts": "./src/contracts/index.ts"
+    "./public": "./src/public.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/public": "./src/ui/public.ts",
+    "./contracts": "./src/contracts/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -13,16 +18,21 @@
   "dependencies": {
     "@rocketflare/kit-contracts": "workspace:*",
     "@rocketflare/kit-sdk": "workspace:*",
-    "@rocketflare/plugin-connectors": "workspace:*",
     "jose": "^6.2.14"
   },
   "peerDependencies": {
+    "@tanstack/react-query": "^5.105.1",
+    "drizzle-orm": "^0.45.4",
+    "react": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@rocketflare/kit-core": "workspace:*",
     "@rocketflare/kit-testkit": "workspace:*",
+    "@tanstack/react-query": "^5.105.1",
+    "@types/react": "^19.3.0",
     "drizzle-orm": "^0.45.4",
+    "react": "^19.3.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
     "zod": "^4.6.7"

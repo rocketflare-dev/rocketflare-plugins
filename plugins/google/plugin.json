@@ -3,10 +3,10 @@
   "id": "google",
   "label": "Google",
   "description": "Google Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail in chat and agents: each person signs in once with their own personal or Workspace account, and an admin chooses the products.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "package": "@rocketflare/plugin-google",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.22.0 <2",
+  "kit": ">=1.24.0 <2",
   "scaffold": {
     "files": [],
     "tests": []
@@ -19,6 +19,7 @@
     "@rocketflare/kit-sdk/integrations": [
       "defineIntegration",
       "IntegrationAccount",
+      "IntegrationDefinition",
       "McpIntegrationServer",
       "McpIntegrationTool",
       "oauth2Auth"

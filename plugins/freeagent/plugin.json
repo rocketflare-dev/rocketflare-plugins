@@ -3,17 +3,20 @@
   "id": "freeagent",
   "label": "FreeAgent",
   "description": "Connect each organisation's FreeAgent company (UK accounting) and get its books mirrored into your app, for pages, agents and analytics.",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "package": "@rocketflare/plugin-freeagent",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.24.0 <2",
   "scaffold": {
     "files": [
       "apps/web/src/plugins/freeagent/api/**",
       "apps/web/src/plugins/freeagent/ui/pages/**",
       "apps/cli/src/plugins/freeagent/**"
     ],
-    "tests": ["apps/web/src/plugins/freeagent/tests/api/routes/**"],
+    "tests": [
+      "apps/web/src/plugins/freeagent/tests/api/routes/**",
+      "apps/web/src/plugins/freeagent/tests/ui/routes/**"
+    ],
     "assembly": {
       "server": "apps/web/src/plugins/freeagent/server.ts",
       "ui": "apps/web/src/plugins/freeagent/ui.ts",
@@ -25,11 +28,27 @@
     "plugins": []
   },
   "uses": {
-    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
+    "@rocketflare/kit-sdk/ai": [
+      "defineTool",
+      "isolateName",
+      "Tool",
+      "ToolApprovalCard",
+      "toolCtx",
+      "ToolCtx"
+    ],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
     "@rocketflare/kit-sdk/auth": ["definePublic"],
-    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/db": ["rows"],
+    "@rocketflare/kit-sdk/errors": ["BadRequestError"],
     "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/integrations": [
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationEnvironment",
+      "IntegrationError",
+      "NotConnectedError",
+      "oauth2Auth"
+    ],
     "@rocketflare/kit-sdk/jobs": [
       "jobCtx",
       "JobCtx",
@@ -38,30 +57,24 @@
       "TenantCronCtx"
     ],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
-    "@rocketflare/kit-sdk/public": ["memberCan", "publicCtx", "PublicCtx"],
     "@rocketflare/kit-sdk/schema-symbols": [
-      "activityEvents",
+      "integrationConnections",
+      "integrationInstallations",
       "tenantIsolation",
       "tenantRef",
       "tenants",
-      "tenantUsers",
       "timestamps",
       "users"
     ],
-    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret", "signState", "verifyState"],
+    "@rocketflare/kit-sdk/secrets": ["sealSecret"],
     "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginConfig"],
     "@rocketflare/kit-sdk/ui-kit": [
       "api",
-      "ApiError",
-      "ConfirmModal",
       "EmptyState",
       "formatDateTime",
       "PageHeader",
       "PaginationControls",
       "SectionPanel",
-      "SectionPanelSkeleton",
-      "SettingRow",
-      "showToast",
       "SkeletonRows",
       "timeAgo",
       "usePermissions"
@@ -77,25 +90,43 @@
       "requireClient"
     ],
     "@rocketflare/kit-testkit/integration": [
+      "callMcpTool",
       "createExecutionContext",
       "createTestEnv",
       "createTestSession",
       "createTestTenant",
       "createTestUser",
       "json",
+      "jsonResponse",
       "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "paged",
+      "renderWithProviders",
       "request",
       "runCron",
       "SCHEDULED_TASKS",
       "sessionCookieHeader",
       "setupTestDatabase",
+      "stubFetch",
       "stubs",
       "TestEnv",
       "waitOnExecutionContext"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeCronCtx", "makeJobCtx", "makeToolCtx"],
+    "@rocketflare/kit-testkit/integrations": ["connectAs", "fakeVendor", "VendorRoutes"],
+    "@rocketflare/kit-testkit/unit": [
+      "buildAgentTools",
+      "makeAgentToolContext",
+      "makeCronCtx",
+      "makeJobCtx",
+      "makeRequestCtx",
+      "makeToolCtx"
+    ],
     "@rocketflare/kit-contracts/pagination": ["paginatedResponse", "paginationQuerySchema"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-contracts/registry/roles": ["buildRoleContracts"],
+    "@rocketflare/kit-testkit/fixtures/mcp": ["mcpTestEnv"],
+    "@rocketflare/kit-testkit/fixtures/roles": ["kitDefaultRoleMatrix", "withRoleMatrix"]
   },
   "dependencies": {
     "apps/web": {
@@ -127,6 +158,7 @@
   "skills": ["freeagent"],
   "schema": {
     "tables": [
+      "freeagent_books",
       "freeagent_connections",
       "freeagent_sync_state",
       "freeagent_bank_accounts",
@@ -140,8 +172,9 @@
     "rlsExcluded": []
   },
   "migrations": [
-    "freeagent_connections — one row per tenant (unique tenant_id): environment, status, sealed refresh/access tokens, company, sync claim and last outcome; RLS policy",
+    "freeagent_books — one row per tenant (unique tenant_id): the kit connection its books were read through, company, environment, sync claim and last outcome; RLS policy",
     "freeagent_sync_state — one updated_since cursor per (tenant, resource), unique; RLS policy",
-    "freeagent_bank_accounts / freeagent_bank_transactions / freeagent_explanations / freeagent_categories / freeagent_contacts / freeagent_bills / freeagent_invoices — the mirror, each unique on (tenant_id, url), money as numeric; RLS policies"
+    "freeagent_bank_accounts / freeagent_bank_transactions / freeagent_explanations / freeagent_categories / freeagent_contacts / freeagent_bills / freeagent_invoices — the mirror, each unique on (tenant_id, url), money as numeric; RLS policies; each row, and each cursor, cascades from the kit's connection by (tenant_id, connection_id)",
+    "freeagent_connections — empty since 5.0.0 (the kit holds the connection); dropped in the next major version"
   ]
 }

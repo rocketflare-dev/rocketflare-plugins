@@ -10,10 +10,18 @@
  *
  * Nothing reaches GitHub until the person picks "Log it" on the review ask; anything else they
  * type there is a change the agent redrafts from. Searches are read-only and happen whenever the
- * agent wants to check for a duplicate. The filing itself is behind `ctx.once('github:file')`, so a
- * retried step never opens the issue twice.
+ * agent wants to check for a duplicate.
+ *
+ * **What was approved is what is posted.** The review names the repository, and filing compares it
+ * with where reports go at that moment: a difference asks again and posts nothing. So does GitHub
+ * refusing or not answering, with the reason, so the conversation is never lost to it. Each attempt
+ * is behind its own `ctx.once('github:file…')`, and `services/github.ts` looks for this report on
+ * GitHub before it posts, so an attempt whose answer was lost does not file it twice.
  */
-import { choicePayloadSchema } from '@rocketflare/kit-contracts/ai/interrupts'
+import {
+  choicePayloadSchema,
+  INTERRUPT_TITLE_MAX_CHARS,
+} from '@rocketflare/kit-contracts/ai/interrupts'
 import type { AgentCtx, PluginAgent } from '@rocketflare/kit-sdk/ai'
 import { agentCtx, recordUsage } from '@rocketflare/kit-sdk/ai'
 import { users } from '@rocketflare/kit-sdk/schema-symbols'
@@ -23,6 +31,8 @@ import {
   ISSUE_REPORT_FILE_CHOICE,
   ISSUE_REPORT_MAX_ROUNDS,
   ISSUE_REPORT_QUESTION_MAX,
+  ISSUE_REPORT_REVIEW_NOTE,
+  ISSUE_REPORT_TITLE_MAX,
   ISSUE_REPORTS_AGENT_KEY,
   ISSUE_REPORTS_PROMPT_KEY,
   type IssueReportDraft,
@@ -32,14 +42,23 @@ import {
   issueReportInputSchema,
   issueReportOutputSchema,
 } from '../contracts/index'
-import { type GithubClient, type GithubIssueRef, githubFor } from '../services/github'
+import {
+  type Destination,
+  type DestinationDeps,
+  DestinationError,
+  destinationFor,
+  explainFailure,
+  sameTarget,
+  type Target,
+} from '../services/destination'
+import { type GithubClient, type GithubIssueRef, reportMarkerFor } from '../services/github'
 import { buildIssueBody, type TranscriptEntry } from '../services/issue-body'
 
 /** What happened in one round, replayed from the run's own records on every re-entry. */
 export type Step =
   | { kind: 'ask'; question: string; answer: string | null }
   | { kind: 'search'; query: string; results: GithubIssueRef[] | null; error?: string }
-  | { kind: 'missing'; issueNumber: number }
+  | { kind: 'missing'; issueNumber: number; error?: string }
   | { kind: 'review'; draft: IssueReportDraft; changes: string }
 
 export function respondSchemaFor(lastRound: boolean) {
@@ -136,7 +155,9 @@ export function buildMessages(
         messages.push({ role: 'assistant', content: `(Looking up #${step.issueNumber}.)` })
         messages.push({
           role: 'user',
-          content: `[From GitHub] Issue #${step.issueNumber} does not exist. Do not comment on it.`,
+          content: step.error
+            ? `[From GitHub] Issue #${step.issueNumber} could not be looked up (${step.error}). Do not comment on it; draft a new issue instead.`
+            : `[From GitHub] Issue #${step.issueNumber} does not exist. Do not comment on it.`,
         })
         break
       case 'review':
@@ -207,16 +228,20 @@ async function decide(
   return answer
 }
 
-async function search(github: GithubClient, query: string): Promise<Step> {
+/** Ask GitHub something, or say in plain words why it could not be asked. */
+async function ask<T>(
+  ctx: AgentCtx<IssueReportInput>,
+  destination: Destination,
+  question: (github: GithubClient, target: Target) => Promise<T>
+): Promise<{ answer: T } | { error: string }> {
   try {
-    return { kind: 'search', query, results: await github.searchIssues(query) }
+    const { github, target } = await destination.open()
+    return { answer: await question(github, target) }
   } catch (err) {
-    return {
-      kind: 'search',
-      query,
-      results: null,
-      error: err instanceof Error ? err.message : 'unknown error',
-    }
+    const error = explainFailure(err, destination.target)
+    if (error === null) throw err
+    ctx.logger.warn({ err }, 'issue-reports: GitHub could not be used')
+    return { error }
   }
 }
 
@@ -228,22 +253,79 @@ const discarded = (draft: IssueReportDraft | null): IssueReportOutput => ({
   issueUrl: null,
 })
 
+const clip = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+
+/** Leaves the whole draft room in the ask's own limit: what is approved is never cut. */
+const REVIEW_NOTE_MAX = 500
+
+/** The review ask: the draft, where it goes, and anything to know before saying yes. */
+function reviewSpec(draft: IssueReportDraft, target: Target, problem: string | null) {
+  // The public warning first, so that a long reason never pushes it out.
+  const notes = clip(
+    [
+      target.isPublic ? `${target.repo} is public: anyone on the internet can read it.` : null,
+      problem,
+    ]
+      .filter(Boolean)
+      .join(' '),
+    REVIEW_NOTE_MAX
+  )
+  const comment = draft.mode === 'comment'
+  return {
+    kind: 'choice' as const,
+    title: clip(
+      comment
+        ? `Add this to #${draft.existingIssueNumber} in ${target.repo} — ${draft.title}?`
+        : `Log this ${draft.kind} in ${target.repo} on GitHub?`,
+      INTERRUPT_TITLE_MAX_CHARS
+    ),
+    message: notes ? `${draftText(draft)}${ISSUE_REPORT_REVIEW_NOTE}${notes}` : draftText(draft),
+    options: [
+      {
+        value: ISSUE_REPORT_FILE_CHOICE,
+        label: comment
+          ? `Add it to #${draft.existingIssueNumber} in ${target.repo}`
+          : `Log it in ${target.repo}`,
+      },
+    ],
+    allowOther: true,
+  }
+}
+
+/** Neither the organisation nor the deployment names a repository. */
+const NOWHERE: Destination = {
+  target: { via: 'deployment', repo: 'your repository', repoId: null, isPublic: false },
+  open: async () => {
+    throw new DestinationError(
+      'Ideas & issues is not set up: it needs a repository your organisation chose, or both ISSUE_REPORTS_GITHUB_REPO and ISSUE_REPORTS_GITHUB_TOKEN.'
+    )
+  },
+}
+
 export async function runIssueReport(
   ctx: AgentCtx<IssueReportInput>,
-  /** Tests hand GitHub a recording `fetch`; the runtime never passes one. */
-  deps: { fetch?: typeof fetch } = {}
+  /** Tests stand in for GitHub and the chosen repository; the runtime never passes any. */
+  deps: DestinationDeps = {}
 ): Promise<IssueReportOutput> {
-  const github = await githubFor(ctx.config, ctx.tenantId, deps.fetch)
-  if (!github) {
-    throw new Error(
-      'Ideas & issues is not set up: ISSUE_REPORTS_GITHUB_REPO and ISSUE_REPORTS_GITHUB_TOKEN are both needed.'
-    )
-  }
+  /** Read afresh each time: an admin may change it while somebody is thinking. */
+  const destinationNow = async () => (await destinationFor(ctx, deps)) ?? NOWHERE
   const input = ctx.input
-  const system = await ctx.prompt({ repo: github.repo })
+  const first = await destinationNow()
+  // Say it cannot be filed before asking anything, not after. Only once: a conversation already
+  // under way is worth keeping, and its review says what is wrong.
+  const ready = await ctx.once('ready', () => ask(ctx, first, async () => null))
+  if ('error' in ready) throw new Error(ready.error)
+  const since = await ctx.once('started', async () =>
+    // An hour's grace for GitHub's clock and ours differing.
+    new Date(Date.now() - 3_600_000).toISOString()
+  )
+  const system = await ctx.prompt({ repo: first.target.repo })
   const reporterName = await reporterNameOf(ctx)
   const steps: Step[] = []
   let lastDraft: IssueReportDraft | null = null
+  /** How many times filing was tried and did not happen, over the whole conversation. */
+  let tries = 0
 
   for (let round = 0; round < ISSUE_REPORT_MAX_ROUNDS; round++) {
     await ctx.checkCancelled()
@@ -254,7 +336,12 @@ export async function runIssueReport(
 
     if (next.action === 'search' && 'query' in next && next.query) {
       const query = next.query
-      const step = await ctx.once(`search:${round}`, () => search(github, query))
+      const step = await ctx.once(`search:${round}`, async (): Promise<Step> => {
+        const found = await ask(ctx, await destinationNow(), github => github.searchIssues(query))
+        return 'error' in found
+          ? { kind: 'search', query, results: null, error: found.error }
+          : { kind: 'search', query, results: found.answer }
+      })
       const found =
         step.kind === 'search' && step.results ? `${step.results.length} found` : 'failed'
       await ctx.step(`search:${round}`, `Searched GitHub for “${query}”`, 'done', found)
@@ -283,88 +370,129 @@ export async function runIssueReport(
 
     if (!next.draft) continue
     let draft: IssueReportDraft = next.draft
-    if (draft.mode === 'comment' && draft.existingIssueNumber) {
-      const issueNumber = draft.existingIssueNumber
-      const existing = await ctx.once(`issue:${round}`, () => github.getIssue(issueNumber))
-      if (!existing) {
-        steps.push({ kind: 'missing', issueNumber })
-        continue
-      }
-      draft = { ...draft, title: existing.title }
-    }
-    lastDraft = draft
+    let problem: string | null = null
 
-    const review = await ctx.interrupt({
-      key: `review:${round}`,
-      spec: {
-        kind: 'choice',
-        title:
-          draft.mode === 'comment'
-            ? `Add this to #${draft.existingIssueNumber} — ${draft.title}?`
-            : `Log this ${draft.kind} on GitHub?`,
-        message: draftText(draft),
-        options: [
-          {
-            value: ISSUE_REPORT_FILE_CHOICE,
-            label:
-              draft.mode === 'comment'
-                ? `Add it to #${draft.existingIssueNumber}`
-                : 'Log it on GitHub',
-          },
-        ],
-        allowOther: true,
-      },
-    })
-    if (review.status !== 'resolved') return discarded(draft)
-    const choice = choicePayloadSchema.safeParse(review.payload)
-    if (!choice.success) return discarded(draft)
-    if (choice.data.value === ISSUE_REPORT_FILE_CHOICE) {
-      return await file(ctx, github, { input, steps, draft, reporterName })
+    // One pass per review of this draft: again when it could not be filed as approved.
+    for (let review = 0; ; review++) {
+      const nth = review === 0 ? `${round}` : `${round}:${review}`
+      const target = await ctx.once(`target:${nth}`, async () => {
+        const destination = await destinationNow()
+        const live = await ask(ctx, destination, async (_, now) => now)
+        return 'error' in live ? destination.target : live.answer
+      })
+      if (draft.mode === 'comment' && draft.existingIssueNumber) {
+        const issueNumber = draft.existingIssueNumber
+        const existing = await ctx.once(`issue:${nth}`, async () =>
+          // The number means another issue in another repository.
+          ask(ctx, await destinationNow(), (github, now) =>
+            sameTarget(target, now) ? github.getIssue(issueNumber) : Promise.resolve(null)
+          )
+        )
+        const found = existingIssue(existing)
+        // Approved once already and GitHub is still not answering: keep the draft, and ask again.
+        const keep = found.error !== undefined && review > 0
+        if (!found.issue && !keep) {
+          steps.push({ kind: 'missing', issueNumber, ...(found.error && { error: found.error }) })
+          break
+        }
+        if (found.issue) {
+          draft = { ...draft, title: clip(found.issue.title, ISSUE_REPORT_TITLE_MAX) }
+        }
+      }
+      lastDraft = draft
+
+      const answer = await ctx.interrupt({
+        // The deployment's keeps 4.x's key: a review parked across the upgrade is still answered,
+        // and one of a repository chosen since is asked again, naming it.
+        key: `review:${nth}${target.via === 'organisation' ? ':organisation' : ''}`,
+        spec: reviewSpec(draft, target, problem),
+      })
+      if (answer.status !== 'resolved') return discarded(draft)
+      const choice = choicePayloadSchema.safeParse(answer.payload)
+      if (!choice.success) return discarded(draft)
+      if (choice.data.value !== ISSUE_REPORT_FILE_CHOICE) {
+        steps.push({ kind: 'review', draft, changes: choice.data.value })
+        break
+      }
+      const approved = draft
+      const body = buildIssueBody({
+        draft: approved,
+        reporterName,
+        pagePath: input.pagePath,
+        transcript: transcriptOf(input, steps),
+      })
+      const outcome = await ctx.once(
+        tries === 0 ? 'github:file' : `github:file:${tries}`,
+        async () => file(ctx, await destinationNow(), { draft: approved, target, body, since })
+      )
+      if ('issueNumber' in outcome) return await filed(ctx, approved, outcome)
+      tries++
+      problem = outcome.notFiled
     }
-    steps.push({ kind: 'review', draft, changes: choice.data.value })
   }
   return discarded(lastDraft)
 }
 
+/** What a lookup recorded, in 4.x's shape too: the issue or null, with nothing around it. */
+function existingIssue(
+  recorded: { answer: GithubIssueRef | null } | { error: string } | GithubIssueRef | null
+): { issue: GithubIssueRef | null; error?: string } {
+  if (recorded === null) return { issue: null }
+  if ('error' in recorded) return { issue: null, error: recorded.error }
+  return { issue: 'answer' in recorded ? recorded.answer : recorded }
+}
+
+type Filing = { issueNumber: number; url: string } | { notFiled: string }
+
+/** Post what was approved where it was approved, or say why nothing was posted. */
 async function file(
   ctx: AgentCtx<IssueReportInput>,
-  github: GithubClient,
-  report: {
-    input: IssueReportInput
-    steps: readonly Step[]
-    draft: IssueReportDraft
-    reporterName: string
-  }
-): Promise<IssueReportOutput> {
-  const { draft } = report
-  const body = buildIssueBody({
-    draft,
-    reporterName: report.reporterName,
-    pagePath: report.input.pagePath,
-    transcript: transcriptOf(report.input, report.steps),
-  })
-  const filed = await ctx.once('github:file', async () => {
+  destination: Destination,
+  report: { draft: IssueReportDraft; target: Target; body: string; since: string }
+): Promise<Filing> {
+  const { draft, target, body } = report
+  const ref = { marker: await reportMarkerFor(ctx.runId), since: report.since }
+  const result = await ask(ctx, destination, async (github, now): Promise<Filing> => {
+    if (!sameTarget(target, now)) return { notFiled: changedWords(target, now) }
     if (draft.mode === 'comment' && draft.existingIssueNumber) {
-      const comment = await github.commentOnIssue(draft.existingIssueNumber, body)
+      const comment = await github.commentOnIssue(draft.existingIssueNumber, body, ref)
       return { issueNumber: draft.existingIssueNumber, url: comment.url }
     }
-    const issue = await github.createIssue({ title: draft.title, body })
+    const issue = await github.createIssue({ title: draft.title, body }, ref)
     return { issueNumber: issue.number, url: issue.url }
   })
+  return 'error' in result
+    ? {
+        notFiled: `This has not been logged yet. ${result.error} Trying again will not log it twice.`,
+      }
+    : result.answer
+}
+
+function changedWords(approved: Target, now: Target): string {
+  return approved.repo === now.repo && approved.via === now.via
+    ? `Nothing was logged: ${now.repo} changed since you approved this, so please check again.`
+    : `Nothing was logged: reports now go to ${now.repo}, not ${approved.repo}, so please check again.`
+}
+
+async function filed(
+  ctx: AgentCtx<IssueReportInput>,
+  draft: IssueReportDraft,
+  issue: { issueNumber: number; url: string }
+): Promise<IssueReportOutput> {
   await ctx.step(
     'github:file',
     draft.mode === 'comment'
-      ? `Commented on #${filed.issueNumber}`
-      : `Opened #${filed.issueNumber}`,
+      ? `Commented on #${issue.issueNumber}`
+      : `Opened #${issue.issueNumber}`,
     'done',
-    filed.url
+    issue.url
   )
   return {
     outcome: draft.mode === 'comment' ? 'commented' : 'created',
     kind: draft.kind,
     title: draft.title,
-    issueNumber: filed.issueNumber,
-    issueUrl: filed.url,
+    issueNumber: issue.issueNumber,
+    issueUrl: issue.url,
   }
 }
 

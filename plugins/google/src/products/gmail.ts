@@ -1,5 +1,8 @@
 import type { McpIntegrationServer } from '@rocketflare/kit-sdk/integrations'
-import { changes, reads, scope } from './product'
+import { changes, reachesPeople, reads, scope } from './product'
+
+const SENDS =
+  'Mail can contain text written to trick the assistant into sending something. Google asks you before most mail goes out, but not every time.'
 
 /**
  * Filters are left out, reading them too: one can forward or hide mail long after the chat that made
@@ -20,12 +23,10 @@ export const gmail: McpIntegrationServer = {
       'get_draft',
       'list_labels'
     ),
+    ...reachesPeople(SENDS, 'send_message', 'reply', 'forward'),
     ...changes(
       'create_draft',
       'update_draft',
-      'send_message',
-      'reply',
-      'forward',
       'label_thread',
       'unlabel_thread',
       'label_message',

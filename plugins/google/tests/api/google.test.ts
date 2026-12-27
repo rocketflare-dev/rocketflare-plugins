@@ -31,6 +31,8 @@ const scopeOf = (...keys: (keyof typeof products)[]) => keys.flatMap(k => produc
 
 const part = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const signedIn = { claims: {} as object, scopes: [] as string[] }
+/** What Google answers to a request to end a sign-in. */
+let ending: { status: number; body: object } = { status: 200, body: {} }
 
 const vendor = fakeVendor({
   hosts: googleIntegration.hosts,
@@ -45,6 +47,7 @@ const vendor = fakeVendor({
       ),
       id_token: `${part({ alg: 'RS256' })}.${part({ iss: 'https://accounts.google.com', sub: '1', ...signedIn.claims })}.x`,
     }),
+    'POST /revoke': () => Response.json(ending.body, { status: ending.status }),
     'POST /mcp/v1': (call: VendorCall) => {
       const key = Object.entries(products).find(
         ([, p]) => new URL(p.url).host === call.url.host
@@ -73,6 +76,7 @@ const vendor = fakeVendor({
 afterEach(() => {
   vi.unstubAllGlobals()
   vendor.reset()
+  ending = { status: 200, body: {} }
 })
 
 async function person(tenantId: string, role: string) {
@@ -148,6 +152,8 @@ describe('setting Google up', () => {
     const create = tools.find((t: { name: string }) => t.name === 'calendar.create_event')
     expect(list).toMatchObject({ effectiveSideEffects: 'read', approval: 'allow' })
     expect(create).toMatchObject({ effectiveSideEffects: 'write', approval: 'ask' })
+    // What an admin reads before Always allow.
+    expect(create.warning).toContain('trick the assistant')
   })
 
   it('has no organisation sign-in, and is not a member’s to change', async () => {
@@ -226,5 +232,44 @@ describe('a person signs in', () => {
       )
       expect(test.status).toBeGreaterThanOrEqual(400)
     }
+  })
+})
+
+describe('disconnecting', () => {
+  const disconnect = (cookie: Record<string, string>, id: string) =>
+    request(
+      `/api/integrations/connections/${id}/disconnect`,
+      { method: 'POST', headers: cookie },
+      { env }
+    )
+  const ended = () => vendor.calls.filter(c => c.url.pathname === '/revoke')
+
+  it('disconnecting ends the sign-in at Google, by its own token and nothing else', async () => {
+    const { member } = await organisation()
+    await connect(member, PERSONAL)
+    const [mine] = (await google(member)).myConnections
+    expect((await disconnect(member, mine.id)).status).toBe(200)
+    expect(ended().map(c => [c.url.host, c.body])).toEqual([
+      ['oauth2.googleapis.com', 'token=refresh'],
+    ])
+    expect((await google(member)).myConnections[0]).toMatchObject({
+      state: 'disconnected',
+      lastProblem: null,
+    })
+  })
+
+  it.each([
+    ['has already ended it', 400, { error: 'invalid_token' }, false],
+    ['refuses the request', 400, { error: 'invalid_request' }, true],
+    ['is not working', 503, {}, true],
+  ])('Google saying it %s never keeps it connected', async (_, status, body, told) => {
+    const { member } = await organisation()
+    await connect(member, PERSONAL)
+    const [mine] = (await google(member)).myConnections
+    ending = { status, body }
+    expect((await disconnect(member, mine.id)).status).toBe(200)
+    const [after] = (await google(member)).myConnections
+    expect(after.state).toBe('disconnected')
+    expect(after.lastProblem?.code === 'revoke_failed').toBe(told)
   })
 })

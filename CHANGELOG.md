@@ -9,6 +9,46 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## freeagent 5.0.0 — 2026-12-27
+
+FreeAgent is an integration of the kit. An admin connects it in **Settings → Integrations → FreeAgent**, where the kit holds the sealed tokens, their refresh, health and removal, and where the admin sets each of its seven tools to Always allow, Needs approval or Off. A 4.x organisation is moved by a migration and does not connect again.
+[Porting note](plugins/freeagent/docs/upgrades/5.0.0.md).
+
+## m365 6.0.0 — 2026-12-27
+
+**Each person can connect their own Microsoft account**, and the assistant works with their calendar, mail and files. It is a new integration, `microsoft`, off until an admin turns it on.
+[Porting note](plugins/m365/docs/upgrades/6.0.0.md).
+
+## web-knowledge 5.0.0 — 2026-12-27
+
+Web search is an integration of the kit. An admin sets it up in **Settings → Integrations → Web search**: the provider, how many results a search may return, one key for the organisation, and Always allow, Needs approval or Off for each of the two tools. A 4.x organisation is moved by a migration and nobody gives a key again.
+[Porting note](plugins/web-knowledge/docs/upgrades/5.0.0.md).
+
+## issue-reports 5.0.0 — 2026-12-27
+
+**An organisation can have its reports logged in its own GitHub repository, as the organisation.** Where the `github` plugin is installed and an admin has connected the organisation's account, owners and admins choose it in **Settings → Ideas & issues**. They enter a repository, GitHub is asked whether the account may open issues there, and it is used from then on. Without the `github` plugin, or without a choice, reports go to `ISSUE_REPORTS_GITHUB_REPO` with `ISSUE_REPORTS_GITHUB_TOKEN` as before.
+[Porting note](plugins/issue-reports/docs/upgrades/5.0.0.md).
+
+## google 0.4.0 — 2026-12-27
+
+The app warns before anyone sets a Google tool that reaches other people to Always allow, and disconnecting an account whose sign-in Google has already ended no longer says that it failed.
+[Porting note](plugins/google/docs/upgrades/0.4.0.md).
+
+## inbox 4.1.1 — 2026-12-27
+
+Settings → Inbox is in the Workspace group, not under Integrations: it is the organisation's own address and who may write to it, not an account somebody connects.
+[Porting note](plugins/inbox/docs/upgrades/4.1.1.md).
+
+## global-search 4.2.0 — 2026-12-27
+
+`plugin.json` states why the re-ranker keeps its own key and settings tab, so `pnpm plugin check` passes on kit 1.24, and a re-ranker's redirect is no longer followed.
+[Porting note](plugins/global-search/docs/upgrades/4.2.0.md).
+
+## github 0.1.0 — 2026-12-27
+
+New: GitHub issues, pull requests, repositories and Actions in chat and agents, each person as their own GitHub account.
+[Porting note](plugins/github/docs/upgrades/0.1.0.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.

@@ -32,7 +32,8 @@ describe.each(Object.entries(products))('%s', (key, product) => {
       if (google[key]?.[tool.name] === 'read') {
         expect(tool, tool.name).toEqual({ name: tool.name, reads: true })
       } else {
-        expect(tool, tool.name).toEqual({ name: tool.name, approval: 'ask' })
+        const { alwaysAllowWarning: _, ...rest } = tool
+        expect(rest, tool.name).toEqual({ name: tool.name, approval: 'ask' })
       }
     }
   })
@@ -43,6 +44,22 @@ describe.each(Object.entries(products))('%s', (key, product) => {
     expect(product.permissions?.length).toBeGreaterThan(0)
     expect(product.scopes?.length).toBeGreaterThan(0)
   })
+})
+
+it('warns before Always allow on what reaches other people, and on nothing else', () => {
+  const warned = Object.entries(products).flatMap(([key, p]) =>
+    p.tools.filter(t => t.alwaysAllowWarning).map(t => `${key}.${t.name}`)
+  )
+  expect(warned.sort()).toEqual([
+    'calendar.create_event',
+    'calendar.update_event',
+    'drive.add_comment_reply',
+    'drive.request_access',
+    'drive.share_file',
+    'gmail.forward',
+    'gmail.reply',
+    'gmail.send_message',
+  ])
 })
 
 it('starts with Calendar alone, and only people connect', () => {

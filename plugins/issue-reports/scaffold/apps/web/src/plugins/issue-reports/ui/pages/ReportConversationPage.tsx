@@ -33,6 +33,11 @@ function Bubble({ item }: { item: ConversationItem }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">{item.title}</p>
         <p className="text-sm font-semibold">{item.heading}</p>
         <DraftBody body={item.body} />
+        {item.note && (
+          <div role="alert" className="alert alert-warning text-sm">
+            {item.note}
+          </div>
+        )}
       </div>
     )
   }

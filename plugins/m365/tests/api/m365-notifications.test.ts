@@ -7,7 +7,7 @@
  * - connecting subscribes to `users` and `groups`, with the endpoint's URL and secret (`clientState`);
  * - the `validationToken` handshake is answered before any signature exists;
  * - a `clientState` mismatch, in any item of a batch, is the one 404 and stores nothing;
- * - a notification becomes an event of ids and a request for `connectors` to sync that collection;
+ * - a notification becomes an event of ids and a request to sync that collection;
  * - renewal extends the expiry in place; a rotated secret re-creates the subscription;
  * - disconnecting ends the subscriptions at Microsoft.
  *
@@ -200,7 +200,7 @@ const eventsOf = async (org: Org) =>
 const connectorJobs = (org: Org) =>
   stubs(env)
     .queue.messages.map(m => m.body as { type: string; payload: Record<string, unknown> })
-    .filter(j => j.type === 'connectors.sync' && j.payload.tenantId === org.tenantId)
+    .filter(j => j.type === 'm365.sync' && j.payload.tenantId === org.tenantId)
 
 const minutesLeft = (iso: string) => (Date.parse(iso) - Date.now()) / 60_000
 
@@ -289,7 +289,7 @@ describe('Graph change notifications', () => {
     ).toHaveLength(0)
   })
 
-  it('R1 turns a notification into events of ids only, and asks connectors to sync that collection now', async () => {
+  it('R1 turns a notification into events of ids only, and asks the sync to read that collection now', async () => {
     const org = await connectedOrg()
     const user = '00000000-0000-4000-8000-0000000000a1'
     const group = '00000000-0000-4000-8000-0000000000b2'

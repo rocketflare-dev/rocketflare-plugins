@@ -4,6 +4,7 @@
 import type { AgentRunWithEvents } from '@rocketflare/kit-contracts/registry/agents'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { ISSUE_REPORT_REVIEW_NOTE } from '../../src/contracts/index'
 import { DraftBody, FilingNotice } from '../../src/ui/components/ReportParts'
 import { conversationOf } from '../../src/ui/lib/conversation'
 
@@ -35,6 +36,16 @@ describe('the review step', () => {
     expect(items.find(i => i.kind === 'draft')).toMatchObject({
       heading: 'New issue (bug): Moved order keeps its old day',
       body: 'Body.',
+    })
+  })
+
+  it('keeps what to know before saying yes apart from what is posted', () => {
+    const items = conversationOf(
+      runWith(`New issue (bug): Title\n\nBody.${ISSUE_REPORT_REVIEW_NOTE}acme/app is public.`)
+    )
+    expect(items.find(i => i.kind === 'draft')).toMatchObject({
+      body: 'Body.',
+      note: 'acme/app is public.',
     })
   })
 

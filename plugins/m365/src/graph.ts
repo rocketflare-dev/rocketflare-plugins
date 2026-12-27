@@ -1,6 +1,6 @@
 /**
  * The Microsoft Graph calls, with Microsoft's failure modes mapped onto the sync engine's three
- * instructions (see `connectors`' `services/sync.ts`):
+ * instructions (see `./sync/engine.ts`):
  *
  * - **throttled** — 429, 503, 504, with `Retry-After` when Graph sends one → `RetryLaterError`. The
  *   kit's client already waits out a short `429` and fails a long one as `rate_limited`, which is
@@ -8,7 +8,7 @@
  *   sync, and Graph sheds low-priority traffic first rather than a user-facing app's.
  * - **cursor gone** — 410 Gone, or a `syncStateNotFound` / `resyncRequired` error on a delta link
  *   → `CursorExpiredError`, and the engine starts a full pass.
- * - **the app is refused** — Graph answers 401/403 to a directory read → `ConnectorAuthError`, and
+ * - **the app is refused** — Graph answers 401/403 to a directory read → `M365AuthError`, and
  *   the connection shows as needing attention. (A token endpoint that refuses the app is the kit's:
  *   it moves the connection to `needs_reconnect` or `error` itself.)
  *
@@ -20,12 +20,8 @@
  */
 import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
 import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
-import {
-  ConnectorAuthError,
-  CursorExpiredError,
-  RetryLaterError,
-} from '@rocketflare/plugin-connectors/server'
 import { createLocalJWKSet, type JSONWebKeySet, jwtVerify } from 'jose'
+import { CursorExpiredError, M365AuthError, RetryLaterError } from './sync/provider-contract'
 
 /** A `fetch`, for the consent proof's calls (the kit's hook is handed one pinned to the integration's hosts). */
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
@@ -90,7 +86,7 @@ export type GraphAccess = 'directory' | 'mailbox'
 
 /**
  * GET one Graph page. `access` decides what a 401/403 means: for the DIRECTORY it is the app's
- * permission (an admin must act → `ConnectorAuthError`); for one MAILBOX it is that mailbox
+ * permission (an admin must act → `M365AuthError`); for one MAILBOX it is that mailbox
  * (an RBAC-for-Applications scope excluding it, no Exchange licence) and must not take the whole
  * installation down, so it is an ordinary failure recorded on that one cursor.
  */
@@ -136,7 +132,7 @@ export async function graphGet<T>(
   }
   const detail = `${res.status}${code ? ` ${code}` : ''}: ${body.error?.message ?? res.statusText}`
   if ((res.status === 401 || res.status === 403) && access === 'directory') {
-    throw new ConnectorAuthError(
+    throw new M365AuthError(
       `Microsoft Graph refused the directory read (${detail}). Re-grant admin consent.`,
       'm365_permission_denied'
     )

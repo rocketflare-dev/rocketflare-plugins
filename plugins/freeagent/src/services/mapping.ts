@@ -349,7 +349,7 @@ export function mapInvoice(raw: unknown) {
 const companySchema = z.object({
   company: z
     .object({
-      url: optionalString,
+      id: z.union([z.string(), z.number()]).nullish(),
       name: z.string().nullish(),
       currency: optionalString,
     })
@@ -359,7 +359,7 @@ const companySchema = z.object({
 export function mapCompany(raw: unknown) {
   const { company } = parse(companySchema, raw, 'company')
   return {
-    companyUrl: company.url,
+    companyId: company.id == null ? null : String(company.id),
     companyName: company.name ?? null,
     companyCurrency: company.currency,
   }

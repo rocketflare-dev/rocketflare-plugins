@@ -1,0 +1,55 @@
+{
+  "pulls": {
+    "add_comment_to_pending_review": "write",
+    "add_reply_to_pull_request_comment": "write",
+    "create_pull_request": "write",
+    "list_pull_requests": "read",
+    "merge_pull_request": "write",
+    "pull_request_read": "read",
+    "pull_request_review_write": "write",
+    "search_pull_requests": "read",
+    "update_pull_request": "write",
+    "update_pull_request_branch": "write"
+  },
+  "repos": {
+    "create_branch": "write",
+    "create_or_update_file": "write",
+    "create_repository": "write",
+    "delete_file": "write",
+    "delete_repository": "write",
+    "fork_repository": "write",
+    "get_commit": "read",
+    "get_file_contents": "read",
+    "get_latest_release": "read",
+    "get_release_by_tag": "read",
+    "get_tag": "read",
+    "list_branches": "read",
+    "list_commits": "read",
+    "list_releases": "read",
+    "list_repository_collaborators": "read",
+    "list_tags": "read",
+    "push_files": "write",
+    "search_code": "read",
+    "search_commits": "read",
+    "search_repositories": "read"
+  },
+  "issues": {
+    "add_issue_comment": "write",
+    "get_label": "read",
+    "issue_read": "read",
+    "issue_write": "write",
+    "list_issue_fields": "read",
+    "list_issue_types": "read",
+    "list_issues": "read",
+    "search_issues": "read",
+    "sub_issue_write": "write",
+    "update_issue_comment": "write",
+    "update_issue_status": "write"
+  },
+  "actions": {
+    "actions_get": "read",
+    "actions_list": "read",
+    "actions_run_trigger": "write",
+    "get_job_logs": "read"
+  }
+}

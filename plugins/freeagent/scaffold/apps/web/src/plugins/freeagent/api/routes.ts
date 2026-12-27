@@ -1,5 +1,5 @@
 /**
- * `/api/freeagent` — the authenticated mount: status, connect, disconnect, sync now, and the two
+ * `/api/freeagent` — the authenticated mount: status, sync now, and the two
  * mirror lists the FreeAgent page shows (unexplained transactions, recent invoices).
  *
  * **Thin**: each handler validates, calls ONE service in `../services/requests.ts` with the request
@@ -9,10 +9,8 @@
  * reaches the services through the package's door for its scaffold
  * (`@rocketflare/plugin-freeagent/public`), never past it.
  *
- * Connecting is a browser round trip through FreeAgent: `POST /connect` answers the approve URL
- * with a SIGNED state naming this tenant and this admin, and the engine's public callback
- * (`/api/hooks/freeagent/callback`) trusts nothing but that state. Nothing here reaches FreeAgent itself except through the queued
- * sync.
+ * Connecting is the kit's (Settings → Integrations). Nothing here reaches FreeAgent itself except
+ * through the queued sync.
  */
 
 import type { RequestCtx } from '@rocketflare/kit-sdk/http'
@@ -24,24 +22,15 @@ import {
   freeagentTransactionListQuerySchema,
 } from '@rocketflare/plugin-freeagent/contracts'
 import {
-  disconnectAs,
   freeagentStatusAs,
   listInvoicesAs,
   listTransactionsAs,
   requestSyncAs,
-  startConnectAs,
 } from '@rocketflare/plugin-freeagent/public'
 
 export const freeagentRouter = createRouter()
 
 freeagentRouter.get('/status', async c => c.json(await freeagentStatusAs(requestCtx(c))))
-
-freeagentRouter.post('/connect', async c => c.json(await startConnectAs(requestCtx(c))))
-
-freeagentRouter.delete('/connection', async c => {
-  await disconnectAs(requestCtx(c))
-  return c.body(null, 204)
-})
 
 // The body is optional (the CLI and the page send none), so the service parses it, not validate().
 freeagentRouter.post('/sync', async c => {

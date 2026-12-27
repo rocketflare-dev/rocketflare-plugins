@@ -3,25 +3,13 @@
   "id": "web-knowledge",
   "label": "Web knowledge",
   "description": "Web search and page reading for your app's agents and chat, on each organisation's own search API key.",
-  "version": "4.1.0",
+  "version": "5.0.0",
   "package": "@rocketflare/plugin-web-knowledge",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.24.0 <2",
   "scaffold": {
-    "files": [
-      "apps/web/src/plugins/web-knowledge/api/**",
-      "apps/web/src/plugins/web-knowledge/ui/pages/**",
-      "apps/cli/src/plugins/web-knowledge/**"
-    ],
-    "tests": [
-      "apps/web/src/plugins/web-knowledge/tests/api/routes/**",
-      "apps/web/src/plugins/web-knowledge/tests/ui/routes/**"
-    ],
-    "assembly": {
-      "server": "apps/web/src/plugins/web-knowledge/server.ts",
-      "ui": "apps/web/src/plugins/web-knowledge/ui.ts",
-      "cli": "apps/cli/src/plugins/web-knowledge/index.ts"
-    }
+    "files": [],
+    "tests": []
   },
   "requires": {
     "surfaces": [],
@@ -29,68 +17,48 @@
   },
   "uses": {
     "@rocketflare/kit-sdk/ai": ["defineTool", "Tool", "toolCtx", "ToolCtx"],
-    "@rocketflare/kit-sdk/assembly": ["withRoutes"],
-    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
-    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/db": ["rows"],
+    "@rocketflare/kit-sdk/integrations": [
+      "apiKeyAuth",
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationError",
+      "IntegrationHealth"
+    ],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
     "@rocketflare/kit-sdk/schema-symbols": [
-      "activityEvents",
+      "integrationConnections",
+      "integrationInstallations",
       "tenantIsolation",
       "tenantRef",
       "tenants",
       "timestamps",
       "users"
     ],
-    "@rocketflare/kit-sdk/secrets": ["openSecret", "sealSecret"],
-    "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginConfig"],
-    "@rocketflare/kit-sdk/ui-kit": [
-      "api",
-      "ApiError",
-      "SectionPanel",
-      "SectionPanelSkeleton",
-      "SettingRow",
-      "SettingToggle",
-      "showToast",
-      "usePermissions"
-    ],
-    "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin", "withPages"],
-    "@rocketflare/kit-cli/plugins/api": [
-      "CliPlugin",
-      "CommandContext",
-      "formatDate",
-      "requireClient"
-    ],
+    "@rocketflare/kit-sdk/secrets": ["sealSecret"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-sdk/ui-wiring": ["UiPlugin"],
     "@rocketflare/kit-testkit/integration": [
+      "callMcpTool",
+      "createTestEnv",
       "createTestSession",
       "createTestTenant",
-      "createTestTenantWithUser",
       "createTestUser",
       "json",
-      "jsonResponse",
       "linkUserToTenant",
-      "makeSession",
-      "makeTenant",
-      "makeUser",
-      "renderWithProviders",
       "request",
-      "requestBody",
-      "rulesFor",
       "sessionCookieHeader",
       "setupTestDatabase",
-      "stubFetch"
+      "TestEnv"
     ],
-    "@rocketflare/kit-testkit/unit": ["makeAgentToolContext", "makeToolCtx"],
-    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+    "@rocketflare/kit-testkit/integrations": ["fakeVendor", "VendorRoutes"],
+    "@rocketflare/kit-testkit/unit": ["buildAgentTools", "makeAgentToolContext", "makeJobCtx"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
+    "@rocketflare/kit-contracts/registry/roles": ["buildRoleContracts"],
+    "@rocketflare/kit-testkit/fixtures/mcp": ["mcpTestEnv"],
+    "@rocketflare/kit-testkit/fixtures/roles": ["kitDefaultRoleMatrix", "withRoleMatrix"]
   },
-  "dependencies": {
-    "apps/web": {
-      "@heroicons/react": "^2.2.0",
-      "@testing-library/react": "^16.3.3",
-      "drizzle-orm": "^0.45.4",
-      "react": "^19.3.1",
-      "vitest": "^5.0.5"
-    }
-  },
+  "dependencies": {},
   "bindings": [],
   "crons": [],
   "apiPrefixes": [],
@@ -101,6 +69,7 @@
     "rlsExcluded": []
   },
   "migrations": [
-    "web_search_settings — one row per tenant (unique tenant_id): provider, sealed api_key_enc, enabled, max_results, tools; RLS policy"
-  ]
+    "web_search_settings — empty since 5.0.0 (the kit holds the provider, the key and the tool choices); dropped in the next major version"
+  ],
+  "skills": ["web-knowledge-setup"]
 }

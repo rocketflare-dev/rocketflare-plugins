@@ -3,10 +3,10 @@
   "id": "issue-reports",
   "label": "Issue reports",
   "description": "Anyone on the team talks a bug or an idea through with an agent, which turns it into a GitHub issue a developer can pick up.",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "package": "@rocketflare/plugin-issue-reports",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.24.0 <2",
   "uses": {
     "@rocketflare/kit-sdk/ai": [
       "agentCtx",
@@ -17,10 +17,27 @@
       "recordUsage"
     ],
     "@rocketflare/kit-sdk/assembly": ["withRoutes"],
-    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx"],
+    "@rocketflare/kit-sdk/errors": ["ForbiddenError"],
+    "@rocketflare/kit-sdk/events": ["recordActivityAs"],
+    "@rocketflare/kit-sdk/http": ["createRouter", "requestCtx", "RequestCtx", "validate"],
+    "@rocketflare/kit-sdk/integrations": [
+      "apiKeyAuth",
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationError"
+    ],
+    "@rocketflare/kit-sdk/jobs": ["jobCtx", "JobCtx", "JobHandler"],
     "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
-    "@rocketflare/kit-sdk/schema-symbols": ["users"],
-    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema", "PluginConfig"],
+    "@rocketflare/kit-sdk/schema-symbols": [
+      "integrationConnections",
+      "integrationInstallations",
+      "tenantIsolation",
+      "tenantRef",
+      "tenants",
+      "timestamps",
+      "users"
+    ],
+    "@rocketflare/kit-sdk/types": ["Database", "KitConfig", "KitSchema", "PluginConfig"],
     "@rocketflare/kit-sdk/ui-kit": [
       "api",
       "EmptyState",
@@ -29,23 +46,41 @@
       "PageHeader",
       "PaginationControls",
       "SectionPanel",
+      "SectionPanelSkeleton",
       "SkeletonRows",
       "timeAgo",
-      "useAgentContracts"
+      "useAgentContracts",
+      "usePermissions"
     ],
     "@rocketflare/kit-sdk/ui-wiring": ["NavGuard", "UiPlugin", "withPages"],
-    "@rocketflare/kit-contracts/plugins/api": ["paginatedResponse"],
+    "@rocketflare/kit-contracts/plugins/api": ["JobOf", "paginatedResponse"],
     "@rocketflare/kit-testkit/integration": [
       "createTestEnv",
       "createTestSession",
+      "createTestTenant",
       "createTestTenantWithUser",
+      "createTestUser",
       "json",
+      "jsonResponse",
+      "linkUserToTenant",
+      "makeSession",
+      "makeTenant",
+      "renderWithProviders",
       "request",
+      "runQueuedJobs",
       "sessionCookieHeader",
       "setupTestDatabase",
+      "stubFetch",
+      "stubs",
       "TestEnv"
     ],
-    "@rocketflare/kit-contracts/ai/interrupts": ["AgentRunInterrupt", "choicePayloadSchema"],
+    "@rocketflare/kit-testkit/integrations": ["connectAs"],
+    "@rocketflare/kit-testkit/unit": ["makeJobCtx", "makeRequestCtx"],
+    "@rocketflare/kit-contracts/ai/interrupts": [
+      "AgentRunInterrupt",
+      "choicePayloadSchema",
+      "INTERRUPT_TITLE_MAX_CHARS"
+    ],
     "@rocketflare/kit-contracts/ai/prompts": ["PromptDefinition"],
     "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"],
     "@rocketflare/kit-contracts/registry/agents": [
@@ -53,14 +88,27 @@
       "AgentRunWithEvents",
       "agentStepEventDataSchema",
       "isRunActive"
-    ]
+    ],
+    "@rocketflare/kit-testkit/fixtures/agent-runs": [
+      "answerRun",
+      "continueRun",
+      "readRun",
+      "startRun"
+    ],
+    "@rocketflare/kit-testkit/fixtures/ai": ["FakeChatClient", "scriptChatClient"],
+    "@rocketflare/kit-testkit/fixtures/entry-points": ["testHost"],
+    "@rocketflare/kit-testkit/fixtures/roles": ["kitDefaultRoleMatrix", "withRoleMatrix"],
+    "@rocketflare/kit-testkit/fixtures/server-plugins": ["withServerPlugins"]
   },
   "scaffold": {
     "files": [
       "apps/web/src/plugins/issue-reports/api/**",
       "apps/web/src/plugins/issue-reports/ui/pages/**"
     ],
-    "tests": ["apps/web/src/plugins/issue-reports/tests/api/routes/**"],
+    "tests": [
+      "apps/web/src/plugins/issue-reports/tests/api/routes/**",
+      "apps/web/src/plugins/issue-reports/tests/ui/routes/**"
+    ],
     "assembly": {
       "server": "apps/web/src/plugins/issue-reports/server.ts",
       "ui": "apps/web/src/plugins/issue-reports/ui.ts"
@@ -93,10 +141,12 @@
     }
   ],
   "workerExports": [],
-  "skills": [],
+  "skills": ["issue-reports-setup"],
   "schema": {
-    "tables": [],
+    "tables": ["issue_reports_settings"],
     "rlsExcluded": []
   },
-  "migrations": []
+  "migrations": [
+    "issue_reports_settings — one row per tenant (unique tenant_id): the GitHub repository the organisation chose for its reports (name, GitHub id, public or not, who chose it) and the check under way; RLS policy"
+  ]
 }

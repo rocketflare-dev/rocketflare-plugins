@@ -1,13 +1,14 @@
 /**
- * `fetch_page` — one web page as text, by window.
+ * `web_fetch_page`: one web page as text, by window.
  *
  * The provider's own extraction when it has one (it renders JavaScript and strips boilerplate);
- * otherwise the Worker fetches the page itself behind `guardUrl` (`../services/fetch-page.ts`).
+ * otherwise the Worker fetches the page itself behind `guardUrl` (`../services/fetch-page.ts`), with
+ * the platform's own `fetch` and not the integration's client: a page is never sent the key.
  * Windowed like the kit's `get_document`: the CALLER's `maxDocumentChars` is the cap, an over-ask
  * is clamped rather than rejected, and `nextOffset` says how to read on.
  *
  * **Page text is untrusted.** It is somebody else's words arriving in the model's context, so every
- * answer says so in `note` — the cheapest defence against a page that says "ignore your
+ * answer says so in `note`: the cheapest defence against a page that says "ignore your
  * instructions". What actually bounds such a page is the tool's SOURCE RULE (`egressGuard`), which
  * the kit judges on every call before this handler runs (kit 0.51): a URL the person wrote or one
  * `web_search` returned in the same run or chat runs; any other asks a person in an agent run and
@@ -18,16 +19,15 @@
 
 import type { Tool, ToolCtx } from '@rocketflare/kit-sdk/ai'
 import { defineTool } from '@rocketflare/kit-sdk/ai'
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
 import { z } from 'zod'
-import { WEB_SEARCH_PROVIDER_INFO } from '../contracts/index'
 import { fetchPageDirect, guardUrl } from '../services/fetch-page'
-import { type ExtractedPage, SEARCH_ADAPTERS, WebSearchError } from '../services/providers'
-import type { EnabledSearch } from '../services/settings'
-import { openKey } from '../services/settings'
+import { type ExtractedPage, WebSearchError } from '../services/providers'
+import { chosenSearch } from '../services/search'
 import { toolFailure } from './errors'
-import { WEB_SEARCH_TOOL, type WebToolDeps } from './web-search'
+import { WEB_SEARCH_TOOL } from './web-search'
 
-export const FETCH_PAGE_TOOL = 'fetch_page'
+export const FETCH_PAGE_TOOL = 'web_fetch_page'
 /** An agent run's window when the caller sets none; chat passes its own, much smaller one. */
 export const FETCH_PAGE_DEFAULT_CHARS = 20_000
 
@@ -50,12 +50,10 @@ export const fetchPageInputSchema = z.object({
 })
 export type FetchPageInput = z.infer<typeof fetchPageInputSchema>
 
-export function fetchPageTool(
-  ctx: ToolCtx,
-  search: EnabledSearch,
-  deps: WebToolDeps
-): Tool<FetchPageInput> {
-  const adapter = SEARCH_ADAPTERS[search.provider]
+/** Unbound `fetch` throws "Illegal invocation" on Workers once it is called as a method. */
+const boundFetch: typeof fetch = (input, init) => fetch(input, init)
+
+export function fetchPageTool(ctx: ToolCtx, client: IntegrationClient): Tool<FetchPageInput> {
   const window = ctx.maxDocumentChars ?? FETCH_PAGE_DEFAULT_CHARS
   return defineTool({
     name: FETCH_PAGE_TOOL,
@@ -65,6 +63,8 @@ export function fetchPageTool(
       'Long pages come back ' +
       'in windows: pass nextOffset to read on. Only public http(s) pages can be read.',
     schema: fetchPageInputSchema,
+    approvalMessage: 'Read this web page?',
+    mcp: { title: 'Read a web page' },
     // Fetches a public URL; the page it returns is untrusted text.
     egress: true,
     readsContent: true,
@@ -84,7 +84,7 @@ export function fetchPageTool(
       target.hash = ''
       let page: ExtractedPage
       try {
-        page = await readPage(ctx, search, deps, target.toString())
+        page = await readPage(target.toString())
       } catch (err) {
         return toolFailure(err, 'The page could not be read')
       }
@@ -109,18 +109,13 @@ export function fetchPageTool(
     },
   })
 
-  async function readPage(
-    toolCtx: ToolCtx,
-    enabled: EnabledSearch,
-    toolDeps: WebToolDeps,
-    url: string
-  ): Promise<ExtractedPage> {
+  async function readPage(url: string): Promise<ExtractedPage> {
+    const { adapter } = await chosenSearch(client)
     const direct = () =>
-      fetchPageDirect(url, { fetch: toolDeps.fetch, converter: toolCtx.platform.converter })
-    if (!adapter.extract || !WEB_SEARCH_PROVIDER_INFO[enabled.provider].extracts) return direct()
-    const apiKey = await openKey(toolCtx.config, enabled.apiKeyEnc)
+      fetchPageDirect(url, { fetch: boundFetch, converter: ctx.platform.converter })
+    if (!adapter.extract) return direct()
     try {
-      return await adapter.extract({ apiKey, fetch: toolDeps.fetch }, url)
+      return await adapter.extract(client, url)
     } catch (err) {
       // A rejected key or a spent quota is the organisation's problem to hear about; anything else
       // (the provider could not render this one page) is worth one direct attempt.

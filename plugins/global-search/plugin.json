@@ -3,10 +3,22 @@
   "id": "global-search",
   "label": "Global search",
   "description": "One ⌘K palette to go anywhere, run a command or find anything a person may see in your app; any plugin can add results and commands.",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "package": "@rocketflare/plugin-global-search",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
-  "kit": ">=1.0.0 <2",
+  "kit": ">=1.24.0 <2",
+  "shapeExceptions": [
+    {
+      "rule": "vendor-credential",
+      "file": "packages/plugin-global-search/src/services/settings.ts",
+      "reason": "A model setting: an admin may point the re-ranker at a server of their own. It has no account and no tool."
+    },
+    {
+      "rule": "connect-tab",
+      "file": "apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx",
+      "reason": "A model setting: an admin may point the re-ranker at a server of their own. It has no account and no tool."
+    }
+  ],
   "uses": {
     "@rocketflare/kit-sdk/access": ["AccessScope"],
     "@rocketflare/kit-sdk/ai": ["listAgents"],

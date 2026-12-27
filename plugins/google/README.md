@@ -6,7 +6,7 @@ Workspace, and an admin chooses which products people may use.
 
 There is no organisation sign-in. An admin turns Google on and picks the products without signing in to
 anything, and connects their own account like anyone else. The assistant sees only the account of the
-person asking.
+person asking. Someone who has connected none is shown Connect, before any approval.
 
 ## What it adds
 
@@ -29,13 +29,16 @@ kit's. The plugin is a declaration: `src/integration.ts`, and one file per produ
 - Google asks too, before most changes, and its question comes next, so such a change takes two answers.
 - An admin can set any tool to Always allow in Settings → Integrations, to leave only Google's question. A change
   Google does not question (a task, a draft, an event with no guests) then happens at once. Or to Off.
+- A person may choose otherwise for their own account, under My connections, except for a tool an admin turned off.
+- **Before anyone sets a tool that reaches other people to Always allow** (creating or changing an event, sending,
+  replying to or forwarding mail, sharing a file, asking for access, answering a comment), the app warns them: what
+  the assistant reads can contain text meant to trick it, and Google does not ask every time.
 - In an agent run, whoever may approve that agent's calls answers both (its `approvers`, else the organisation's
   admins), even though the Google account is the requester's.
 
 ## Install
 
-Needs a Rocketflare kit of 1.22 or later, with `integrations` in `FEATURES_ENABLED`. There are no tables, so
-there is no migration.
+Needs a Rocketflare kit of 1.24 or later. There are no tables, so there is no migration.
 
 ```bash
 pnpm plugin add google            # the plan
@@ -47,6 +50,9 @@ Then ask your coding agent to *set up Google*: the `google-setup` skill walks th
 project, and says where the two secrets go, `GOOGLE_APPS_CLIENT_ID` and `GOOGLE_APPS_CLIENT_SECRET`. They are not
 the kit's `GOOGLE_CLIENT_ID`, which is for signing in to the app. An organisation may bring its own
 Google client instead, under Configuration in Settings.
+
+An admin must also have turned on **AI tool connections** in Settings → Integrations, which starts off: while it is
+off, agents use none of these tools. Google's page in Settings says so, with the button that turns it on.
 
 ## Personal and Workspace accounts
 
@@ -67,8 +73,10 @@ not in this plugin.
 - **Mail and shared files can carry instructions aimed at the assistant.** The kit marks what Google returns as
   untrusted, and Google asks before most sends and shares, but no check is perfect. Leave Gmail and Drive off
   if people do not need them, or set sending and sharing to Needs approval.
-- **One person in two organisations** on the same deployment: disconnecting in one may end the other, which then
-  asks to be reconnected. Google may end every sign-in an account gave a project at once.
+- **Disconnecting ends everything the account allowed your Google Cloud project**: Google has no narrower way. The
+  same person's connection in another organisation of this app then asks to be reconnected, as does one in any
+  other environment or app whose client is in that project. Nobody else's account is touched. Give each environment
+  its own project.
 - **Drive changes only files the assistant created.** Google refuses a change to any other.
 - Turning a product off stops it at once. Google's own record of the permission goes the next time the person signs in.
 

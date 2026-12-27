@@ -17,10 +17,10 @@ and check what can be checked. Google renames labels: when one does not match, d
 
 ```bash
 pnpm plugin check google
-grep -E '^(APP_URL|FEATURES_ENABLED|GOOGLE_APPS_CLIENT_ID|GOOGLE_APPS_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
+grep -E '^(APP_URL|FEATURES_DISABLED|GOOGLE_APPS_CLIENT_ID|GOOGLE_APPS_CLIENT_SECRET|OAUTH_ENCRYPTION_KEY)=' apps/web/.dev.vars | sed -E 's/=.+/=<set>/'
 ```
 
-`FEATURES_ENABLED` must name `integrations`, and `OAUTH_ENCRYPTION_KEY` must be set.
+`OAUTH_ENCRYPTION_KEY` must be set, and `FEATURES_DISABLED` must not name `integrations`.
 
 ## 2. Ask two things
 
@@ -31,7 +31,8 @@ grep -E '^(APP_URL|FEATURES_ENABLED|GOOGLE_APPS_CLIENT_ID|GOOGLE_APPS_CLIENT_SEC
 
 ## 3. The Google Cloud project (the person)
 
-1. Pick or create a project at `https://console.cloud.google.com`.
+1. Pick or create a project at `https://console.cloud.google.com`, one for each environment: disconnecting in one
+   ends the same account's sign-ins in every other that shares its project.
 2. Enable the services of the products chosen, the product's and its MCP server's. In the console:
    `https://console.cloud.google.com/flows/enableapi?apiid=<ids, separated by commas>`. Or
    `gcloud services enable <ids> --project=<project>`.
@@ -70,7 +71,8 @@ Deployed: `pnpm provision secrets <env>`, which they run.
 
 ## 5. Turn it on, then connect
 
-1. An admin: Settings → Integrations → Google → Turn on, and the products. No Google sign-in is needed.
+1. An admin: Settings → Integrations → **AI tool connections** must not be Off. Then Google → Turn on, and the
+   products. No Google sign-in is needed.
 2. For a company: the Configuration tab, **Only allow accounts from**, with its domain.
 3. Each person, the admin too: My connections → Google → Connect, with their own account.
 4. **Test connection**, then ask in chat "what is on my calendar this week?".
@@ -84,8 +86,10 @@ Deployed: `pnpm provision secrets <env>`, which they run.
 | `access_denied`, or "has not completed the verification process" | External and in Testing: add them as a test user |
 | "Your organisation does not allow that account" | Only allow accounts from does not name the domain Google gives for the account |
 | Connected, then every product refuses the sign-in | **Use this client for an AI-powered agent** is not ticked. If it cannot be changed, make a new client |
+| Connected and healthy, and the assistant has no Google tools | AI tool connections is Off, the product is off, or the tool is |
 | One product does not answer | its services in step 3 are not enabled; Google takes a few minutes |
 | "Drive needs your permission" | it was turned on after they connected, or they unticked it: Reconnect |
+| "Reconnect needed" after they disconnected somewhere else | Google ended every sign-in the account gave this Google Cloud project: another organisation, or another environment in the same project |
 | Reconnect every week | External and in Testing. Publish the app, or use Internal |
 | Their company's Google blocks the app | their Workspace admin allows it in Google's admin console |
 

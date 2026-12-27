@@ -26,18 +26,18 @@ package's `README.md` (`packages/plugin-freeagent/README.md` in an app).
 
 ## Status
 
-1. `pnpm cli freeagent status` — configured?, environment, connection, company, last sync, last
+1. `pnpm cli freeagent status` — environment, connection, company, last sync, last
    error, mirrored counts.
 2. Deployed: `pnpm --filter @rocketflare/web exec wrangler tail` during a sync. Lines that matter:
-   `freeagent.sync failed` (with a `code`), `freeagent.sync: the connection needs an admin to
-   reconnect`, `freeagent: completing the connection failed` (with a `code`),
+   `freeagent.sync failed` (with a `code`), `freeagent.sync: an admin has to connect FreeAgent`,
    `freeagent.enqueueSyncs` (how many tenants the cron queued).
 
 ## Mode: explain
 
-In this order: the deployment registers one FreeAgent app; an admin of each organisation clicks
-**Connect FreeAgent** in Settings → FreeAgent and approves it in FreeAgent; FreeAgent redirects to
-`{APP_URL}/api/hooks/freeagent/callback`, which stores the tokens sealed and queues the first sync;
+In this order: the deployment registers one FreeAgent app; an admin of each organisation turns
+FreeAgent on in Settings → Integrations, clicks **Connect** and approves it in FreeAgent; FreeAgent
+redirects to `{APP_URL}/api/integrations/callback`, where the kit stores the tokens sealed and the
+plugin queues the first sync;
 every hour (`18 * * * *`) the cron queues `freeagent.sync` per connected organisation; the sync is
 incremental (`updated_since`), and the first one reaches back about 400 days for transactions;
 agents read the mirror and may propose an explanation or a bill, which a person approves.
@@ -46,10 +46,10 @@ agents read the mirror and may propose an explanation or a bill, which a person 
 
 1. Sign in at **https://dev.freeagent.com** → **My Apps** → **Create New App**.
 2. Name it after the app (e.g. "GuideMode"). **OAuth redirect URIs**: add exactly
-   `{APP_URL}/api/hooks/freeagent/callback` for every origin that will connect — e.g.
-   `http://localhost:3001/api/hooks/freeagent/callback` for local dev (the Worker's port, not
-   Vite's), `https://staging.example.com/api/hooks/freeagent/callback`,
-   `https://app.example.com/api/hooks/freeagent/callback`. The match is exact: scheme, host, port
+   `{APP_URL}/api/integrations/callback` for every origin that will connect — e.g.
+   `http://localhost:3001/api/integrations/callback` for local dev (the Worker's port, not
+   Vite's), `https://staging.example.com/api/integrations/callback`,
+   `https://app.example.com/api/integrations/callback`. The match is exact: scheme, host, port
    and path.
 3. Copy the **OAuth identifier** (client id) and **OAuth secret** (client secret). They are the
    same for sandbox and production API hosts only if FreeAgent says so — treat the sandbox
@@ -94,12 +94,15 @@ The `18 * * * *` cron is written into both tomls by `pnpm provision cloudflare <
 
 ## Mode: connect
 
-1. Signed in as an owner or admin: **Settings → FreeAgent**. The Environment badge must say what
-   you expect; if the panel says the deployment has no FreeAgent app, do **secrets** first.
-2. **Connect FreeAgent** → FreeAgent's sign-in → approve. FreeAgent sends the browser back to
-   Settings with "FreeAgent connected. The first sync has started."
-3. A **Reconnect** to a different FreeAgent company clears the old mirror first, so two companies'
-   books are never mixed.
+1. Signed in as an owner or admin: **Settings → Integrations → FreeAgent**, and turn it on. If it
+   cannot be connected because no app is set up, do **secrets** first.
+2. **Connect** → FreeAgent's sign-in → approve. FreeAgent sends the browser back to that page, which
+   names the company; the first sync starts by itself.
+3. The Tools tab holds each tool's Always allow, Needs approval or Off. The two that write start on
+   Needs approval.
+4. **Reconnect** to a different FreeAgent company, or to the other environment, replaces the copy of
+   the books at the next sync, so two companies' books are never mixed.
+5. **Disconnect** deletes the tokens and keeps the copy of the books; **Remove** deletes both.
 
 ## Mode: verify
 
@@ -114,14 +117,14 @@ The `18 * * * *` cron is written into both tomls by `pnpm provision cloudflare <
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| FreeAgent shows "redirect_uri mismatch" / invalid redirect | the callback URL is not registered exactly | add `{APP_URL}/api/hooks/freeagent/callback` (right scheme, host, port) in the app at dev.freeagent.com |
-| Callback answers 401 "Invalid or expired FreeAgent approval" | the approval took over 15 minutes, or the link was reused | click Connect again |
-| Toast "Completing the connection … failed" | wrong secret, sandbox credentials against production (or vice versa) | check the three keys match ONE registration and environment |
-| Status "needs reconnecting" | FreeAgent refused the refresh token (`invalid_grant`): the approval was revoked in FreeAgent, or the environment changed | an admin clicks Reconnect |
-| `Last error: FreeAgent rate limit reached` | 120 requests/min or 3600/hour per user | nothing; the queue retries with backoff. A big first sync may take a few runs |
+| FreeAgent shows "redirect_uri mismatch" / invalid redirect | the callback URL is not registered exactly | add `{APP_URL}/api/integrations/callback` (right scheme, host, port) in the app at dev.freeagent.com |
+| FreeAgent sends the browser back with an error about the sign-in | the approval took too long, or the link was used twice | click Connect again |
+| Signing in fails after approving | wrong secret, sandbox credentials against production (or vice versa) | check the three keys match ONE registration and environment |
+| "Needs reconnecting" | FreeAgent refused the refresh token: the approval was revoked in FreeAgent, or the app's secret changed | an admin clicks Reconnect in Settings → Integrations |
+| `Last error: FreeAgent is rate limiting us` | 120 requests/min or 3600/hour per user | nothing; the queue retries with backoff. A big first sync may take a few runs |
 | Connected but no transactions | the first sync looks back ~400 days; older history is not mirrored, or the sandbox company is empty | add transactions in FreeAgent and Sync now |
-| Settings warns the connection was made in another environment | `FREEAGENT_ENVIRONMENT` changed after connecting | Reconnect |
-| Write tools never offered | the requester is not an admin, or the organisation is not connected | by design; members get read tools only |
+| The FreeAgent page says the connection is to the other environment | `FREEAGENT_ENVIRONMENT` changed after connecting; the connection stays where it was made | Reconnect to switch |
+| Write tools never offered | the person does not hold `manage FreeAgent`, or an admin turned the tools Off | by design; members get the read tools only |
 
 Testing back-off by hand (sandbox only): FreeAgent lowers the limit to 5 requests a minute when a
 request carries `X-RateLimit-Test: true`. The plugin never sends it; use curl against the sandbox

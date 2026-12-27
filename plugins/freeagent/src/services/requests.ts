@@ -9,14 +9,10 @@
  * once there is something to sync. Every read filters by the session's tenant.
  */
 
-import { recordActivityAs } from '@rocketflare/kit-sdk/events'
 import type { RequestCtx } from '@rocketflare/kit-sdk/http'
-import { signState } from '@rocketflare/kit-sdk/secrets'
 import type { Database } from '@rocketflare/kit-sdk/types'
 import { and, count, desc, eq, type SQL } from 'drizzle-orm'
 import {
-  FREEAGENT_BOOKS_ENTITY,
-  FREEAGENT_CONNECTION_ENTITY,
   FREEAGENT_SUBJECT,
   FREEAGENT_SYNC_JOB,
   type FreeAgentInvoice,
@@ -31,69 +27,18 @@ import {
   freeagentContacts,
   freeagentInvoices,
 } from '../schema'
-import { deleteConnection, loadConnection } from './connection'
-import { appCredentials, approveUrl, freeagentConfig, redirectUri } from './env'
+import { loadConnection } from './connection'
 import { isOverdue } from './mapping'
-import { CONNECT_STATE_PURPOSE, CONNECT_STATE_TTL_SECONDS } from './oauth-callback'
 import { overdueSql } from './overdue'
 import { loadStatus } from './status'
 
-/** Is the deployment set up, is this organisation connected, and how are its books. */
+/** Is this organisation connected, and how are its books. */
 export async function freeagentStatusAs(ctx: RequestCtx) {
   ctx.guard('read', FREEAGENT_SUBJECT)
-  return loadStatus(ctx.db, ctx.config, ctx.tenantId)
-}
-
-/**
- * Start the OAuth round trip: FreeAgent's approve URL, carrying a SIGNED state naming this tenant
- * and this admin, which the public callback trusts and nothing else.
- */
-export async function startConnectAs(ctx: RequestCtx): Promise<{ approveUrl: string }> {
-  ctx.guard('manage', FREEAGENT_SUBJECT)
-  const credentials = appCredentials(ctx.config)
-  if (!credentials) {
-    ctx.unavailable(
-      'FreeAgent is not set up on this deployment (FREEAGENT_CLIENT_ID / FREEAGENT_CLIENT_SECRET)',
-      'freeagent_not_configured'
-    )
-  }
-  const state = await signState(
-    ctx.config,
-    CONNECT_STATE_PURPOSE,
-    { tenantId: ctx.tenantId, userId: ctx.userId },
-    { ttlSeconds: CONNECT_STATE_TTL_SECONDS }
-  )
-  return {
-    approveUrl: approveUrl(freeagentConfig(ctx.config).FREEAGENT_ENVIRONMENT, {
-      clientId: credentials.clientId,
-      redirectUri: redirectUri(ctx.config.APP_URL),
-      state,
-    }),
-  }
-}
-
-/** Disconnect: forget the connection and the mirrored books, and record who did it. */
-export async function disconnectAs(ctx: RequestCtx): Promise<void> {
-  ctx.guard('manage', FREEAGENT_SUBJECT)
-  const existing = await loadConnection(ctx.db, ctx.tenantId)
-  if (!existing) ctx.notFound('FreeAgent is not connected', 'freeagent_not_connected')
-  await deleteConnection(ctx.db, ctx.tenantId)
-  ctx.defer(() =>
-    recordActivityAs(
-      ctx.db,
-      {
-        tenantId: ctx.tenantId,
-        userId: ctx.userId,
-        type: 'freeagent.disconnected',
-        subjectType: FREEAGENT_SUBJECT,
-        subjectId: existing.id,
-        metadata: { companyName: existing.companyName, environment: existing.environment },
-      },
-      ctx.actor
-    )
-  )
-  ctx.nudge(FREEAGENT_CONNECTION_ENTITY)
-  ctx.nudge(FREEAGENT_BOOKS_ENTITY)
+  const status = await loadStatus(ctx.db, ctx.config, ctx.tenantId)
+  // Without the kit's integrations no call goes out, whatever the connection's own state says.
+  if (!status.connected || ctx.hasFeature('integrations')) return status
+  return { ...status, connected: false, status: 'turned_off' as const }
 }
 
 function safeJson(text: string): unknown {
@@ -115,9 +60,11 @@ export async function requestSyncAs(
 ): Promise<{ jobId: string; type: typeof FREEAGENT_SYNC_JOB }> {
   ctx.guard('manage', FREEAGENT_SUBJECT)
   const connection = await loadConnection(ctx.db, ctx.tenantId)
-  if (!connection) ctx.notFound('FreeAgent is not connected', 'freeagent_not_connected')
-  if (connection.status !== 'connected') {
+  if (connection?.status === 'needs_reconnect') {
     ctx.conflict('Reconnect to FreeAgent before syncing', 'freeagent_needs_reconnect')
+  }
+  if (connection?.status !== 'connected') {
+    ctx.notFound('FreeAgent is not connected', 'freeagent_not_connected')
   }
   const body = freeagentSyncRequestSchema.safeParse(rawBody.trim() ? safeJson(rawBody) : {})
   if (!body.success) ctx.badRequest('Invalid sync request', 'validation_error', body.error.issues)

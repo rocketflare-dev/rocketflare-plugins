@@ -13,14 +13,14 @@ can plug in its own re-ranking model.
 
 ## Install
 
-Needs a Rocketflare 1.x kit (a package plugin on `@rocketflare/kit-sdk`; 3.x is the tree plugin
+Needs a Rocketflare kit of 1.24 or later (a package plugin on `@rocketflare/kit-sdk`; 3.x is the tree plugin
 for kit 0.51 and 0.52), the kit's knowledge base (without an embeddings provider documents are
 matched by keyword only, and the palette says so), and `OAUTH_ENCRYPTION_KEY` set in the app only
 if an organisation saves a re-ranker key (without it, saving a key answers 503
 `encryption_key_missing`).
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@global-search-v4.1.1 --subdir plugins/global-search
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@global-search-v4.2.0 --subdir plugins/global-search
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-global-search-4.0.0 && pnpm db:migrate
 ```
@@ -33,7 +33,7 @@ notes: `docs/upgrades/` beside this package.
 
 | Area | What you get |
 |---|---|
-| UI | The header search box (`UiPlugin.header`, centre) and the ⌘K palette: instant **Go to** and **Commands** rows, grouped server results, keyboard navigation, recent items. `/search/all` with kind facets. **Settings → Search** for owners and admins |
+| UI | The header search box (`UiPlugin.header`, centre) and the ⌘K palette: instant **Go to** and **Commands** rows, grouped server results, keyboard navigation, recent items. `/search/all` with kind facets. **Settings → Re-ranking** for owners and admins |
 | Providers | `global-search:people` (`manage TenantMember`), `global-search:agents` (`read AgentRun`), `global-search:chats` (the reader's own; `read Conversation`), `global-search:documents` (tenant documents through `searchKnowledge`, one hit per document, deep-linked to its best passage, leaving out the sources another provider claims; `read Document`) |
 | Extension points | `extensions['global-search.providers']` (server) and `extensions['global-search.commands']` (UI), both validated with zod at runtime |
 | Ranking | Reciprocal Rank Fusion (k = 60) keyed by `href`; optional re-ranking of the top 50 by a Cohere, Voyage AI, Fireworks AI or compatible `/rerank` endpoint |

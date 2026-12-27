@@ -6,12 +6,6 @@
  */
 
 import { IntegrationError } from '@rocketflare/kit-sdk/integrations'
-import {
-  ConnectorAuthError,
-  CursorExpiredError,
-  RetryLaterError,
-  type SourceCtx,
-} from '@rocketflare/plugin-connectors/server'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ConsentError,
@@ -28,7 +22,13 @@ import {
   toDirectoryGroup,
   toDirectoryUser,
   userEmail,
-} from '../../src/provider'
+} from '../../src/sync/graph-provider'
+import {
+  CursorExpiredError,
+  M365AuthError,
+  RetryLaterError,
+  type SourceCtx,
+} from '../../src/sync/provider-contract'
 import { ENTRA_CLIENT_ID as CLIENT_ID, fakeEntra as fakeEntraFor } from '../entra-fixture'
 
 type Captured = { url: string; init: RequestInit | undefined }
@@ -63,8 +63,10 @@ function ctx(fetch: typeof globalThis.fetch): SourceCtx {
         throw new Error('no sdk')
       },
       connection: { id: 'c', ownerType: 'org', ownerUserId: null },
-      actingAs: 'system:connectors',
+      actingAs: 'system:m365',
       baseUrl: null,
+      environment: null,
+      settings: async () => ({}) as never,
     } satisfies SourceCtx['client'],
     logger: { debug() {}, info() {}, warn() {}, error() {} } as unknown as SourceCtx['logger'],
   }
@@ -161,7 +163,7 @@ describe('Graph requests', () => {
       [
         Response.json({ error: { code: 'Authorization_RequestDenied' } }, { status: 403 }),
         'directory',
-        ConnectorAuthError,
+        M365AuthError,
       ],
     ]
     for (const [res, access, kind] of cases) {
@@ -179,7 +181,7 @@ describe('Graph requests', () => {
       '/v1.0/users/x/calendarView/delta',
       'mailbox'
     ).catch(e => e)
-    expect(err).not.toBeInstanceOf(ConnectorAuthError)
+    expect(err).not.toBeInstanceOf(M365AuthError)
     expect(String(err)).toContain('ErrorAccessDenied')
   })
 })
