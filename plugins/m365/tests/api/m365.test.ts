@@ -27,7 +27,7 @@ import { connectAs, fakeVendor } from '@rocketflare/kit-testkit/integrations'
 import { eq, sql } from 'drizzle-orm'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ConsentError } from '../../src/graph'
-import { m365Integration } from '../../src/integration'
+import { consentWaits, m365Integration } from '../../src/integration'
 import { fakeEntra, fakeMicrosoft } from '../entra-fixture'
 
 /** A queued job, as the test queue records it. */
@@ -61,6 +61,7 @@ let ownerId: string
 let ownerCookie: Record<string, string>
 
 beforeAll(async () => {
+  consentWaits.ms = [0, 0]
   tenantId = (await createTestTenant(db)).id
   const owner = await createTestUser(db)
   ownerId = owner.id
@@ -119,6 +120,31 @@ describe('the consent hook, step by step', () => {
     await expect(step({ error: 'consent_required' })).rejects.toMatchObject({
       code: 'admin_consent_required',
     })
+  })
+
+  it('waits for Microsoft to catch up with an approval, and gives up on one that never comes', async () => {
+    const late = (answers: (string | Error)[]) => {
+      let asked = 0
+      const answer = m365Integration.completeConsent?.({
+        params: { admin_consent: 'True', tenant: TENANT },
+        exchange: async () => {
+          const next = answers[Math.min(asked++, answers.length - 1)] as string | Error
+          if (next instanceof Error) throw next
+          return { accessToken: next }
+        },
+        redirectUri: REDIRECT,
+        app,
+        fetch: async () => new Response('{}', { status: 500 }),
+        nonce: 'n-1',
+      } as never)
+      return { answer, asked: () => asked }
+    }
+    const partial = grantedToken(TENANT, ['User.Read.All'])
+    const caughtUp = late([new Error('AADSTS7000229'), partial, grantedToken()])
+    await expect(caughtUp.answer).resolves.toHaveProperty('continue')
+    const never = late([partial])
+    await expect(never.answer).rejects.toMatchObject({ code: 'admin_consent_required' })
+    expect(never.asked()).toBe(3)
   })
 
   it('the second step needs a code, the app’s secret and the tenant the kit carried', async () => {

@@ -83,8 +83,30 @@ function missingRoles(accessToken: string): string[] {
   return M365_REQUIRED_ROLES.filter(role => !granted.has(role))
 }
 
-/** Only a tenant that has consented to this app hands it a token, and the token says whose and what. */
+/**
+ * How long to wait before each further look at a consent. Entra answers the redirect before every
+ * token server knows of the approval, so for some seconds the app gets no token, or one that lacks
+ * permissions just granted. A test sets its own.
+ */
+export const consentWaits = { ms: [1_000, 2_000, 4_000, 8_000, 10_000] as readonly number[] }
+
+/** `consentProved`, looked at again while Entra may not have caught up. The last refusal stands. */
 async function consentTook(
+  exchange: (tenant: string) => Promise<{ accessToken: string }>,
+  tenant: string
+): Promise<void> {
+  for (const wait of consentWaits.ms) {
+    try {
+      return await consentProved(exchange, tenant)
+    } catch {
+      await new Promise(done => setTimeout(done, wait))
+    }
+  }
+  return consentProved(exchange, tenant)
+}
+
+/** Only a tenant that has consented to this app hands it a token, and the token says whose and what. */
+async function consentProved(
   exchange: (tenant: string) => Promise<{ accessToken: string }>,
   tenant: string
 ): Promise<void> {

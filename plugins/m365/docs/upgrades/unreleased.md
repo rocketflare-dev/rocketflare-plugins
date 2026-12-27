@@ -28,7 +28,8 @@ before under the `m365` id, and `connectors` has no later release.
   `Microsoft365`), the `connectors` skill (now `m365-setup`), and the old address `/settings/connections`.
   My calendar keeps `/calendar`.
 - **Fixed:** connecting the directory sync stopped at Microsoft with `AADSTS900144` (no `scope`), before an
-  administrator could approve anything.
+  administrator could approve anything. Connecting also waits, up to 25 seconds, for Microsoft to catch up
+  with an approval just given, instead of refusing it.
 - `connectors`' provider registry is gone. A provider of your own has to become a plugin with its own sync.
 - **Repaired:** the connectors 5.0.0 data migration left tokens and an organisation's own app secret unreadable
   when a kit from 1.15 on had sealed them. A fragment opens them again.

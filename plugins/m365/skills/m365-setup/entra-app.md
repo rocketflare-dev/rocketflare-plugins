@@ -110,7 +110,8 @@ plugin's tests — treat it as a customer-run configuration and verify with `Tes
 ## "The service has not given this app the permissions it needs"
 
 The directory sync says it after Microsoft's approval page went through. The registration lacks the
-**Application** permissions of step 3: the Delegated ones of the same name do not count. Add them, then
+**Application** permissions of step 3 (the Delegated ones of the same name do not count), or the groups
+claim of step 2, or whoever signed in is not a Global or Privileged Role Administrator. Put it right, then
 connect again.
 
 ## AADSTS codes
