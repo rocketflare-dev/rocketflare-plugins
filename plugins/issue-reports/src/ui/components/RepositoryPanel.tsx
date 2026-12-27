@@ -16,6 +16,13 @@ import {
   useIssueReportsRepository,
 } from '../hooks/useIssueReports'
 
+/** True when the person looking can name the first repository now, in `RepositoryPanel`. */
+export function useCanChooseRepository(): boolean {
+  const { can } = usePermissions()
+  const { data } = useIssueReportsRepository(can('manage', ISSUE_REPORTS_SUBJECT))
+  return data?.connection?.status === 'connected' && !data.chosen
+}
+
 export function RepositoryPanel() {
   const { can } = usePermissions()
   const { data } = useIssueReportsRepository(can('manage', ISSUE_REPORTS_SUBJECT))

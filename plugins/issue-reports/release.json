@@ -11,7 +11,7 @@
     "plugin-issue-reports": {
       "name": "@rocketflare/plugin-issue-reports",
       "version": "4.0.0",
-      "digest": "d8dcd0cbebb250d7899bbe787b0dcdac7ca3fd9934438e092cc9c509b7c8a723",
+      "digest": "f5bbc5f9effa0b14958af1b1b856fe876433ecdc06ad994853944ca362c75989",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -25,10 +25,10 @@
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/repository.test.ts": "cf96005fd660a53735f42ca60b4d68eae9769de7ab00ae1b3f61a97b41771fe0",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
         "scaffold/apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
-        "scaffold/apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "b05665627a1a6f00d5739fbfa63b9b0dc61fc97d3db0d460b81f010ea15ef8d2",
+        "scaffold/apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "61a0c8e8ef83df06032804d59cebe87d25c8b4f8997c8e47da5ab63ce935d3b6",
         "scaffold/apps/web/src/plugins/issue-reports/ui.ts": "8c0073a33d667b46e27f39a0e8290797a34b0c548ecf4c1dba16154456444efd",
         "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "43508908fe6bfdaa29ce417ddfeb31bcf9bbc2cdb208a72c54527e028147e779",
-        "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "d175932053d8081126e56354f4b0072c6c24930f6f120381b5f4f9756d62e56f",
+        "scaffold/apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "81681c94e94f0230710e604e84e677cfe286ecfcb6e342177107078400af94a7",
         "skills/issue-reports-setup/SKILL.md": "adf1a21be7b4424e7f9c0d479ed63eaf7cbb1266e4612d5eb21c8765d8366439",
         "src/agent/refine.ts": "705124798a16367ec42a6eb937cf232429e5aed30529dd8a2db9f5ff2774b34a",
         "src/contracts/index.ts": "bc77f3b4ebe56b2f38c4bb7354052fbcb9f3ccd2a4364fe1811ba2c37b032d06",
@@ -48,11 +48,11 @@
         "src/services/status.ts": "484ad0de184ccf1341958240564d75b3e91ff770b2013b7fa9f2d8603e689a9d",
         "src/testing.ts": "e6204fae17542af9a8d7e91225bf0c386d0ce002690dcbefad6c808bba8a0483",
         "src/ui/components/ReportParts.tsx": "3a83ea81608e378adb9c68e5a25ae35ac50e8f0168b307ee882308f0c486fb1a",
-        "src/ui/components/RepositoryPanel.tsx": "47f0b9d6e9df0a2c9d8ebe9e760c62554f806fdb7b3bb3fae0f5957aaa2744ae",
+        "src/ui/components/RepositoryPanel.tsx": "552c8cbf625afa18f43507184cded9271601a52b15db337a69e37a93a174ce11",
         "src/ui/hooks/useIssueReports.ts": "f55668ae205b5e05de938be6775df6796e643e9148fe1c12180f062cfeeb35e5",
         "src/ui/index.ts": "0b07c338b453d3a3dc30b804401d26313e0f90f3e049ff5a284792d7bbd82e4f",
         "src/ui/lib/conversation.ts": "c7a25baef6ab2814acfe2f50c6bf74509dba11f4a9cc89e1e4df2cd2e9f880ef",
-        "src/ui/public.ts": "a42814841ffa6b40f7e445b5377eb721ad1b08be011d2628dcc9d4aca52eda38",
+        "src/ui/public.ts": "f029701be6b3835365cfeed240d894e62808accbe3c45c8a26530c1233fc6508",
         "src/ui/query-keys.ts": "3cdbf98a83234e582adccf09a3a5d0b53e22bd092077e67fb444703c7fba4fca",
         "tests/api/filing.test.ts": "9edbe766070db21b305afd60837d79fb6a7537f6a4d095233c0997f25eb4fdc5",
         "tests/api/issue-reports-fixtures.ts": "11ba37b7509a5318904c0f65b8204b7468b6dfedaf1206094fbfc69ac4f4889c",
@@ -71,9 +71,9 @@
     "apps/web/src/plugins/issue-reports/tests/api/routes/repository.test.ts": "cf96005fd660a53735f42ca60b4d68eae9769de7ab00ae1b3f61a97b41771fe0",
     "apps/web/src/plugins/issue-reports/tests/api/routes/status-order.test.ts": "98dd0e15c6abd649ce49e277bfca52bd4688c18527d57e534e80ac23dabc390e",
     "apps/web/src/plugins/issue-reports/tests/api/routes/status.test.ts": "c9535248c3959fb3ab960470dfc382d343d3bda9afc26415ec348b43c7a16857",
-    "apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "b05665627a1a6f00d5739fbfa63b9b0dc61fc97d3db0d460b81f010ea15ef8d2",
+    "apps/web/src/plugins/issue-reports/tests/ui/routes/report-issue-page.test.tsx": "61a0c8e8ef83df06032804d59cebe87d25c8b4f8997c8e47da5ab63ce935d3b6",
     "apps/web/src/plugins/issue-reports/ui.ts": "8c0073a33d667b46e27f39a0e8290797a34b0c548ecf4c1dba16154456444efd",
     "apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx": "43508908fe6bfdaa29ce417ddfeb31bcf9bbc2cdb208a72c54527e028147e779",
-    "apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "d175932053d8081126e56354f4b0072c6c24930f6f120381b5f4f9756d62e56f"
+    "apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx": "81681c94e94f0230710e604e84e677cfe286ecfcb6e342177107078400af94a7"
   }
 }

@@ -73,6 +73,23 @@ describe('where reports go', () => {
     expect(panel()).toBeNull()
   })
 
+  it('before there is a repository, an admin is told to choose it and finds that first', async () => {
+    mount({ ...CONNECTED, deploymentRepo: null }, { status: { configured: false, repo: null } })
+    expect(
+      await screen.findByText(/Choose the GitHub repository reports go to, below/)
+    ).toBeVisible()
+    expect(screen.queryByText(/an administrator has to say/)).toBeNull()
+    const form = screen.getByText('What’s on your mind?')
+    const where = screen.getByText('Where reports go')
+    expect(where.compareDocumentPosition(form)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('before there is a repository, a member is told who chooses it', async () => {
+    mount(CONNECTED, { role: 'member', status: { configured: false, repo: null } })
+    expect(await screen.findByText(/an administrator has to say/)).toBeInTheDocument()
+    expect(panel()).toBeNull()
+  })
+
   it('an admin names a repository, and a bad name is refused before it is sent', async () => {
     const { asked } = mount(CONNECTED)
     const input = await screen.findByLabelText('Repository')

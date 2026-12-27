@@ -4,7 +4,8 @@
  * logged.
  *
  * `RepositoryPanel` is for whoever may choose the repository, and only where the organisation has
- * connected GitHub; anybody else sees nothing of it.
+ * connected GitHub; anybody else sees nothing of it. Until there is one it comes first, because nothing
+ * else on the page can be used.
  *
  * `?from=/some/path` (any page may link here with it) is recorded as where the person was.
  */
@@ -27,6 +28,7 @@ import {
 } from '@rocketflare/plugin-issue-reports/contracts'
 import {
   RepositoryPanel,
+  useCanChooseRepository,
   useIssueReportsStatus,
   useMyIssueReports,
   useStartIssueReport,
@@ -68,6 +70,7 @@ export default function ReportIssuePage() {
   const from = params.get('from')
   const pagePath = from?.startsWith('/') ? from.slice(0, 300) : undefined
   const configured = status.data?.configured ?? true
+  const canChoose = useCanChooseRepository()
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -86,9 +89,12 @@ export default function ReportIssuePage() {
       {!configured && (
         <div role="alert" className="alert alert-warning">
           {status.data?.problem ??
-            'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.'}
+            (canChoose
+              ? 'Ideas & issues is not set up yet. Choose the GitHub repository reports go to, below.'
+              : 'Ideas & issues is not set up yet: an administrator has to say which GitHub repository reports go to.')}
         </div>
       )}
+      {!configured && <RepositoryPanel />}
 
       <SectionPanel title="What’s on your mind?">
         <form onSubmit={submit} className="space-y-3">
@@ -153,7 +159,7 @@ export default function ReportIssuePage() {
         )}
       </SectionPanel>
 
-      <RepositoryPanel />
+      {configured && <RepositoryPanel />}
     </div>
   )
 }

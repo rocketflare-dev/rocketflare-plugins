@@ -7,7 +7,7 @@
  * never the main bundle.
  */
 export { DraftBody, FilingNotice } from './components/ReportParts'
-export { RepositoryPanel } from './components/RepositoryPanel'
+export { RepositoryPanel, useCanChooseRepository } from './components/RepositoryPanel'
 export {
   useAnswerIssueReport,
   useDiscardIssueReport,
