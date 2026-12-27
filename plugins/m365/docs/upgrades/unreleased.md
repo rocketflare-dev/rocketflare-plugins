@@ -21,7 +21,7 @@ files. It is a new integration, `microsoft`, off until an admin turns it on.
 **The `connectors` plugin is now part of this one.** The directory sync, My calendar and the CLI work as
 before under the `m365` id, and `connectors` has no later release.
 
-- The integration `m365` is titled **Microsoft 365 directory sync**. The connection stays: nobody connects
+- The integration `m365` is titled **M365 Sync**, and `microsoft` **M365 MCP**. The connection stays: nobody connects
   again.
 - Gone with `connectors`: `/api/connectors` (now `/api/m365`), `rocketflare connectors` (now
   `rocketflare m365`), the flag `connectors` (now `m365`), the permission subject `Connector` (now
@@ -60,7 +60,7 @@ Needs kit 1.24. From `connectors` 5 and `m365` 5:
   `apps/web/src/plugins/m365/`.
 - The repair leaves alone an own app secret on an installation somebody has saved since the move, or with no
   stored token beside it. If the sync then says the app was refused, enter the secret again in Settings →
-  Integrations → Microsoft 365 directory sync → Configuration.
+  Integrations → M365 Sync → Configuration.
 
 ## Verify
 

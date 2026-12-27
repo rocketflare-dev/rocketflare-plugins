@@ -30,7 +30,7 @@ export async function runM365Status(ctx: CommandContext): Promise<void> {
   })
   ctx.out.data(raw, () => {
     if (data.items.length === 0)
-      return 'Not connected. Connect Microsoft 365 directory sync in Settings → Integrations.'
+      return 'Not connected. Connect M365 Sync in Settings → Integrations.'
     return data.items
       .map(i =>
         [
@@ -71,7 +71,7 @@ export async function runM365Sync(
   if (targets.length === 0) {
     throw new CliError('Nothing is connected', {
       exitCode: EXIT_ERROR,
-      hint: 'connect Microsoft 365 directory sync in Settings → Integrations',
+      hint: 'connect M365 Sync in Settings → Integrations',
     })
   }
   const results: { connection: string; queued: number }[] = []
@@ -94,7 +94,7 @@ export async function runM365Sync(
 export const m365Cli: CliPlugin<typeof m365Shared> = {
   shared: m365Shared,
   register(program, action) {
-    const root = program.command(M365_ID).description('the Microsoft 365 directory sync (a plugin)')
+    const root = program.command(M365_ID).description('M365 Sync, the Microsoft 365 directory sync (a plugin)')
     root
       .command('status', { isDefault: true })
       .description('the connection, its counts and its sync progress')

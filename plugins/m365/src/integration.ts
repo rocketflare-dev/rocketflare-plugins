@@ -132,7 +132,7 @@ async function organisation(client: Pick<IntegrationClient, 'fetch'>) {
 export const m365Integration = defineIntegration({
   id: M365_ID,
   icon: MICROSOFT_ICON,
-  title: 'Microsoft 365 directory sync',
+  title: 'M365 Sync',
   description:
     'Sync your organisation’s people and groups from Microsoft 365, and your members’ Outlook calendars.',
   permissions: [

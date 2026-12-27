@@ -2,9 +2,9 @@
 
 Microsoft 365 as two connections, and an admin can turn on either alone:
 
-- **Microsoft 365**: each person signs in with their own account, work or personal, and the assistant
+- **M365 MCP**: each person signs in with their own account, work or personal, and the assistant
   works with their calendar, mail and files.
-- **Microsoft 365 directory sync**: an administrator approves once, and the organisation's people, groups
+- **M365 Sync**: an administrator approves once, and the organisation's people, groups
   and members' calendars are copied into the app.
 
 The organisation's connection is never lent to a person: somebody who has connected nothing is asked to

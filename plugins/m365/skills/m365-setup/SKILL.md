@@ -8,8 +8,8 @@ argument-hint: "[setup | troubleshoot <error>]"
 
 There are two connections, and either may be on alone:
 
-- **Microsoft 365**: each person signs in with their own account, for the assistant to use.
-- **Microsoft 365 directory sync**: a Microsoft administrator approves once, and people, groups and
+- **M365 MCP**: each person signs in with their own account, for the assistant to use.
+- **M365 Sync**: a Microsoft administrator approves once, and people, groups and
   members' calendars are copied every hour.
 
 One Entra app serves both. The person does the steps in Microsoft's pages and types the secrets. You say what to
@@ -68,10 +68,10 @@ Locally, both go in `apps/web/.dev.vars`, and you restart `pnpm dev`. Deployed:
 
 ## 5. Turn it on, then connect
 
-1. An admin: Settings → Integrations → **Microsoft 365** → Turn on, and the products.
-2. Each person, the admin too: My connections → Microsoft 365 → Connect, with their own account.
+1. An admin: Settings → Integrations → **M365 MCP** → Turn on, and the products.
+2. Each person, the admin too: My connections → M365 MCP → Connect, with their own account.
 3. **Test connection**, then ask in chat "what is on my calendar this week?".
-4. Directory sync: an admin connects **Microsoft 365 directory sync** and signs in twice, to approve and
+4. Directory sync: an admin connects **M365 Sync** and signs in twice, to approve and
    then to prove who approved. The first sync starts at once: `pnpm cli m365 status`.
 
 ## What to tell people

@@ -210,7 +210,7 @@ export const m365Shared = {
   },
   features: {
     [M365_FLAG]: {
-      label: 'Microsoft 365 directory sync',
+      label: 'M365 Sync',
       description:
         'Copies the organisation’s people, groups and members’ calendars from Microsoft 365. ' +
         'Off stops the sync and hides My calendar.',

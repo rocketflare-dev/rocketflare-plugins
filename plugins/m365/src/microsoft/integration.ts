@@ -36,7 +36,7 @@ const whoAmI = (client: Pick<IntegrationClient, 'fetch'>) =>
 
 export const microsoftIntegration = defineIntegration({
   id: MICROSOFT_ID,
-  title: 'Microsoft 365',
+  title: 'M365 MCP',
   description:
     'Use your own Microsoft account in chat. If Microsoft says an administrator must approve this app, ask whoever runs Microsoft at your organisation.',
   icon: MICROSOFT_ICON,
