@@ -29,6 +29,11 @@ FreeAgent is an integration of the kit (needs kit 1.24; every FreeAgent app adds
 Each person can connect their own Microsoft account, and the assistant works with their calendar, mail and files; what changes something asks first. The `connectors` plugin is now part of `m365` and has no later release: an app that has it removes it when it upgrades. Needs kit 1.24.
 [Porting note](plugins/m365/docs/upgrades/unreleased.md).
 
+## web-knowledge 5.0.0 — unreleased
+
+Web search is an integration of the kit (needs kit 1.24 and `integrations` in `FEATURES_ENABLED`). An admin picks the provider, gives one key and sets each tool to Always allow, Needs approval or Off in Settings → Integrations; the plugin's own page, routes and CLI command are gone, and `fetch_page` is now `web_fetch_page`. A data migration moves each organisation's provider, key and choices, so nobody gives a key again.
+[Porting note](plugins/web-knowledge/docs/upgrades/unreleased.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.

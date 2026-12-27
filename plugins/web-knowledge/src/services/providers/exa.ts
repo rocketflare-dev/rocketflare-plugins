@@ -1,5 +1,14 @@
-/** Exa — `POST /search` (with highlights) and `POST /contents`, `x-api-key`. https://exa.ai/docs */
-import { hit, hits, path, providerJson, type SearchAdapter, WebSearchError } from './types'
+/** Exa: `POST /search` (with highlights) and `POST /contents`. https://exa.ai/docs */
+import {
+  hit,
+  hits,
+  keyAccepted,
+  path,
+  postJson,
+  providerJson,
+  type SearchAdapter,
+  WebSearchError,
+} from './types'
 
 const BASE = 'https://api.exa.ai'
 
@@ -10,27 +19,29 @@ function snippetOf(r: Record<string, unknown>): unknown {
 }
 
 export const exa: SearchAdapter = {
-  async search(call, query, maxResults) {
-    const body = await providerJson(call, 'Exa', `${BASE}/search`, {
-      method: 'POST',
-      headers: { 'x-api-key': call.apiKey, 'content-type': 'application/json' },
-      body: JSON.stringify({
+  async search(client, query, maxResults) {
+    const body = await providerJson(
+      client,
+      'Exa',
+      `${BASE}/search`,
+      postJson({
         query,
         numResults: maxResults,
         type: 'auto',
         contents: { highlights: true },
-      }),
-    })
+      })
+    )
     return hits(path(body, 'results'), r =>
       hit({ title: r.title, url: r.url, snippet: snippetOf(r), publishedAt: r.publishedDate })
     )
   },
-  async extract(call, url) {
-    const body = await providerJson(call, 'Exa', `${BASE}/contents`, {
-      method: 'POST',
-      headers: { 'x-api-key': call.apiKey, 'content-type': 'application/json' },
-      body: JSON.stringify({ urls: [url], text: true }),
-    })
+  async extract(client, url) {
+    const body = await providerJson(
+      client,
+      'Exa',
+      `${BASE}/contents`,
+      postJson({ urls: [url], text: true })
+    )
     const first = path(body, 'results', '0')
     const content = path(first, 'text')
     if (typeof content !== 'string') {
@@ -39,4 +50,6 @@ export const exa: SearchAdapter = {
     const title = path(first, 'title')
     return { url, content, ...(typeof title === 'string' && { title }) }
   },
+  /** Its account call wants another kind of key: a search with no words. */
+  check: client => keyAccepted(client, 'Exa', `${BASE}/search`, postJson({})),
 }

@@ -1,21 +1,12 @@
 /**
- * `web_search` — ranked results from the organisation's configured provider.
- *
- * Offered only to a tenant whose settings are enabled with a key (the `tools` builder in
- * `../index.ts` decides), so the handler never has to say "not configured". The key is opened here,
- * at the moment of the call, and never leaves this function.
- *
- * Bound to the RUN: the tenant comes from `ToolCtx`, and there is no provider or key on the input
- * schema for the model to choose.
+ * `web_search`: ranked results from the provider this organisation chose. The input has no provider
+ * and no key for the model to choose; the kit's client holds the key.
  */
-
-import type { Tool, ToolCtx } from '@rocketflare/kit-sdk/ai'
+import type { Tool } from '@rocketflare/kit-sdk/ai'
 import { defineTool } from '@rocketflare/kit-sdk/ai'
+import type { IntegrationClient } from '@rocketflare/kit-sdk/integrations'
 import { z } from 'zod'
-import { WEB_SEARCH_PROVIDER_INFO } from '../contracts/index'
-import { SEARCH_ADAPTERS } from '../services/providers'
-import type { EnabledSearch } from '../services/settings'
-import { openKey } from '../services/settings'
+import { chosenSearch } from '../services/search'
 import { toolFailure } from './errors'
 
 export const WEB_SEARCH_TOOL = 'web_search'
@@ -32,45 +23,33 @@ export const webSearchInputSchema = z.object({
 })
 export type WebSearchInput = z.infer<typeof webSearchInputSchema>
 
-export interface WebToolDeps {
-  fetch: typeof fetch
-}
-
-export function webSearchTool(
-  ctx: ToolCtx,
-  search: EnabledSearch,
-  deps: WebToolDeps
-): Tool<WebSearchInput> {
-  const provider = WEB_SEARCH_PROVIDER_INFO[search.provider]
+export function webSearchTool(client: IntegrationClient): Tool<WebSearchInput> {
   return defineTool({
     name: WEB_SEARCH_TOOL,
     label: 'Searching the web',
     description:
-      `Search the public web (via ${provider.name}) for current information that is not in this ` +
-      'workspace’s knowledge base: news, recent releases, public documentation, prices. ' +
-      'Answers titles, URLs and snippets; call fetch_page on a result to read it in full. ' +
+      'Search the public web for current information that is not in this workspace’s knowledge ' +
+      'base: news, recent releases, public documentation, prices. ' +
+      'Answers titles, URLs and snippets; call web_fetch_page on a result to read it in full. ' +
       'Cite the URLs you use.',
     schema: webSearchInputSchema,
+    approvalMessage: 'Search the web?',
+    mcp: { title: 'Search the web' },
     // Sends the query to the organisation's search provider.
     egress: true,
     readsContent: true,
-    // The query goes to the provider this organisation chose and keyed, never to an address the
-    // model picks — and its results are the URLs fetch_page may read (its source rule).
+    // Never an address the model picks, and its results are the URLs web_fetch_page may read.
     egressAccepted:
-      `the query goes to ${provider.name}, the search provider this organisation configured ` +
-      'with its own API key, and to nobody else',
+      'the query goes to the search provider this organisation chose, on its own API key, ' +
+      'and to nobody else',
     async handler(input) {
-      const limit = Math.min(input.maxResults ?? search.maxResults, search.maxResults)
       try {
-        const apiKey = await openKey(ctx.config, search.apiKeyEnc)
-        const results = await SEARCH_ADAPTERS[search.provider].search(
-          { apiKey, fetch: deps.fetch },
-          input.query,
-          limit
-        )
+        const { adapter, provider, maxResults } = await chosenSearch(client)
+        const limit = Math.min(input.maxResults ?? maxResults, maxResults)
+        const results = await adapter.search(client, input.query, limit)
         return JSON.stringify({
           query: input.query,
-          provider: search.provider,
+          provider,
           results,
           ...(results.length === 0 && {
             hint: 'Nothing matched. Try fewer or broader terms once, then answer without the web.',

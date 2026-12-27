@@ -1,15 +1,22 @@
 /**
- * `web-knowledge` — the ENGINE, UI half (`./ui`). **Ships in the main bundle**, so it wires and
- * renders nothing: the settings tab and its lazy page are scaffold, attached by the scaffold's UI
- * assembly (`apps/web/src/plugins/web-knowledge/ui.ts`) with `withPages`. That file, not this one,
- * is what the UI barrel imports, and nothing here imports it back.
+ * `web-knowledge`, UI entry: nothing but the old address. 4.x had a page of its own at
+ * `/settings?tab=web-search`. The kit sends the link of a tab like this one to the page of its
+ * unit's integration, `/settings/integrations/web`, and shows no second item in the menu.
+ *
+ * The guard is the integrations pages' own, so whoever cannot open that page has no empty tab.
  */
-
 import type { UiPlugin } from '@rocketflare/kit-sdk/ui-wiring'
 import { webKnowledgeShared } from '../contracts/index'
-import { webKnowledgeQueryKeys } from './query-keys'
 
-export const webKnowledgeUiEngine = {
+export const webKnowledgeUi = {
   shared: webKnowledgeShared,
-  queryKeys: webKnowledgeQueryKeys,
-} satisfies Omit<UiPlugin<typeof webKnowledgeShared>, 'routes'>
+  routes: [],
+  settingsTabs: () => [
+    {
+      id: 'web-search',
+      label: 'Web search',
+      content: null,
+      guard: [{ feature: 'integrations' }, { action: 'manage', subject: 'Integration' }],
+    },
+  ],
+} satisfies UiPlugin<typeof webKnowledgeShared>
