@@ -14,6 +14,11 @@ shipped at one version under a plain `X.Y.Z` tag; those sections below cover eve
 The app warns before a Google tool that reaches other people is set to Always allow (needs kit 1.24), and disconnecting an account whose sign-in Google has already ended no longer says that it failed. The README and the setup skill say what disconnecting ends at Google, and that AI tool connections must be on.
 [Porting note](plugins/google/docs/upgrades/unreleased.md).
 
+## inbox 4.1.1 — unreleased
+
+Settings → Inbox is in the Workspace group, not under Integrations: it is the organisation's own address, not an account somebody connects.
+[Porting note](plugins/inbox/docs/upgrades/unreleased.md).
+
 ## issue-reports 5.0.0 — unreleased
 
 An organisation that has connected GitHub can choose its own repository for Ideas & issues, and its reports are logged there as the organisation (needs kit 1.24 and one new table; the `github` plugin is optional). Without a choice, reports go to the deployment's repository as before. The review names the repository, a report GitHub refuses can be tried again, and one whose answer was lost is not logged twice.

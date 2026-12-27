@@ -11,13 +11,13 @@
     "plugin-inbox": {
       "name": "@rocketflare/plugin-inbox",
       "version": "4.1.0",
-      "digest": "a7cd3680030a35b9ff6146301097152fbe4e22dca1419b0ac70b06fe2772644f",
+      "digest": "6739c0f02c8ddba9c71cfc3ca429f90d2470b6afe9a65f8505954feb2829bda2",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "531ad17c4d3c2b46855b6832a8f5cdf743b6eff585dcddca845272adefa9e94a",
+        "README.md": "34604be716d7ff29ecbe56de8bae3a636ce35c6505ac8fd8dea5331415cda34c",
         "package.json": "15160e174903ee0e07d9cb1c460dd76e21437d0631ccf56c641f7bcd4681b7ba",
         "plugin.json": "06174b598df836441c0f4a110df269f54d2befc6bdc0bd753ae6b54123eeac71",
         "scaffold/apps/cli/src/plugins/inbox/index.ts": "4fe0d223954d9dd856bb0f13e17580c73db158e11fddc0755d758dd843ce5452",
@@ -27,7 +27,7 @@
         "scaffold/apps/web/src/plugins/inbox/tests/api/routes/inbox-order.test.ts": "518187f3d81196ca60d87d14803f3253d5722dbb1b1f11ecdc1a2e924ec35ad3",
         "scaffold/apps/web/src/plugins/inbox/tests/api/routes/inbox.test.ts": "c782c963c4770838fbd76ffb8ee7d77714f124dd9fb7c3c8b30519eb22fa42ce",
         "scaffold/apps/web/src/plugins/inbox/tests/api/routes/sender-trust.test.ts": "71f0d06dd3e7f9297add8cdb24ccab2986ca7cc64c07d9171adfebc622b32d5b",
-        "scaffold/apps/web/src/plugins/inbox/ui.ts": "2d158c465495ed2aba34acb96c58f415ce1980269a94cc28dd60468dd3add2c4",
+        "scaffold/apps/web/src/plugins/inbox/ui.ts": "5ea541f65340f9028d4e19eb34592a38886cef83e11c5bdb4ed42c79972060ca",
         "scaffold/apps/web/src/plugins/inbox/ui/pages/InboxPage.tsx": "d47e5641dabd7bca6325e347b54636750dceeac092d2a0dad7a548cd388e5738",
         "scaffold/apps/web/src/plugins/inbox/ui/pages/InboxSettings.tsx": "8435ca67a414a4b96b5475784252c36c7116c1791ccd88cd65bb4a5b88a50cfa",
         "skills/inbox/SKILL.md": "6d6bf6dbb439fc3823fcfec43362d6dbda17656f0678d83a48f715ce31d78430",
@@ -54,6 +54,7 @@
         "src/ui/query-keys.ts": "6983dea428d31b93b67f5c6851ae456a4e11795d2946b971e2d978712b0a43a4",
         "tests/api/forget.test.ts": "de176ae2b62b7388624a463983aacddd9c1d22fe69d2a22e752580733af23f02",
         "tests/config/rules.test.ts": "82c977989d662c2c2130deca3ee721c35db1f440089a6571a5d530570691d18c",
+        "tests/config/settings-group.test.ts": "2c1ff07db47e444f6792648e003e168094cc20ea0b2e9c9f7067abc0131c4076",
         "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
       }
     }
@@ -66,7 +67,7 @@
     "apps/web/src/plugins/inbox/tests/api/routes/inbox-order.test.ts": "518187f3d81196ca60d87d14803f3253d5722dbb1b1f11ecdc1a2e924ec35ad3",
     "apps/web/src/plugins/inbox/tests/api/routes/inbox.test.ts": "c782c963c4770838fbd76ffb8ee7d77714f124dd9fb7c3c8b30519eb22fa42ce",
     "apps/web/src/plugins/inbox/tests/api/routes/sender-trust.test.ts": "71f0d06dd3e7f9297add8cdb24ccab2986ca7cc64c07d9171adfebc622b32d5b",
-    "apps/web/src/plugins/inbox/ui.ts": "2d158c465495ed2aba34acb96c58f415ce1980269a94cc28dd60468dd3add2c4",
+    "apps/web/src/plugins/inbox/ui.ts": "5ea541f65340f9028d4e19eb34592a38886cef83e11c5bdb4ed42c79972060ca",
     "apps/web/src/plugins/inbox/ui/pages/InboxPage.tsx": "d47e5641dabd7bca6325e347b54636750dceeac092d2a0dad7a548cd388e5738",
     "apps/web/src/plugins/inbox/ui/pages/InboxSettings.tsx": "8435ca67a414a4b96b5475784252c36c7116c1791ccd88cd65bb4a5b88a50cfa"
   }

@@ -13,7 +13,7 @@ parsed messages through the `inbox:consumers` extension.
 | Area | What you get |
 |---|---|
 | Email | A catch-all `emailHandlers` entry. Unknown addresses, senders that aren't allowed and failed authentication are bounced with a reason the forwarding mailbox shows |
-| UI | **Inbox**: messages, sender and forwarder, authentication verdicts, text body, attachments, raw/HTML downloads, reprocess and delete. **Settings → Inbox**: address, allow-list, require authentication, on/off |
+| UI | **Inbox**: messages, sender and forwarder, authentication verdicts, text body, attachments, raw/HTML downloads, reprocess and delete. **Settings → Inbox**, in the Workspace group: address, allow-list, require authentication, on/off |
 | Forward as attachment | Each `message/rfc822` part of a message (Gmail's "Forward as attachment", with or without a disposition) becomes a **message of its own**, linked to the forward it came in: its own sender, subject, date and attachments, the forward's authentication verdict, and who forwarded it. An embedded email already received is linked, not stored again. Nesting stops at 3 levels, 50 emails per message and 50 in total per delivery |
 | Forwarding | Gmail and Proton forwarding confirmations are let through ahead of the allow-list during a 24-hour setup window (opened when the address is set, or from Settings), must authenticate as the provider, and show their **code and link** (on the provider's host only) at the top of the message |
 | Knowledge | Each parsed message (headers + text) and its PDF/Office/HTML/text attachments are indexed into the kit's knowledge base (`inbox:message`, `inbox:attachment`), so chat can search your mail. Upserted on reprocess, removed on delete, switchable in Settings |

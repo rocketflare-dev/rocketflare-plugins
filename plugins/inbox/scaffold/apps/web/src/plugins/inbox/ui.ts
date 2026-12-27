@@ -36,6 +36,9 @@ export const inboxSettingsTabs = ({
         {
           id: 'inbox',
           label: 'Inbox',
+          // The organisation's own address and who may write to it: no account anybody connects, so not
+          // under Integrations, where a tab with no group goes.
+          group: 'Workspace',
           icon: createElement(EnvelopeIcon, { className: 'w-4 h-4' }),
           content: createElement(Suspense, { fallback: null }, createElement(InboxSettingsPage)),
         },
