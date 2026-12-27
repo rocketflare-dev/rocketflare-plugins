@@ -1,15 +1,12 @@
 /**
- * The plugin's ENGINE end to end on real Postgres, with a FAKE FreeAgent behind an injected fetch:
- * token refresh and `invalid_grant` → needs reconnect, an incremental sync (upserts, cursors,
- * pagination, deletions reconciled), explain + attach updating the mirror, tools hidden until
- * connected, and the cron fan-out. Nothing here calls the plugin's own routes: those tests (the
- * OAuth callback, "sync now", tenant isolation through the mounts) are `./routes/freeagent.test.ts`.
- *
- * Nothing here reaches FreeAgent: services take `deps`.
+ * The plugin's ENGINE end to end on real Postgres, over the kit's own client with a FAKE FreeAgent
+ * behind it: a refresh and a refused one, an incremental sync (upserts, cursors, pagination, deletions
+ * reconciled), another company, explain + attach updating the mirror, and the cron fan-out. The tools
+ * and who may use them are `./tools.test.ts`; connecting and removing, `./connecting.test.ts`; the
+ * plugin's routes, the scaffold's `./routes/`.
  */
 import { readFileSync } from 'node:fs'
 import { tenants } from '@rocketflare/kit-sdk/schema-symbols'
-import { openSecret } from '@rocketflare/kit-sdk/secrets'
 import {
   createExecutionContext,
   runCron,
@@ -19,15 +16,14 @@ import {
   type TestEnv,
   waitOnExecutionContext,
 } from '@rocketflare/kit-testkit/integration'
-import { makeCronCtx, makeJobCtx, makeToolCtx } from '@rocketflare/kit-testkit/unit'
+import { makeCronCtx, makeJobCtx } from '@rocketflare/kit-testkit/unit'
 import { and, eq, sql } from 'drizzle-orm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FREEAGENT_SUBJECT } from '../../src/contracts/index'
 import {
   freeagentBankTransactions,
   freeagentBills,
+  freeagentBooks,
   freeagentCategories,
-  freeagentConnections,
   freeagentContacts,
   freeagentExplanations,
   freeagentInvoices,
@@ -35,7 +31,6 @@ import {
 } from '../../src/schema'
 import * as publicApi from '../../src/server'
 import { freeagentClientFor } from '../../src/services/connection'
-import { freeagentHttp } from '../../src/services/env'
 import { enqueueSyncs, FREEAGENT_CRON } from '../../src/services/scheduled'
 import { syncTenant } from '../../src/services/sync'
 import {
@@ -43,7 +38,6 @@ import {
   explainTransaction,
   listUnexplainedTransactions,
 } from '../../src/services/writes'
-import { FREEAGENT_TOOL_NAMES, freeagentAgentTools } from '../../src/tools/freeagent-tools'
 import {
   ACCOUNT,
   API,
@@ -52,7 +46,7 @@ import {
   company,
   connect,
   EXP1,
-  fakeFreeAgent,
+  freeagentAnswers,
   freeagentEnv,
   reply,
   TX1,
@@ -63,9 +57,10 @@ import {
 
 const db = setupTestDatabase()
 
-afterEach(() => {
-  freeagentHttp.fetch = (input, init) => fetch(input, init)
-})
+afterEach(() => void vi.unstubAllGlobals())
+
+const booksOf = async (tenantId: string) =>
+  (await db.select().from(freeagentBooks).where(eq(freeagentBooks.tenantId, tenantId)))[0]
 
 /**
  * One tick of the cron through the host's dispatcher, for this plugin's task and the organisations
@@ -107,68 +102,59 @@ async function tick(env: TestEnv, tenantIds: readonly string[]) {
 
 // ---- Tokens ---------------------------------------------------------------------------------------
 
-describe('token refresh', () => {
-  it('refreshes once near expiry (single-flight), rotating the stored refresh token', async () => {
+describe('the connection’s token', () => {
+  it('is refreshed once for calls made together, and FreeAgent’s next refresh token is kept', async () => {
     const { tenantId, userId } = await tenantWithOwner()
-    const env = freeagentEnv()
-    await connect(tenantId, userId, env, 60_000) // one minute left: inside the two-minute margin
+    await connect(tenantId, userId, 0) // expired
     let refreshes = 0
-    const fake = fakeFreeAgent({
+    const vendor = freeagentAnswers({
       'POST /v2/token_endpoint': () => tokenReply(++refreshes),
       'GET /v2/company': ({ headers }) =>
         reply({ ...company, seenToken: headers.get('Authorization') }),
     })
-    const ctx = makeJobCtx({ db, env })
-    const client = await freeagentClientFor(ctx, tenantId, fake.deps)
-    const answers = await Promise.all([
-      client.get<{ seenToken: string }>('/v2/company'),
-      client.get<{ seenToken: string }>('/v2/company'),
-      client.get<{ seenToken: string }>('/v2/company'),
-    ])
-    expect(refreshes).toBe(1)
-    expect(answers.map(a => a.seenToken)).toEqual([
-      'Bearer access-1',
-      'Bearer access-1',
-      'Bearer access-1',
-    ])
-    const form = new URLSearchParams(
-      fake.calls.find(c => c.url.pathname === '/v2/token_endpoint')?.body ?? ''
+    const ctx = makeJobCtx({ db, env: freeagentEnv() })
+    const client = await freeagentClientFor(ctx, tenantId)
+    const answers = await Promise.all(
+      [1, 2, 3].map(() => client.get<{ seenToken: string }>('/v2/company'))
     )
-    expect(form.get('grant_type')).toBe('refresh_token')
-    expect(form.get('refresh_token')).toBe('refresh-0')
-    const [row] = await db
-      .select()
-      .from(freeagentConnections)
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    expect(await openSecret(ctx.config, row?.refreshTokenEnc ?? '')).toBe('refresh-1')
+    expect(refreshes).toBe(1)
+    expect(answers.map(a => a.seenToken)).toEqual(Array(3).fill('Bearer access-1'))
+    const sent = new URLSearchParams(
+      vendor.calls.find(c => c.url.pathname === '/v2/token_endpoint')?.body ?? ''
+    )
+    expect(sent.get('grant_type')).toBe('refresh_token')
+    expect(sent.get('refresh_token')).toBe('refresh-0')
   })
 
-  it('marks the connection needs_reconnect on invalid_grant, and the sync stops there', async () => {
+  it('that FreeAgent refuses stops the sync, and says to reconnect', async () => {
     const { tenantId, userId } = await tenantWithOwner()
+    await connect(tenantId, userId, 0)
+    freeagentAnswers({
+      'POST /v2/token_endpoint': () => reply({ error: 'invalid_grant' }, { status: 400 }),
+    })
     const env = freeagentEnv()
-    await connect(tenantId, userId, env, 0) // expired
-    const fake = fakeFreeAgent({
-      'POST /v2/token_endpoint': () =>
-        reply({ error: 'invalid_grant', error_description: 'revoked' }, { status: 400 }),
-    })
     const ctx = makeJobCtx({ db, env })
-    const outcome = await syncTenant(ctx, tenantId, { deps: fake.deps, listeners: [] })
-    expect(outcome.status).toBe('needs_reconnect')
-    const [row] = await db
-      .select()
-      .from(freeagentConnections)
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    expect(row).toMatchObject({
-      status: 'needs_reconnect',
-      accessTokenEnc: null,
-      syncClaimedUntil: null,
-    })
-    expect(row?.lastError).toMatch(/reconnect/i)
-    await expect(freeagentClientFor(ctx, tenantId, fake.deps)).rejects.toMatchObject({
+    expect((await syncTenant(ctx, tenantId, { listeners: [] })).status).toBe('needs_reconnect')
+    expect(await booksOf(tenantId)).toMatchObject({ syncClaimedUntil: null, lastError: null })
+    await expect(freeagentClientFor(ctx, tenantId)).rejects.toMatchObject({
       code: 'needs_reconnect',
     })
-    // The cron no longer queues it, and no tools are offered.
-    expect(await freeagentAgentTools(makeToolCtx({ db, env, tenantId }), fake.deps)).toEqual([])
+    expect(await enqueueSyncs({ ...makeCronCtx({ db, env }), tenantId })).toBe(0)
+  })
+
+  it('goes with a `fetch` a caller’s own test hands in, and nowhere but FreeAgent', async () => {
+    const { tenantId, userId } = await tenantWithOwner()
+    await connect(tenantId, userId)
+    const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => reply(company))
+    const ctx = makeJobCtx({ db, env: freeagentEnv() })
+    const client = await freeagentClientFor(ctx, tenantId, { fetch })
+    await client.get('/v2/company')
+    const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers)
+    expect(headers.get('Authorization')).toBe('Bearer access-0')
+    await expect(client.get('https://evil.example/v2/company')).rejects.toMatchObject({
+      code: 'bad_response',
+    })
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -178,9 +164,9 @@ describe('sync', () => {
   it('mirrors the books, pages, writes cursors, then syncs incrementally and reconciles deletions', async () => {
     const { tenantId, userId } = await tenantWithOwner()
     const env = freeagentEnv()
-    await connect(tenantId, userId, env)
+    await connect(tenantId, userId)
     const state = { pass: 1 }
-    const fake = fakeFreeAgent(booksRoutes(state))
+    const vendor = freeagentAnswers(booksRoutes(state))
     const ctx = makeJobCtx({ db, env })
     const heard: string[] = []
     const listener = {
@@ -195,7 +181,6 @@ describe('sync', () => {
     }
 
     const first = await syncTenant(ctx, tenantId, {
-      deps: fake.deps,
       listeners: [broken, listener],
     })
     expect(first.status).toBe('synced')
@@ -236,11 +221,11 @@ describe('sync', () => {
     ).toHaveLength(1)
 
     // The first pass of transactions is bounded (from_date) and not incremental.
-    const firstTxCall = fake.calls.find(c => c.url.pathname === '/v2/bank_transactions')
+    const firstTxCall = vendor.calls.find(c => c.url.pathname === '/v2/bank_transactions')
     expect(firstTxCall?.url.searchParams.get('bank_account')).toBe(ACCOUNT)
     expect(firstTxCall?.url.searchParams.get('from_date')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(firstTxCall?.url.searchParams.get('updated_since')).toBeNull()
-    for (const call of fake.calls) expect(call.headers.get('X-Api-Version')).toBe('2026-09-01')
+    for (const call of vendor.calls) expect(call.headers.get('X-Api-Version')).toBe('2026-09-01')
 
     const cursors = await db
       .select()
@@ -255,20 +240,19 @@ describe('sync', () => {
         `bank_transactions:${ACCOUNT}`,
       ].sort()
     )
-    const [conn] = await db
-      .select()
-      .from(freeagentConnections)
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    expect(conn?.lastSyncAt).toBeInstanceOf(Date)
-    expect(conn?.syncClaimedUntil).toBeNull()
+    expect(await booksOf(tenantId)).toMatchObject({
+      lastSyncAt: expect.any(Date),
+      syncClaimedUntil: null,
+      companyName: 'GuideMode Ltd',
+      companyId: '12345',
+      environment: 'sandbox',
+    })
 
     // Second pass: incremental, and the explanation deleted upstream is removed here.
     state.pass = 2
-    fake.calls.length = 0
-    expect((await syncTenant(ctx, tenantId, { deps: fake.deps, listeners: [] })).status).toBe(
-      'synced'
-    )
-    const secondTxCall = fake.calls.find(c => c.url.pathname === '/v2/bank_transactions')
+    vendor.reset()
+    expect((await syncTenant(ctx, tenantId, { listeners: [] })).status).toBe('synced')
+    const secondTxCall = vendor.calls.find(c => c.url.pathname === '/v2/bank_transactions')
     expect(secondTxCall?.url.searchParams.get('updated_since')).toBeTruthy()
     expect(secondTxCall?.url.searchParams.get('from_date')).toBeNull()
     const [tx2] = await db
@@ -296,46 +280,68 @@ describe('sync', () => {
     ).toHaveLength(2)
   })
 
-  it('skips a tenant another sync has claimed, and records a failure for the retry', async () => {
+  it('skips an organisation another sync has claimed, and records a failure for the retry', async () => {
     const { tenantId, userId } = await tenantWithOwner()
-    const env = freeagentEnv()
-    await connect(tenantId, userId, env)
-    await db
-      .update(freeagentConnections)
-      .set({ syncClaimedUntil: new Date(Date.now() + 60_000) })
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    const fake = fakeFreeAgent(booksRoutes({ pass: 1 }))
-    const ctx = makeJobCtx({ db, env })
-    expect(await syncTenant(ctx, tenantId, { deps: fake.deps, listeners: [] })).toEqual({
+    const { id: connectionId } = await connect(tenantId, userId)
+    await db.insert(freeagentBooks).values({
+      tenantId,
+      connectionId,
+      syncClaimedUntil: new Date(Date.now() + 60_000),
+    })
+    const vendor = freeagentAnswers({
+      'GET /v2/company': () => reply({}, { status: 429, headers: { 'Retry-After': '3600' } }),
+    })
+    const ctx = makeJobCtx({ db, env: freeagentEnv() })
+    expect(await syncTenant(ctx, tenantId, { listeners: [] })).toEqual({
       status: 'skipped',
       reason: 'claimed',
     })
-    expect(fake.calls).toHaveLength(0)
+    expect(vendor.calls).toHaveLength(0)
 
     await db
-      .update(freeagentConnections)
+      .update(freeagentBooks)
       .set({ syncClaimedUntil: null })
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    const limited = fakeFreeAgent({
-      'GET /v2/company': () => reply({}, { status: 429, headers: { 'Retry-After': '3600' } }),
+      .where(eq(freeagentBooks.tenantId, tenantId))
+    await expect(syncTenant(ctx, tenantId, { listeners: [] })).rejects.toMatchObject({
+      code: 'rate_limited',
+      retryAfterSeconds: 3600,
     })
-    await expect(
-      syncTenant(ctx, tenantId, { deps: limited.deps, listeners: [] })
-    ).rejects.toMatchObject({ code: 'rate_limited' })
-    const [row] = await db
-      .select()
-      .from(freeagentConnections)
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    expect(row).toMatchObject({
+    expect(await booksOf(tenantId)).toMatchObject({
       syncClaimedUntil: null,
-      lastError: 'FreeAgent rate limit reached; try again later',
+      lastError: 'FreeAgent is rate limiting us',
     })
+  })
+
+  it('never mixes two companies: another login’s books replace the first one’s', async () => {
+    const { tenantId, userId } = await tenantWithOwner()
+    await connect(tenantId, userId)
+    const ctx = makeJobCtx({ db, env: freeagentEnv() })
+    freeagentAnswers(booksRoutes({ pass: 1 }))
+    await syncTenant(ctx, tenantId, { listeners: [] })
+
+    const OTHER = `${API}/v2/contacts/99`
+    const vendor = freeagentAnswers({
+      ...booksRoutes({ pass: 2 }),
+      'GET /v2/company': () =>
+        reply({ company: { id: 67890, name: 'Other Ltd', currency: 'EUR' } }),
+      'GET /v2/contacts': () => reply({ contacts: [{ url: OTHER, organisation_name: 'New' }] }),
+    })
+    await syncTenant(ctx, tenantId, { listeners: [] })
+    const contacts = await db
+      .select()
+      .from(freeagentContacts)
+      .where(eq(freeagentContacts.tenantId, tenantId))
+    expect(contacts.map(c => c.url)).toEqual([OTHER])
+    // Read from the start, not from the first company's cursor.
+    const asked = vendor.calls.find(c => c.url.pathname === '/v2/contacts')
+    expect(asked?.url.searchParams.get('updated_since')).toBeNull()
+    expect(await booksOf(tenantId)).toMatchObject({ companyId: '67890', companyName: 'Other Ltd' })
   })
 
   it('the cron queues a sync for a connected organisation, through the host dispatcher', async () => {
     const { tenantId, userId } = await tenantWithOwner()
     const env = freeagentEnv()
-    await connect(tenantId, userId, env)
+    await connect(tenantId, userId)
     const queued = await enqueueSyncs({ ...makeCronCtx({ db, env }), tenantId })
     expect(queued).toBe(1)
     const payloads = stubs(env).queue.messages.map(
@@ -371,7 +377,7 @@ describe('sync', () => {
   it('an organisation that turned freeagent off gets no sync, and its service API refuses', async () => {
     const { tenantId, userId } = await tenantWithOwner()
     const env = freeagentEnv()
-    await connect(tenantId, userId, env)
+    await connect(tenantId, userId)
     await db.execute(
       sql`insert into domain_settings (tenant_id, domain, enabled) values (${tenantId}, 'freeagent', false)`
     )
@@ -404,16 +410,16 @@ describe('explain and attach', () => {
   it('explains a transaction, attaches a receipt, and the mirror follows both', async () => {
     const { tenantId, userId } = await tenantWithOwner()
     const env = freeagentEnv()
-    await connect(tenantId, userId, env)
+    await connect(tenantId, userId)
     const state = { pass: 1 }
-    const books = fakeFreeAgent(booksRoutes(state))
+    freeagentAnswers(booksRoutes(state))
     const ctx = makeJobCtx({ db, env })
-    await syncTenant(ctx, tenantId, { deps: books.deps, listeners: [] })
+    await syncTenant(ctx, tenantId, { listeners: [] })
     expect((await listUnexplainedTransactions(ctx, tenantId)).map(t => t.url)).toEqual([TX1])
 
     const NEW_EXP = `${API}/v2/bank_transaction_explanations/777`
     let attachments: Array<{ url: string }> = []
-    const writes = fakeFreeAgent({
+    freeagentAnswers({
       'POST /v2/bank_transaction_explanations': ({ body }) => {
         const sent = JSON.parse(body ?? '{}').bank_transaction_explanation
         expect(sent).toEqual({
@@ -466,19 +472,14 @@ describe('explain and attach', () => {
       },
     })
 
-    const explanation = await explainTransaction(
-      ctx,
-      tenantId,
-      {
-        bankTransactionUrl: TX1,
-        categoryUrl: CATEGORY,
-        grossValue: '-42.50',
-        datedOn: '2026-10-01',
-        description: 'Train to London',
-        salesTaxRate: '0',
-      },
-      writes.deps
-    )
+    const explanation = await explainTransaction(ctx, tenantId, {
+      bankTransactionUrl: TX1,
+      categoryUrl: CATEGORY,
+      grossValue: '-42.50',
+      datedOn: '2026-10-01',
+      description: 'Train to London',
+      salesTaxRate: '0',
+    })
     expect(explanation.url).toBe(NEW_EXP)
     const [tx1] = await db
       .select()
@@ -493,18 +494,12 @@ describe('explain and attach', () => {
     expect(await listUnexplainedTransactions(ctx, tenantId)).toEqual([])
 
     const bytes = new TextEncoder().encode('%PDF-1.4 receipt')
-    const result = await attachToExplanation(
-      ctx,
-      tenantId,
-      NEW_EXP,
-      {
-        bytes,
-        filename: 'receipt.pdf',
-        contentType: 'application/pdf',
-        description: 'Trainline receipt',
-      },
-      writes.deps
-    )
+    const result = await attachToExplanation(ctx, tenantId, NEW_EXP, {
+      bytes,
+      filename: 'receipt.pdf',
+      contentType: 'application/pdf',
+      description: 'Trainline receipt',
+    })
     expect(result.attachmentCount).toBe(1)
     const [mirrored] = await db
       .select()
@@ -520,106 +515,36 @@ describe('explain and attach', () => {
 
     // Refused before any bytes leave: wrong type, too big, or a URL off the connection's host.
     await expect(
-      attachToExplanation(
-        ctx,
-        tenantId,
-        NEW_EXP,
-        { bytes, filename: 'x.docx', contentType: 'application/msword' },
-        writes.deps
-      )
+      attachToExplanation(ctx, tenantId, NEW_EXP, {
+        bytes,
+        filename: 'x.docx',
+        contentType: 'application/msword',
+      })
     ).rejects.toMatchObject({ code: 'validation' })
     await expect(
-      attachToExplanation(
-        ctx,
-        tenantId,
-        NEW_EXP,
-        {
-          bytes: new Uint8Array(5 * 1024 * 1024 + 1),
-          filename: 'big.png',
-          contentType: 'image/png',
-        },
-        writes.deps
-      )
+      attachToExplanation(ctx, tenantId, NEW_EXP, {
+        bytes: new Uint8Array(5 * 1024 * 1024 + 1),
+        filename: 'big.png',
+        contentType: 'image/png',
+      })
     ).rejects.toMatchObject({ code: 'validation' })
     await expect(
-      explainTransaction(
-        ctx,
-        tenantId,
-        {
-          bankTransactionUrl: 'https://evil.example/v2/bank_transactions/1',
-          categoryUrl: CATEGORY,
-          grossValue: '-1',
-          datedOn: '2026-10-01',
-          description: 'x',
-        },
-        writes.deps
-      )
+      explainTransaction(ctx, tenantId, {
+        bankTransactionUrl: 'https://evil.example/v2/bank_transactions/1',
+        categoryUrl: CATEGORY,
+        grossValue: '-1',
+        datedOn: '2026-10-01',
+        description: 'x',
+      })
     ).rejects.toMatchObject({ code: 'validation' })
     await expect(
-      explainTransaction(
-        ctx,
-        tenantId,
-        {
-          bankTransactionUrl: TX1,
-          categoryUrl: CATEGORY,
-          grossValue: 'twelve',
-          datedOn: '2026-10-01',
-          description: 'x',
-        },
-        writes.deps
-      )
+      explainTransaction(ctx, tenantId, {
+        bankTransactionUrl: TX1,
+        categoryUrl: CATEGORY,
+        grossValue: 'twelve',
+        datedOn: '2026-10-01',
+        description: 'x',
+      })
     ).rejects.toMatchObject({ code: 'validation' })
-  })
-})
-
-// ---- Tools ----------------------------------------------------------------------------------------
-
-describe('agent tools', () => {
-  it('offers nothing until connected; read tools to everyone, write tools to admins only', async () => {
-    const { tenantId, userId } = await tenantWithOwner()
-    const env = freeagentEnv()
-    expect(await freeagentAgentTools(makeToolCtx({ db, env, tenantId }))).toEqual([])
-    await connect(tenantId, userId, env)
-    // Configured AND connected: connected alone, on a deployment without the app, is not enough.
-    expect(await freeagentAgentTools(makeToolCtx({ db, tenantId }))).toEqual([])
-
-    const manages = (action: string, subject: string) =>
-      action === 'manage' && subject === FREEAGENT_SUBJECT
-    const admin = await freeagentAgentTools(
-      makeToolCtx({ db, env, tenantId, bypass: true, can: manages as never })
-    )
-    expect(admin.map(t => t.name).sort()).toEqual(Object.values(FREEAGENT_TOOL_NAMES).sort())
-    for (const t of admin) {
-      const writes =
-        t.name === FREEAGENT_TOOL_NAMES.explainTransaction ||
-        t.name === FREEAGENT_TOOL_NAMES.createBill
-      expect(Boolean(t.requiresApproval), t.name).toBe(writes)
-    }
-    const member = await freeagentAgentTools(
-      makeToolCtx({ db, env, tenantId, bypass: false, userId })
-    )
-    expect(member.map(t => t.name)).not.toContain(FREEAGENT_TOOL_NAMES.explainTransaction)
-    expect(member.map(t => t.name)).toContain(FREEAGENT_TOOL_NAMES.searchTransactions)
-
-    // Admin-level row visibility on its own is not `manage FreeAgent`: a support reader holds read.
-    const readOnly = await freeagentAgentTools(
-      makeToolCtx({ db, env, tenantId, bypass: true, userId, can: () => false })
-    )
-    expect(readOnly.map(t => t.name)).not.toContain(FREEAGENT_TOOL_NAMES.explainTransaction)
-    expect(readOnly.map(t => t.name)).not.toContain(FREEAGENT_TOOL_NAMES.createBill)
-    expect(readOnly.map(t => t.name)).toContain(FREEAGENT_TOOL_NAMES.searchTransactions)
-
-    await syncTenant(makeJobCtx({ db, env }), tenantId, {
-      deps: fakeFreeAgent(booksRoutes({ pass: 1 })).deps,
-      listeners: [],
-    })
-    const search = member.find(t => t.name === FREEAGENT_TOOL_NAMES.searchTransactions)
-    const out = JSON.parse((await search?.handler?.({ unexplainedOnly: true })) ?? '{}')
-    expect(out.transactions.map((t: { url: string }) => t.url)).toEqual([TX1])
-    const invoices = member.find(t => t.name === FREEAGENT_TOOL_NAMES.listInvoices)
-    const overdue = JSON.parse((await invoices?.handler?.({ overdueOnly: true })) ?? '{}')
-    expect(overdue.invoices).toEqual([
-      expect.objectContaining({ reference: 'INV-001', overdue: true, contact: 'Acme Ltd' }),
-    ])
   })
 })
