@@ -13,7 +13,7 @@ export interface ToolFailure {
 const HINTS: Record<WebSearchError['code'], string> = {
   key_rejected:
     'The organisation’s web search key was rejected. Do not retry. Tell the user an admin must ' +
-    'update the key in Settings → Web search, and answer from what you already know.',
+    'update the key in Settings → Integrations → Web search, and answer from what you already know.',
   rate_limited:
     'The search provider’s rate limit or quota is used up. Do not search again in this turn; ' +
     'answer from what you have and say the web could not be searched.',
