@@ -14,6 +14,7 @@ import {
   oauth2Auth,
 } from '@rocketflare/kit-sdk/integrations'
 import { FREEAGENT_ID, FREEAGENT_SYNC_JOB, type FreeAgentEnvironment } from './contracts/index'
+import { FREEAGENT_ICON } from './icon'
 import { FREEAGENT_HEADERS } from './services/client'
 import { FREEAGENT_HOSTS } from './services/env'
 import { mapCompany } from './services/mapping'
@@ -37,6 +38,7 @@ const company = (client: IntegrationClient) =>
 export const freeagentIntegration = defineIntegration({
   id: FREEAGENT_ID,
   title: 'FreeAgent',
+  icon: FREEAGENT_ICON,
   description:
     "Your company's books: bank transactions, invoices and bills, copied here every hour for your pages and agents.",
   permissions: [
