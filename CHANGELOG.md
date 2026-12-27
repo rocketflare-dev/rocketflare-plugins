@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## github 0.1.0 — 2026-12-27
+
+New: GitHub issues, pull requests, repositories and Actions in chat and agents, each person as their own GitHub account.
+[Porting note](plugins/github/docs/upgrades/0.1.0.md).
+
 ## google 0.3.0 — 2026-12-27
 
 Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo.
