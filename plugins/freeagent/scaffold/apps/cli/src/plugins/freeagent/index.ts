@@ -18,14 +18,16 @@ export async function runFreeagentStatus(ctx: CommandContext): Promise<void> {
   const { data, raw } = await requireClient(ctx).request('GET', '/api/freeagent/status', {
     schema: freeagentStatusSchema,
   })
-  const connection = data.connected
-    ? 'connected'
-    : data.status === 'needs_reconnect'
-      ? 'needs reconnecting (Settings → FreeAgent)'
-      : 'not connected'
+  const connection = {
+    connected: 'connected',
+    needs_reconnect: 'needs reconnecting (Settings → Integrations)',
+    disconnected: 'disconnected; the books below are as last copied',
+    turned_off: 'turned off (Settings → Integrations)',
+    none: 'not connected (Settings → Integrations)',
+  }[data.status ?? 'none']
   ctx.out.data(raw, () =>
     [
-      `FreeAgent:     ${data.configured ? `configured (${data.environment})` : 'not configured on this deployment'}`,
+      `Environment:   ${data.connectionEnvironment ?? data.environment}`,
       `Connection:    ${connection}`,
       `Company:       ${neutralise(data.companyName ?? '-')}${data.companyCurrency ? ` (${neutralise(data.companyCurrency)})` : ''}`,
       `Last sync:     ${formatDate(data.lastSyncAt)}`,

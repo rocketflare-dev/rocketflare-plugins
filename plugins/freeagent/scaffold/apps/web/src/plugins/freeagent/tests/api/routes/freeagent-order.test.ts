@@ -1,13 +1,11 @@
 /**
- * What `/api/freeagent` and its public OAuth callback answer on every failure path, pinned BEFORE
- * the routes were thinned into the plugin's services, so the move is provably byte-for-byte: each
- * status, error envelope (`{ error, statusCode, code, details? }`) and redirect, and the ORDER of the
- * checks — the role, then the connection, then its state, then the body. The response keys, the two
- * lists' order, filters and paging, and the activity a disconnect records are pinned too.
+ * What `/api/freeagent` answers on every failure path: each status, error envelope
+ * (`{ error, statusCode, code, details? }`), and the ORDER of the checks: the role, then the
+ * connection, then its state, then the body. The response keys and the two lists' order, filters and
+ * paging are pinned too.
  */
 
-import { activityEvents, tenantUsers } from '@rocketflare/kit-sdk/schema-symbols'
-import { signState } from '@rocketflare/kit-sdk/secrets'
+import { integrationConnections } from '@rocketflare/kit-sdk/schema-symbols'
 import {
   createTestEnv,
   createTestSession,
@@ -21,38 +19,28 @@ import {
   stubs,
   type TestEnv,
 } from '@rocketflare/kit-testkit/integration'
-import { makeJobCtx } from '@rocketflare/kit-testkit/unit'
+import { connectAs } from '@rocketflare/kit-testkit/integrations'
 import {
   freeagentBankAccounts,
   freeagentBankTransactions,
-  freeagentConnections,
   freeagentContacts,
-  freeagentHttp,
   freeagentInvoices,
 } from '@rocketflare/plugin-freeagent/public'
+import {
+  API,
+  FREEAGENT_TEST_VARS,
+  freeagentIntegration,
+  ORIGIN,
+} from '@rocketflare/plugin-freeagent/testing'
 import { and, eq } from 'drizzle-orm'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 const db = setupTestDatabase()
-const ORIGIN = { Origin: 'http://localhost:3000' }
-const CONNECT_PURPOSE = 'freeagent.connect'
-const API = 'https://api.sandbox.freeagent.com'
 
-function freeagentEnv(): TestEnv {
-  return createTestEnv({
-    FREEAGENT_CLIENT_ID: 'test-client',
-    FREEAGENT_CLIENT_SECRET: 'test-secret',
-    FREEAGENT_ENVIRONMENT: 'sandbox',
-  } as Partial<TestEnv>)
-}
-
-afterEach(() => {
-  freeagentHttp.fetch = (input, init) => fetch(input, init)
-})
+const freeagentEnv = (): TestEnv => createTestEnv({ ...FREEAGENT_TEST_VARS } as Partial<TestEnv>)
 
 let tenantId: string
 let ownerId: string
-let memberId: string
 let owner: Record<string, string>
 let member: Record<string, string>
 
@@ -65,27 +53,26 @@ async function person(role: 'owner' | 'member', tenant: string) {
   }
 }
 
-async function connectRow(status = 'connected') {
-  const [row] = await db
-    .insert(freeagentConnections)
-    .values({
-      tenantId,
-      environment: 'sandbox',
-      status,
-      refreshTokenEnc: 'sealed',
-      companyName: 'Acme Ltd',
-      connectedByUserId: ownerId,
-    })
-    .returning()
-  if (!row) throw new Error('no row')
-  return row
-}
-
-async function activities(type: string) {
-  return db
-    .select()
-    .from(activityEvents)
-    .where(and(eq(activityEvents.tenantId, tenantId), eq(activityEvents.type, type)))
+/** The organisation's connection, in the state the kit left it. */
+async function connect() {
+  const { connection } = await connectAs(
+    db as never,
+    { id: tenantId },
+    { id: ownerId },
+    freeagentIntegration,
+    { refresh: 'refresh-0' },
+    { owner: 'org', environment: 'sandbox' }
+  )
+  return (state: 'healthy' | 'needs_reconnect' | 'disconnected') =>
+    db
+      .update(integrationConnections)
+      .set({ state })
+      .where(
+        and(
+          eq(integrationConnections.tenantId, tenantId),
+          eq(integrationConnections.id, connection.id)
+        )
+      )
 }
 
 beforeAll(async () => {
@@ -94,7 +81,6 @@ beforeAll(async () => {
   ownerId = o.id
   owner = o.cookie
   const m = await person('member', tenantId)
-  memberId = m.id
   member = m.cookie
 })
 
@@ -109,7 +95,6 @@ describe('GET /status', () => {
     const res = await request('/api/freeagent/status', { headers: member }, { env: freeagentEnv() })
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
-      configured: true,
       environment: 'sandbox',
       connected: false,
       status: null,
@@ -126,44 +111,7 @@ describe('GET /status', () => {
   })
 })
 
-describe('POST /connect', () => {
-  it('checks the role before the deployment, then 503s an unconfigured one', async () => {
-    const denied = await request('/api/freeagent/connect', { method: 'POST', headers: member })
-    expect(denied.status).toBe(403)
-    expect(await denied.json()).toEqual(forbidden('manage'))
-    const bare = await request('/api/freeagent/connect', { method: 'POST', headers: owner })
-    expect(bare.status).toBe(503)
-    expect(await bare.json()).toEqual({
-      error:
-        'FreeAgent is not set up on this deployment (FREEAGENT_CLIENT_ID / FREEAGENT_CLIENT_SECRET)',
-      statusCode: 503,
-      code: 'freeagent_not_configured',
-    })
-  })
-
-  it('answers exactly the approve URL', async () => {
-    const res = await request(
-      '/api/freeagent/connect',
-      { method: 'POST', headers: owner },
-      { env: freeagentEnv() }
-    )
-    expect(res.status).toBe(200)
-    const body = await json<{ approveUrl: string }>(res)
-    expect(Object.keys(body)).toEqual(['approveUrl'])
-    const url = new URL(body.approveUrl)
-    expect([...url.searchParams.keys()]).toEqual([
-      'client_id',
-      'response_type',
-      'redirect_uri',
-      'state',
-    ])
-    expect(url.searchParams.get('redirect_uri')).toBe(
-      'http://localhost:3001/api/hooks/freeagent/callback'
-    )
-  })
-})
-
-describe('POST /sync and DELETE /connection', () => {
+describe('POST /sync', () => {
   const sync = (cookie: Record<string, string>, body?: string, env = freeagentEnv()) =>
     request(
       '/api/freeagent/sync',
@@ -180,15 +128,22 @@ describe('POST /sync and DELETE /connection', () => {
     expect(denied.status).toBe(403)
     expect(await denied.json()).toEqual(forbidden('manage'))
 
-    const missing = await sync(owner, '{"full":"yes"}')
-    expect(missing.status).toBe(404)
-    expect(await missing.json()).toEqual({
+    const notConnected = {
       error: 'FreeAgent is not connected',
       statusCode: 404,
       code: 'freeagent_not_connected',
-    })
+    }
+    const missing = await sync(owner, '{"full":"yes"}')
+    expect(missing.status).toBe(404)
+    expect(await missing.json()).toEqual(notConnected)
 
-    const row = await connectRow('needs_reconnect')
+    const mark = await connect()
+    await mark('disconnected')
+    const left = await sync(owner, '{"full":"yes"}')
+    expect(left.status).toBe(404)
+    expect(await left.json()).toEqual(notConnected)
+
+    await mark('needs_reconnect')
     const stale = await sync(owner, '{"full":"yes"}')
     expect(stale.status).toBe(409)
     expect(await stale.json()).toEqual({
@@ -196,10 +151,16 @@ describe('POST /sync and DELETE /connection', () => {
       statusCode: 409,
       code: 'freeagent_needs_reconnect',
     })
-    await db
-      .update(freeagentConnections)
-      .set({ status: 'connected' })
-      .where(and(eq(freeagentConnections.tenantId, tenantId), eq(freeagentConnections.id, row.id)))
+    await mark('healthy')
+    const status = async (env: TestEnv) =>
+      json(await request('/api/freeagent/status', { headers: member }, { env }))
+    expect(await status(freeagentEnv())).toMatchObject({ connected: true, status: 'connected' })
+    // A deployment that turned the kit's integrations off can call nobody, and says so.
+    const without = createTestEnv({
+      ...FREEAGENT_TEST_VARS,
+      FEATURES_DISABLED: 'integrations',
+    } as Partial<TestEnv>)
+    expect(await status(without)).toMatchObject({ connected: false, status: 'turned_off' })
 
     for (const body of ['{"full":"yes"}', 'not json', '[]']) {
       const bad = await sync(owner, body)
@@ -230,33 +191,6 @@ describe('POST /sync and DELETE /connection', () => {
       { tenantId, requestedBy: ownerId, full: true },
       { tenantId, requestedBy: ownerId },
     ])
-  })
-
-  it('disconnect: the role first, 204 with an empty body, the activity, then 404', async () => {
-    const denied = await request('/api/freeagent/connection', { method: 'DELETE', headers: member })
-    expect(denied.status).toBe(403)
-    expect(await denied.json()).toEqual(forbidden('manage'))
-    const [row] = await db
-      .select()
-      .from(freeagentConnections)
-      .where(eq(freeagentConnections.tenantId, tenantId))
-    const res = await request('/api/freeagent/connection', { method: 'DELETE', headers: owner })
-    expect(res.status).toBe(204)
-    expect(await res.text()).toBe('')
-    const [activity] = await activities('freeagent.disconnected')
-    expect(activity).toMatchObject({
-      userId: ownerId,
-      subjectType: 'FreeAgent',
-      subjectId: row?.id,
-      metadata: { companyName: 'Acme Ltd', environment: 'sandbox' },
-    })
-    const again = await request('/api/freeagent/connection', { method: 'DELETE', headers: owner })
-    expect(again.status).toBe(404)
-    expect(await again.json()).toEqual({
-      error: 'FreeAgent is not connected',
-      statusCode: 404,
-      code: 'freeagent_not_connected',
-    })
   })
 })
 
@@ -403,80 +337,5 @@ describe('the two lists', () => {
     expect(overdue.items.map(i => i.reference)).toEqual(['INV-1'])
     const bad = await request('/api/freeagent/invoices?page=0', { headers: member })
     expect(bad.status).toBe(400)
-  })
-})
-
-describe('the OAuth callback', () => {
-  const back = (q: string) => `http://localhost:3001/settings?tab=freeagent&${q}`
-  const callback = (q: string, env: TestEnv) =>
-    request(`/api/hooks/freeagent/callback?${q}`, {}, { env })
-  const stateFor = (env: TestEnv, userId = ownerId) =>
-    signState(makeJobCtx({ db, env }).config, CONNECT_PURPOSE, { tenantId, userId })
-
-  it('401s a bad state with the one envelope', async () => {
-    const res = await callback('code=x&state=garbage', freeagentEnv())
-    expect(res.status).toBe(401)
-    expect(await res.json()).toEqual({
-      error: 'Invalid or expired FreeAgent approval',
-      statusCode: 401,
-      code: 'unauthorized',
-    })
-  })
-
-  it('reads who may finish first, then the denial, the code, the deployment', async () => {
-    const env = freeagentEnv()
-    const asMember = await stateFor(env, memberId)
-    const r1 = await callback(`error=access_denied&state=${encodeURIComponent(asMember)}`, env)
-    expect(r1.status).toBe(302)
-    expect(r1.headers.get('location')).toBe(back('connectError=approval_failed'))
-
-    const state = encodeURIComponent(await stateFor(env))
-    expect(
-      (await callback(`error=access_denied&state=${state}`, env)).headers.get('location')
-    ).toBe(back('connectError=access_denied'))
-    expect((await callback(`error=other&state=${state}`, env)).headers.get('location')).toBe(
-      back('connectError=approval_failed')
-    )
-    expect((await callback(`state=${state}`, env)).headers.get('location')).toBe(
-      back('connectError=missing_code')
-    )
-    const bare = createTestEnv()
-    const bareState = encodeURIComponent(await stateFor(bare))
-    expect((await callback(`code=c&state=${bareState}`, bare)).headers.get('location')).toBe(
-      back('connectError=not_configured')
-    )
-  })
-
-  it('maps a refused exchange to code_expired and any other failure to exchange_failed', async () => {
-    const env = freeagentEnv()
-    const state = encodeURIComponent(await stateFor(env))
-    freeagentHttp.fetch = async () =>
-      new Response(JSON.stringify({ error: 'invalid_grant' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    expect((await callback(`code=c&state=${state}`, env)).headers.get('location')).toBe(
-      back('connectError=code_expired')
-    )
-    freeagentHttp.fetch = async () => new Response('boom', { status: 500 })
-    expect((await callback(`code=c&state=${state}`, env)).headers.get('location')).toBe(
-      back('connectError=exchange_failed')
-    )
-    expect(stubs(env).queue.messages).toEqual([])
-    // The admin's role was read live: demoted, the same state now fails.
-    await db
-      .update(tenantUsers)
-      .set({ role: 'member' })
-      .where(and(eq(tenantUsers.tenantId, tenantId), eq(tenantUsers.userId, ownerId)))
-    try {
-      expect((await callback(`code=c&state=${state}`, env)).headers.get('location')).toBe(
-        back('connectError=approval_failed')
-      )
-    } finally {
-      await db
-        .update(tenantUsers)
-        .set({ role: 'owner' })
-        .where(and(eq(tenantUsers.tenantId, tenantId), eq(tenantUsers.userId, ownerId)))
-    }
   })
 })
