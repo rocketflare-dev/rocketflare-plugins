@@ -222,7 +222,7 @@ const nameOf = (tool: unknown) => {
 /** `p` asks in chat and the model calls `tool` once: what it was offered, and what came of the call. */
 async function chat(p: Person, tool: string) {
   const bindings = { ...env }
-  const heard: PlatformChatCall[] = scriptPlatformChat(bindings, call => {
+  const heard: PlatformChatCall[] = scriptPlatformChat(bindings as { AI?: unknown }, call => {
     const answered = JSON.stringify(call.messages).includes('call_1')
     return call.tools.length > 0 && !answered
       ? { toolCalls: [{ id: 'call_1', name: tool, input: { q: 'x' } }] }
