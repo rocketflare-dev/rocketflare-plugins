@@ -18,7 +18,8 @@ import {
   timestamps,
   users,
 } from '@rocketflare/kit-sdk/schema-symbols'
-import { boolean, integer, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, integer, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import type { WebToolModes } from '../contracts/index'
 
 export const webSearchSettings = pgTable(
   'web_search_settings',
@@ -30,6 +31,8 @@ export const webSearchSettings = pgTable(
     provider: text('provider').notNull().default('tavily'),
     apiKeyEnc: text('api_key_enc'),
     maxResults: integer('max_results').notNull().default(5),
+    /** An admin's choice for each tool (`webToolModesSchema`); one not named is allowed. */
+    tools: jsonb('tools').$type<Partial<WebToolModes>>().notNull().default({}),
     updatedByUserId: uuid('updated_by_user_id').references(() => users.id, {
       onDelete: 'set null',
     }),

@@ -147,12 +147,7 @@ describe('setting Google up', () => {
     const list = tools.find((t: { name: string }) => t.name === 'calendar.list_events')
     const create = tools.find((t: { name: string }) => t.name === 'calendar.create_event')
     expect(list).toMatchObject({ effectiveSideEffects: 'read', approval: 'allow' })
-    expect(create).toMatchObject({
-      effectiveSideEffects: 'write',
-      approval: 'allow',
-      asksInRuns: true,
-    })
-    expect(list).not.toHaveProperty('asksInRuns')
+    expect(create).toMatchObject({ effectiveSideEffects: 'write', approval: 'ask' })
   })
 
   it('has no organisation sign-in, and is not a member’s to change', async () => {

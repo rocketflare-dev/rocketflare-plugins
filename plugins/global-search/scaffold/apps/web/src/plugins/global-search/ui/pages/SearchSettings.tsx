@@ -35,7 +35,7 @@ export default function SearchSettingsPage() {
   if (settings.isPending) return <SectionPanelSkeleton rows={4} />
   if (settings.isError || !settings.data) {
     return (
-      <SectionPanel title="Search">
+      <SectionPanel title="Re-ranking">
         <p className="text-sm text-error">The search settings could not be loaded.</p>
       </SectionPanel>
     )

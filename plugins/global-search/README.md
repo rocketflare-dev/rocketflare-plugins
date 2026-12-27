@@ -27,7 +27,7 @@ pnpm db:generate --name plugin-global-search-4.0.0 && pnpm db:migrate
 
 The first command prints the plan and stops; `--apply` installs. Then sign in and press ⌘K: type
 "sett" for Settings and its tabs, "inv" for Invite people, a colleague's name, an agent's name or
-words from a document. As an owner or admin, **Settings → Search** sets up the re-ranker (a preset,
+words from a document. As an owner or admin, **Settings → Re-ranking** sets up the re-ranker (a preset,
 the organisation's key, **Test**, **Save**; the first complete save turns re-ranking on). Release
 notes: `docs/upgrades/` beside this package.
 
@@ -85,7 +85,7 @@ files are the app's:
 - `apps/web/src/plugins/global-search/ui.ts`: the UI assembly, `withPages(globalSearchUiEngine, { routes, settingsTabs })`
 - `apps/web/src/plugins/global-search/api/router.ts`: `/api/global-search`, thin over `./public`
 - `apps/web/src/plugins/global-search/ui/pages/SearchPage.tsx`: `/search/all`
-- `apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx`: Settings → Search
+- `apps/web/src/plugins/global-search/ui/pages/SearchSettings.tsx`: Settings → Re-ranking
 - `apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts`
 - `apps/web/src/plugins/global-search/tests/api/routes/global-search.test.ts`
 - `apps/web/src/plugins/global-search/tests/ui/routes/search-page.test.tsx`

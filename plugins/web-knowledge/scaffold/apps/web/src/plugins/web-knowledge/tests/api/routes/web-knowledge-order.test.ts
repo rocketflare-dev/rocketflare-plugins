@@ -50,6 +50,7 @@ const DEFAULTS = {
   provider: 'tavily',
   hasCredential: false,
   maxResults: 5,
+  tools: { web_search: 'allow', fetch_page: 'allow' },
   updatedAt: null,
 }
 
@@ -125,7 +126,7 @@ describe('the answers, for an owner and an admin', () => {
     expect(await activity(tenantId)).toEqual([])
   })
 
-  it('each save answers the five keys and records one activity row, never the key', async () => {
+  it('each save answers the six keys and records one activity row, never the key', async () => {
     const { headers, tenantId } = await signedIn('owner')
     const first = (await (await put(headers, { maxResults: 4 })).json()) as Record<string, unknown>
     expect(Object.keys(first).sort()).toEqual([
@@ -133,6 +134,7 @@ describe('the answers, for an owner and an admin', () => {
       'hasCredential',
       'maxResults',
       'provider',
+      'tools',
       'updatedAt',
     ])
     expect(first).toMatchObject({ enabled: false, provider: 'tavily', maxResults: 4 })
@@ -147,12 +149,22 @@ describe('the answers, for an owner and an admin', () => {
       [
         'web-knowledge.settings.updated',
         'WebSearchConfig',
-        { key: 'keep', enabled: false, provider: 'tavily' },
+        {
+          key: 'keep',
+          enabled: false,
+          provider: 'tavily',
+          tools: { web_search: 'allow', fetch_page: 'allow' },
+        },
       ],
       [
         'web-knowledge.settings.updated',
         'WebSearchConfig',
-        { key: 'set', enabled: true, provider: 'brave' },
+        {
+          key: 'set',
+          enabled: true,
+          provider: 'brave',
+          tools: { web_search: 'allow', fetch_page: 'allow' },
+        },
       ],
     ])
   })

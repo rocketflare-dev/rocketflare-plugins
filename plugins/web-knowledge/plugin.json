@@ -101,6 +101,6 @@
     "rlsExcluded": []
   },
   "migrations": [
-    "web_search_settings — one row per tenant (unique tenant_id): provider, sealed api_key_enc, enabled, max_results; RLS policy"
+    "web_search_settings — one row per tenant (unique tenant_id): provider, sealed api_key_enc, enabled, max_results, tools; RLS policy"
   ]
 }

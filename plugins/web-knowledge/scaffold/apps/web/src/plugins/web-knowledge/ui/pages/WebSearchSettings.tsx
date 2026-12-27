@@ -22,7 +22,12 @@ import {
   WEB_SEARCH_MAX_RESULTS,
   WEB_SEARCH_PROVIDER_INFO,
   WEB_SEARCH_PROVIDERS,
+  WEB_TOOL_INFO,
+  WEB_TOOL_MODE_LABELS,
+  WEB_TOOL_MODES,
+  WEB_TOOLS,
   type WebSearchProvider,
+  type WebToolMode,
 } from '@rocketflare/plugin-web-knowledge/contracts'
 import {
   useTestWebSearch,
@@ -107,7 +112,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
           label="Web search for agents and chat"
           description={
             settings.hasCredential
-              ? 'When on, every agent run and chat turn in this organisation can call web_search and fetch_page.'
+              ? 'When on, agent runs and chats in this organisation can use the tools below.'
               : 'Saving an API key below turns this on.'
           }
           checked={settings.enabled}
@@ -223,6 +228,40 @@ function SettingsForm({ settings }: { settings: Settings }) {
             {verdict && <TestVerdict result={verdict} />}
           </div>
         )}
+      </SectionPanel>
+
+      <SectionPanel
+        title="Tools"
+        description="Choose which tools agents and chat may use, and which ask a person first."
+      >
+        {WEB_TOOLS.map(tool => (
+          <SettingRow
+            key={tool}
+            label={WEB_TOOL_INFO[tool].name}
+            htmlFor={`web-tool-${tool}`}
+            description={WEB_TOOL_INFO[tool].description}
+          >
+            <select
+              id={`web-tool-${tool}`}
+              className="select select-sm w-full sm:w-44"
+              value={settings.tools[tool]}
+              disabled={!canManage || update.isPending}
+              onChange={e => {
+                const mode = e.target.value as WebToolMode
+                save(
+                  { tools: { [tool]: mode } },
+                  `${WEB_TOOL_INFO[tool].name}: ${WEB_TOOL_MODE_LABELS[mode]}`
+                )
+              }}
+            >
+              {WEB_TOOL_MODES.map(mode => (
+                <option key={mode} value={mode}>
+                  {WEB_TOOL_MODE_LABELS[mode]}
+                </option>
+              ))}
+            </select>
+          </SettingRow>
+        ))}
       </SectionPanel>
     </div>
   )

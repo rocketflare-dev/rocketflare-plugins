@@ -35,13 +35,15 @@ const SearchSettingsPage = lazy(() => import('./ui/pages/SearchSettings'))
 /** `/search/all`, the full results page the palette's "Search everything" row opens. */
 export const globalSearchRoutes = [{ path: GLOBAL_SEARCH_PAGE_PATH, Component: SearchPage }]
 
-/** Settings → Search, the re-ranker, for whoever may manage it (owners, admins). */
+/** Settings → Re-ranking, the model that reorders results, for whoever may manage it (owners, admins). */
 export const globalSearchSettingsTabs: NonNullable<UiPlugin['settingsTabs']> = ({ can }) =>
   can('manage', GLOBAL_SEARCH_CONFIG_SUBJECT)
     ? [
         {
           id: 'search',
-          label: 'Search',
+          label: 'Re-ranking',
+          // It orders what a search finds, and connects nothing: not one of the Integrations.
+          group: 'Knowledge',
           icon: createElement(MagnifyingGlassIcon, { className: 'w-4 h-4' }),
           content: createElement(Suspense, { fallback: null }, createElement(SearchSettingsPage)),
         },

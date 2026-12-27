@@ -59,7 +59,12 @@ export async function updateWebSearchSettingsAs(
         subjectType: 'WebSearchConfig',
         subjectId: row.id,
         // What changed, never the key itself.
-        metadata: { provider: row.provider, enabled: row.enabled, key: next.key.kind },
+        metadata: {
+          provider: row.provider,
+          enabled: row.enabled,
+          key: next.key.kind,
+          tools: next.tools,
+        },
       },
       ctx.actor
     )

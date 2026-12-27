@@ -25,14 +25,12 @@ kit's. The plugin is a declaration: `src/integration.ts`, and one file per produ
 ## Who is asked before something changes
 
 - Tools that only read run without asking, in chat and in agent runs a person started.
-- **In chat**, tools that change something start on Always allow, because Google asks the person itself before
-  most of them and that question is shown in the chat. Google does not ask before every change: one it does not
-  question (a task, a draft, an event with no guests) happens at once.
-- **In an agent run**, every change waits for a yes first. Where Google also asks, its question comes next, so
-  such a change takes two answers. Whoever may approve that agent's calls answers both (its `approvers`, else the
-  organisation's admins), even though the Google account is the requester's.
-- An admin can set any tool to Needs approval or Off in Settings → Integrations, or choose Always allow again to
-  leave only Google's own question in agent runs. A change Google does not question then happens at once there too.
+- Tools that change something start on Needs approval, in chat and in agent runs: the app asks before each call.
+- Google asks too, before most changes, and its question comes next, so such a change takes two answers.
+- An admin can set any tool to Always allow in Settings → Integrations, to leave only Google's question. A change
+  Google does not question (a task, a draft, an event with no guests) then happens at once. Or to Off.
+- In an agent run, whoever may approve that agent's calls answers both (its `approvers`, else the organisation's
+  admins), even though the Google account is the requester's.
 
 ## Install
 

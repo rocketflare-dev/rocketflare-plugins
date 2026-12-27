@@ -22,6 +22,7 @@ const SAVED = {
   provider: 'tavily',
   hasCredential: true,
   maxResults: 5,
+  tools: { web_search: 'allow', fetch_page: 'ask' },
   updatedAt: '2026-09-01T00:00:00.000Z',
 }
 
@@ -69,11 +70,29 @@ describe('web search settings page', () => {
     expect(await screen.findByText(/Tavily rejected the API key/)).toBeInTheDocument()
   })
 
+  it('shows each tool’s choice, and saves only the one changed', async () => {
+    const fetch = stubFetch({
+      '/api/web-knowledge/settings': jsonResponse(SAVED),
+      'PUT /api/web-knowledge/settings': jsonResponse(SAVED),
+    })
+    renderWithProviders(<WebSearchSettingsPage />, { session: sessionAs('owner') })
+    const search = await screen.findByLabelText('Search the web')
+    expect(search).toHaveDisplayValue('Always allow')
+    expect(screen.getByLabelText('Read a web page')).toHaveDisplayValue('Needs approval')
+    fireEvent.change(search, { target: { value: 'off' } })
+    await waitFor(() => {
+      expect(requestBody(fetch, 'PUT /api/web-knowledge/settings')).toEqual({
+        tools: { web_search: 'off' },
+      })
+    })
+  })
+
   it('is read-only for a member', async () => {
     stubFetch({ '/api/web-knowledge/settings': jsonResponse(SAVED) })
     renderWithProviders(<WebSearchSettingsPage />, { session: sessionAs('member') })
     expect(await screen.findByLabelText('Search provider')).toBeDisabled()
     expect(screen.getByLabelText('API key')).toBeDisabled()
+    expect(screen.getByLabelText('Search the web')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
   })
 })
