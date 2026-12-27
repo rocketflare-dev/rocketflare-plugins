@@ -147,12 +147,9 @@ describe('setting Google up', () => {
     const list = tools.find((t: { name: string }) => t.name === 'calendar.list_events')
     const create = tools.find((t: { name: string }) => t.name === 'calendar.create_event')
     expect(list).toMatchObject({ effectiveSideEffects: 'read', approval: 'allow' })
-    expect(create).toMatchObject({
-      effectiveSideEffects: 'write',
-      approval: 'allow',
-      asksInRuns: true,
-    })
-    expect(list).not.toHaveProperty('asksInRuns')
+    expect(create).toMatchObject({ effectiveSideEffects: 'write', approval: 'allow' })
+    // Always allow means it, in an agent run too: only Google's own question is left.
+    expect(create).not.toHaveProperty('asksInRuns')
   })
 
   it('has no organisation sign-in, and is not a member’s to change', async () => {

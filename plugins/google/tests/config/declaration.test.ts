@@ -27,16 +27,12 @@ describe.each(Object.entries(products))('%s', (key, product) => {
     )
   })
 
-  it('lets an agent run change nothing without asking, and read freely', () => {
+  it('leaves the asking to Google where a tool changes something, and reads freely', () => {
     for (const tool of product.tools) {
       if (google[key]?.[tool.name] === 'read') {
         expect(tool, tool.name).toEqual({ name: tool.name, reads: true })
       } else {
-        expect(tool, tool.name).toEqual({
-          name: tool.name,
-          approval: 'never',
-          approvalInRuns: 'ask',
-        })
+        expect(tool, tool.name).toEqual({ name: tool.name, approval: 'never' })
       }
     }
   })

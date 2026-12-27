@@ -12,6 +12,7 @@
 import { defineIntegration, oauth2Auth } from '@rocketflare/kit-sdk/integrations'
 import { googleAccount } from './account'
 import { GOOGLE_ID } from './contracts/index'
+import { GOOGLE_ICON } from './icon'
 import { products } from './products/index'
 
 export const googleIntegration = defineIntegration({
@@ -19,6 +20,7 @@ export const googleIntegration = defineIntegration({
   id: GOOGLE_ID,
   title: 'Google',
   description: 'Use your own Google account in chat.',
+  icon: GOOGLE_ICON,
   hosts: ['oauth2.googleapis.com', ...Object.values(products).map(p => new URL(p.url).hostname)],
   ownership: 'user',
   auth: [
