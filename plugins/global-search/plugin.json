@@ -2,7 +2,7 @@
   "format": 1,
   "id": "global-search",
   "label": "Global search",
-  "description": "One ⌘K palette to go anywhere, run a command or find anything a person may see in your app; any plugin can add results and commands.",
+  "description": "Deprecated: search is part of the kit from 1.25.0. One ⌘K palette to go anywhere, run a command or find anything a person may see in your app; any plugin can add results and commands.",
   "version": "4.2.0",
   "package": "@rocketflare/plugin-global-search",
   "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
