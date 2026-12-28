@@ -11,15 +11,15 @@
     "plugin-global-search": {
       "name": "@rocketflare/plugin-global-search",
       "version": "4.2.0",
-      "digest": "ad03ffc01bf9fc49dcb9df3abdafd81651fc6c160931c2715ea9885faf7ce3a7",
+      "digest": "ea63522a93bb2ffc30d9140e4fe71bcd31362281ae29c8c47ef3acfd1b694cc6",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "cf0ae86daefedfc357e7a7f9377c2d0ea13d8b31d1dab331c69a8f7963787380",
+        "README.md": "bdab09d363bc7eb09d52dbc55966c7d733daaeed1ea6481dfbc07b41ab646824",
         "package.json": "5d17e2b2edf09f0bb2df390e6286ea7214e117b6b50cd79cb8ad575cf8d56008",
-        "plugin.json": "ad67e40274e17aa64758ade38bdc0a8074dd411f5c286620a79f8fd8fab66f6b",
+        "plugin.json": "f52138958629da94f9480e239d469155fad43ab47a475462acbb306d92ab030c",
         "scaffold/apps/web/src/plugins/global-search/api/router.ts": "c80a22b705b571006f1e13aa868cf852d96512e74bfdcc3a0a696199885ffd26",
         "scaffold/apps/web/src/plugins/global-search/server.ts": "44d39fb46aea6a05cabe5fb7329b36557b715654b3115363755eca8cc81ad39f",
         "scaffold/apps/web/src/plugins/global-search/tests/api/routes/global-search-order.test.ts": "5b25575b88cb6a1405c9a90f45e59d43d1bac510ed08e8428a9812c3ba0b5ad0",

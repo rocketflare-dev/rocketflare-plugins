@@ -1,5 +1,15 @@
 # @rocketflare/plugin-global-search
 
+**Deprecated. Search is part of the kit from 1.25.0:** the same ⌘K box, one results page at `/search`,
+and lists and commands from any unit. Do not install this plugin in a new app.
+
+An app that has it keeps working: while it is installed the kit hides its own search box. Moving to the
+kit's search is a few steps, in "How to apply" of the
+[kit's 1.25.0 note](https://github.com/rocketflare-dev/rocketflare/blob/1.25.0/docs/upgrades/1.25.0.md).
+In short: turn each `global-search.providers` entry into `searchLists`, each `global-search.commands` entry
+into `search.commands`, choose the re-ranker again under Settings → AI, then `pnpm plugin remove global-search`.
+It gets fixes for security only, and no new features.
+
 One ⌘K palette to go anywhere, run a command or find anything a person may see in the app. Press ⌘K
 (Ctrl-K elsewhere) on any page, or click the search box in the middle of the top bar, and type. The
 first rows appear as you type, with no request: **Go to** (every page and settings tab you may

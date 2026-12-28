@@ -4,7 +4,7 @@ previous: 4.2.0
 date: null
 breaking: false
 migrations: []
-areas: []
+areas: [docs]
 touches_surfaces: []
 requires_surfaces: []
 manual: false
@@ -12,11 +12,19 @@ manual: false
 
 ## What changed
 
-_Nothing yet. Add an entry here in the same pull request as the change — see `README.md` beside this
-file for the fields and for what "How to apply" has to say._
+global-search is deprecated: search is part of the kit from 1.25.0.
+
+- Nothing changes in an app that has it. The kit hides its own search box while this plugin is installed.
+- `pnpm plugin list --available` and the README say so.
 
 ## How to apply
 
+- To move to the kit's search, follow the `global-search` steps of the kit's 1.25.0 porting note. They can wait.
+
 ## Conflicts to expect
 
+None.
+
 ## Verify
+
+- `pnpm plugin check global-search` passes.
