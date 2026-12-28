@@ -236,6 +236,13 @@ checkout to write `uses` and `release.json`, add a row to the table above and a 
 `<id>.x`, query-key roots `<id>:…`, the API prefix `/api/<id>` — because two plugins have to be
 able to live in one app.
 
+## Deprecating or retiring one
+
+Add a line to `catalogue.json`: the plugin's id, and what to use instead. To retire it, delete its folder
+too and keep the line. `pnpm plugin list --available` (kit 1.26.0 or later) reads both from `main`, so every
+app sees the change once it is merged, with no plugin release. An older kit reads only the description in
+each plugin's newest release.
+
 ## Security
 
 A plugin runs in the same Worker as the app, with no sandbox, so a hole in a plugin is a hole in

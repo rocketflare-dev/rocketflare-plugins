@@ -1,0 +1,6 @@
+{
+  "deprecated": {
+    "global-search": "Search is part of the kit from 1.25.0. How to move: \"How to apply\" in https://github.com/rocketflare-dev/rocketflare/blob/1.25.0/docs/upgrades/1.25.0.md",
+    "connectors": "It is part of the m365 plugin."
+  }
+}
