@@ -1,0 +1,44 @@
+{
+  "$purpose": "This plugin release's package as it shipped, and the scaffold it lays into an app: read by `pnpm kit:verify` in every app that installs it. Generated: never edit it.",
+  "format": 1,
+  "hash": "sha256",
+  "plugin": {
+    "id": "echo",
+    "name": "@rocketflare/plugin-echo",
+    "version": "0.1.0"
+  },
+  "packages": {
+    "plugin-echo": {
+      "name": "@rocketflare/plugin-echo",
+      "version": "0.1.0",
+      "digest": "119db04bf913864786d58471371028130256311cbf9b60a4a1ed653a99b32dfb",
+      "dependencies": {},
+      "devDependencies": {},
+      "files": {
+        "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
+        "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
+        "README.md": "07b968f4e376812aebaa2cc4fe8306f497762f1bf5a5f60e0f288ce66715a289",
+        "package.json": "4db0c3832dc8dd9a86eecbe523d5740827a8aa9d6690dab911501be24f5312a9",
+        "plugin.json": "7ee4a581a3e5241838752c640b7ba9c7bf8f70317cce02c9f012cba757c81d25",
+        "scaffold/apps/web/src/plugins/echo/app/messages.ts": "4a31b6acd3c4db2f90bd66e2e00e5329e2236a29bd007c20eb4962de20270863",
+        "scaffold/apps/web/src/plugins/echo/server.ts": "a35e832ca1c692386045fc5ac243eedbcea21c92494d729375fb4f3167300ca0",
+        "src/contracts/index.ts": "355e1e6436d5970dc530972d2cc7185bc84dd9c41b0fc0c8cb3065ad747d2090",
+        "src/icon.ts": "64633c49538def56f5445582f442a0bef6b680d63ccf05548f32766885591fb9",
+        "src/integration.ts": "2a876f2865d682633b2cb4c10fea8f2c1e1e977b4b1a60aac68938904af633e6",
+        "src/messages.ts": "54b342548e679f268a8924fade41274e82b6f82c98ae428e0bbfab86d81ab669",
+        "src/post.ts": "705da480e63b9bce372dd4684a84e4b5744c7035e79919fa14f68bb3261db4bb",
+        "src/registry.test-d.ts": "49875af36412dec1320d5c246c0ee9675398d4f4bf00b35f5791f45dacb09aee",
+        "src/server.ts": "97e517e565d58396b83e1df392a87e8afe79d536c21466d5f0e473bd80198afc",
+        "src/tool.ts": "c4ee9057321c1a32d94a80a1ce08c44680efbc6f139771dc2f14a29f2fca988b",
+        "tests/api/echo.test.ts": "fdb8479d43ac90e0759e180c4ed7bf74090b5fde8907ee15a4c31b28b0ad0be1",
+        "tests/config/messages.test.ts": "be4114135f34c9b3f0f37e6822cffd2541808ba26105c377a5011a30a2a1cb21",
+        "tests/fake-echo.ts": "921eab451a00a73e83ff6d3fce4939247684e86977bacccf5d75a4192df11196",
+        "tsconfig.json": "8a57b58278cc8cb4073582a5f5829606b14a5c540847d88ec175ebfb7078954b"
+      }
+    }
+  },
+  "scaffold": {
+    "apps/web/src/plugins/echo/app/messages.ts": "4a31b6acd3c4db2f90bd66e2e00e5329e2236a29bd007c20eb4962de20270863",
+    "apps/web/src/plugins/echo/server.ts": "a35e832ca1c692386045fc5ac243eedbcea21c92494d729375fb4f3167300ca0"
+  }
+}

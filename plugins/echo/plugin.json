@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "echo",
+  "label": "Echo",
+  "description": "Post messages and cards from your app into Echo, the team chat: on your app's events, from its code, or by an agent that asks first.",
+  "version": "0.1.0",
+  "package": "@rocketflare/plugin-echo",
+  "repo": "https://github.com/rocketflare-dev/rocketflare-plugins.git",
+  "kit": ">=1.20.0 <2",
+  "scaffold": {
+    "files": ["apps/web/src/plugins/echo/app/messages.ts"],
+    "tests": [],
+    "assembly": {
+      "server": "apps/web/src/plugins/echo/server.ts"
+    }
+  },
+  "requires": {
+    "surfaces": [],
+    "plugins": []
+  },
+  "uses": {
+    "@rocketflare/kit-sdk/ai": ["defineTool", "Tool"],
+    "@rocketflare/kit-sdk/emit": ["EventName", "EventPayload"],
+    "@rocketflare/kit-sdk/integrations": [
+      "apiKeyAuth",
+      "defineIntegration",
+      "IntegrationClient",
+      "IntegrationError",
+      "IntegrationHealth",
+      "IntegrationOutboundWebhook",
+      "on"
+    ],
+    "@rocketflare/kit-sdk/plugin-types": ["ServerPlugin"],
+    "@rocketflare/kit-sdk/types": ["KitConfig", "KitSchema"],
+    "@rocketflare/kit-testkit/integration": [
+      "createTestEnv",
+      "createTestSession",
+      "createTestTenant",
+      "createTestUser",
+      "json",
+      "linkUserToTenant",
+      "request",
+      "sessionCookieHeader",
+      "setupTestDatabase",
+      "TestEnv"
+    ],
+    "@rocketflare/kit-testkit/unit": ["buildAgentTools", "makeAgentToolContext"],
+    "@rocketflare/kit-contracts/plugins/types": ["SharedPlugin"]
+  },
+  "dependencies": {},
+  "bindings": [],
+  "crons": [],
+  "apiPrefixes": [],
+  "vars": [],
+  "workerExports": [],
+  "schema": {
+    "tables": [],
+    "rlsExcluded": []
+  },
+  "migrations": [],
+  "skills": []
+}
