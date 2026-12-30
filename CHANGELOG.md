@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## echo 0.1.0 — 2026-12-30
+
+Post messages and cards from an app into Echo, the team chat, as an integration of the kit: on the app's events, each with an admin's switch, a delivery log and Replay; from the app's own code, with `echoFor(ctx)`; or by an agent, with the `echo_post` tool, which asks first.
+[Porting note](plugins/echo/docs/upgrades/0.1.0.md).
+
 ## freeagent 5.0.0 — 2026-12-27
 
 FreeAgent is an integration of the kit. An admin connects it in **Settings → Integrations → FreeAgent**, where the kit holds the sealed tokens, their refresh, health and removal, and where the admin sets each of its seven tools to Always allow, Needs approval or Off. A 4.x organisation is moved by a migration and does not connect again.
