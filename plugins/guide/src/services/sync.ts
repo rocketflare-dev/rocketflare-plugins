@@ -42,6 +42,7 @@ import {
   type GuideBundle,
   type GuideIndexState,
   guideExternalId,
+  type LoadGuide,
 } from '../contracts/index'
 
 /** Daily at 04:20 UTC — declared in `plugin.json` `crons`; the lazy check covers a fresh deploy. */

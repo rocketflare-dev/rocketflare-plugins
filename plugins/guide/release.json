@@ -11,7 +11,7 @@
     "plugin-guide": {
       "name": "@rocketflare/plugin-guide",
       "version": "4.0.1",
-      "digest": "f7c634496b48ca4bf1f15a62137393808e96bda0dde2bfe95c1d409d4ab82159",
+      "digest": "0dd3affb36f2729bb9243d6b229764712d07dd744ac89911f4d23c1bd4b67817",
       "dependencies": {},
       "devDependencies": {},
       "files": {
@@ -54,7 +54,7 @@
         "src/services/global-search.ts": "6584d2fc162419a0ebcb881dd1844b4aad52f2853fe93cfdcd315a225f02fea0",
         "src/services/reader.ts": "49852330ab241a3dd987d6d0801c763f7e7ed85013ca805e96ebb0c093704470",
         "src/services/search.ts": "6e622f13ea45743eb9c3f395d5d8e7822b2de669168bc67d45e8beb7d6298032",
-        "src/services/sync.ts": "995342bbce92b17c0b456b95f065a228566e669726785faf5fa6f146dda46361",
+        "src/services/sync.ts": "66b1a527ec623c907f710cc55c73369b8f13a9afd21ebada39af59c997da5545",
         "src/services/tools.ts": "25f33026227167cf977979e9e27ceed94c42ae37233238f8ae61ded21a71329a",
         "src/testing/index.ts": "7b95494e2728363f0f50c49c107ed3658249f84c2f9450850e2d251ab14cc040",
         "src/ui/components/GuideChat.tsx": "863be57a71b4674a3adc090153e2ed671ec5e786a16e6998b7730f293bbd854b",
