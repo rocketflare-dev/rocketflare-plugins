@@ -12,8 +12,14 @@
 # which makes the reusable workflow use it verbatim instead of pairing a floor with a ceiling.
 #
 # `plugin_subdirs` rather than `plugin_subdir`: this repository holds several plugins, and that
-# input proves every one in one run, off an include-matrix. Adding a plugin is a line in that
-# array — no new job.
+# input proves every one in one run, off an include-matrix. Adding a plugin is a line in the
+# `PLUGINS` array below — no new job.
+#
+# **A pull request proves the plugins it changes**, and the plugins that require them. A plugin's
+# gate reads only its own `plugins/<id>/` (and its requirements'), so a pull request that changes
+# google alone proves google alone. Any change outside `plugins/<id>/` other than a top-level
+# Markdown file, LICENSE or catalogue.json (which the first job tests) proves every plugin, and so
+# does a dispatch. A pull request that changes no plugin skips the `plugins` job.
 name: CI
 on:
   pull_request: # a merge to main re-runs nothing: the pull request proved the tree
@@ -34,10 +40,12 @@ jobs:
     timeout-minutes: 5
     outputs:
       kit_ref: ${{ steps.resolve.outputs.kit_ref }}
+      plugin_subdirs: ${{ steps.changed.outputs.plugin_subdirs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # a pull request's merge commit and its base, for the changed files
       # Every app reads this file live, and a broken one hides its notices without an error.
       - run: node --test scripts/tests/catalogue.test.mjs
       # The newest `X.Y.Z` kit tag (`sort -V`, so 0.10.0 sorts above 0.9.0). Every plugin's
@@ -65,12 +73,66 @@ jobs:
           ref="${INPUT_REF:-$newest}"
           echo "kit ref: $ref (newest release $newest)"
           echo "kit_ref=$ref" >> "$GITHUB_OUTPUT"
+      # Which plugins this run proves: every one, unless a pull request changed only plugin
+      # folders and the files in INERT. `HEAD^1..HEAD` is the pull request's merge with its base;
+      # anything that will not resolve proves every plugin.
+      - id: changed
+        env:
+          PLUGINS: '["plugins/web-knowledge", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics", "plugins/google", "plugins/github", "plugins/echo"]'
+          INERT: '^([^/]+\.md|LICENSE|catalogue\.json)$'
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/changed.mjs" <<'CHANGED'
+          import { execFileSync } from 'node:child_process'
+          import { existsSync, readdirSync, readFileSync, appendFileSync } from 'node:fs'
+          const all = JSON.parse(process.env.PLUGINS)
+          const pick = (list, why) => {
+            console.log(`${why}: ${list.length ? list.join(', ') : 'no plugin'}`)
+            appendFileSync(process.env.GITHUB_OUTPUT, `plugin_subdirs=${JSON.stringify(list)}\n`)
+            process.exit(0)
+          }
+          if (process.env.EVENT !== 'pull_request') pick(all, `${process.env.EVENT}: every plugin`)
+          let files
+          try {
+            files = execFileSync('git', ['diff', '--name-only', '--no-renames', 'HEAD^1', 'HEAD'], { encoding: 'utf8' })
+              .split('\n').filter(Boolean)
+          } catch {
+            pick(all, 'no base to diff against: every plugin')
+          }
+          const inert = new RegExp(process.env.INERT)
+          const outside = files.find(f => !/^plugins\/[^/]+\//.test(f) && !inert.test(f))
+          if (outside) pick(all, `${outside} changed: every plugin`)
+          // Each plugin folder's id and the ids it requires, read from this checkout.
+          const plugins = readdirSync('plugins', { withFileTypes: true })
+            .filter(e => e.isDirectory() && existsSync(`plugins/${e.name}/plugin.json`))
+            .map(e => {
+              const m = JSON.parse(readFileSync(`plugins/${e.name}/plugin.json`, 'utf8'))
+              const requires = (m.requires?.plugins ?? []).map(r => (typeof r === 'object' && r ? r.id : String(r)))
+              return { dir: `plugins/${e.name}`, id: m.id ?? e.name, requires }
+            })
+          const idOf = dir => plugins.find(p => p.dir === dir)?.id ?? dir.split('/')[1]
+          // The changed plugins, then every plugin that requires one, until nothing is added.
+          const reached = new Set(files.filter(f => f.startsWith('plugins/')).map(f => idOf(f.split('/').slice(0, 2).join('/'))))
+          for (let grew = true; grew; ) {
+            grew = false
+            for (const p of plugins) {
+              if (!reached.has(p.id) && p.requires.some(id => reached.has(id))) {
+                reached.add(p.id)
+                grew = true
+              }
+            }
+          }
+          pick(all.filter(dir => reached.has(idOf(dir))), 'the plugins this pull request changes or reaches')
+          CHANGED
+          node "$RUNNER_TEMP/changed.mjs"
 
   # Every plugin here is a package (`plugin.json` beside `package.json`, on `@rocketflare/kit-sdk`),
   # proved against the newest kit release. Their 3.x tags (tree plugins) keep working on kit 0.52.x only.
   plugins:
     needs: kit
+    if: needs.kit.outputs.plugin_subdirs != '[]'
     uses: rocketflare-dev/rocketflare/.github/workflows/plugin-ci.yml@main
     with:
-      plugin_subdirs: '["plugins/web-knowledge", "plugins/m365", "plugins/issue-reports", "plugins/inbox", "plugins/freeagent", "plugins/global-search", "plugins/guide", "plugins/analytics", "plugins/google", "plugins/github", "plugins/echo"]'
+      plugin_subdirs: ${{ needs.kit.outputs.plugin_subdirs }}
       kit_ref: ${{ needs.kit.outputs.kit_ref }}

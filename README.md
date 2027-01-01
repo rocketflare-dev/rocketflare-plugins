@@ -212,6 +212,12 @@ the kit (`main` until 1.0.0 is tagged, then the **newest** release), installs th
 gate over the tests a plugin can change. There is no floor job: every kit tag re-proves each plugin's latest release. A
 `plugin.json` without a `kit` range fails the run.
 
+A pull request proves only the plugins it changes and the plugins that require them: a plugin's
+gate reads nothing outside its own folder and its requirements'. A change to anything else (a
+workflow, `scripts/`, a file under `plugins/` outside a plugin folder) proves every plugin, except a
+top-level Markdown file, `LICENSE` or `catalogue.json`. A pull request that changes no plugin runs
+no plugin gate, and `workflow_dispatch` proves every plugin.
+
 **The plugin matrix** (rocketflare-dev/rocketflare#180) proves the RELEASED plugins, from both
 ends, with one workflow — the kit's `plugin-matrix.yml`: a `matrix <id>` job per plugin and one
 full-house job with every plugin installed together, each at its own newest release. The kit runs
@@ -233,7 +239,7 @@ publishes it), a `CLAUDE.md` that is `@README.md`, and `docs/upgrades/README.md`
 `unreleased.md`. The kit's `pnpm plugin convert` turns an app's tree plugin into one; `pnpm plugin
 check` holds the package rules. Then run `pnpm plugin export <this checkout>/plugins/<id>` from a kit
 checkout to write `uses` and `release.json`, add a row to the table above and a line to the
-`plugin_subdirs` array in `ci.yml`. Namespace everything with the id — tables `<id>_*`, job types
+`PLUGINS` array in `ci.yml`. Namespace everything with the id — tables `<id>_*`, job types
 `<id>.x`, query-key roots `<id>:…`, the API prefix `/api/<id>` — because two plugins have to be
 able to live in one app.
 
