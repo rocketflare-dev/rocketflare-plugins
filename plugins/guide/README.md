@@ -22,7 +22,7 @@ scaffold it lays the `guide` skill at `.claude/skills/guide/`, merges one Stop h
 `.claude/settings.json` (`docs-stale.mjs --changed --quiet --hook`: a one-line nudge when a page
 describes code that changed since it was verified), and seeds two host files where absent:
 `docs/guide/` (starter pages, `guide.config.json`, `VOICE.md`) and
-`apps/web/src/host/guide/content.generated.ts` (the compiled guide). Both are yours from then on:
+`apps/web/src/host/guide/guide.generated.json` (the compiled guide, data). Both are yours from then on:
 `upgrade` never touches them and `remove` leaves them. Then run `/guide init` in your coding agent
 to write the guide from the code. Release notes: `docs/upgrades/` beside this package.
 
@@ -40,13 +40,13 @@ provider from `extensions['global-search.providers']` without either plugin impo
 
 | Folder | What lives there |
 |---|---|
-| `src/` | the engine; at its root `server.ts` (`guideEngine(bundle)`, the `ServerPlugin`: the sync job and cron task, the prompt, `search_guide`, the knowledge sources, the global-search provider), `public.ts` and `content.ts` (the audience rule over the bundle) |
+| `src/` | the engine; at its root `server.ts` (`guideEngine(load)`, the `ServerPlugin`: the sync job and cron task, the prompt, `search_guide`, the knowledge sources, the global-search provider), `public.ts` and `content.ts` (the audience rule over the bundle) |
 | `src/contracts/` | `guideShared`, the route and answer schemas, and `content.ts`: the pure loader (zero imports, erasable TypeScript) that the skill's scripts, the server and the tests all read the guide through |
 | `src/services/` | `reader.ts`, one service per route, each taking the request context whole and the bundle; `sync.ts`, the index and its lazy check; `search.ts`, the one search the reader, the tool and global-search share; `tools.ts`, `citations.ts`, `global-search.ts` |
 | `src/ui/` | the engine's UI half (the header's `?` button and the query keys, `./ui`) and what the reader's pages call (`./ui/public`) |
 | `src/testing/` | the fixture guide, built through the real loader (`./testing`) |
-| `skills/guide/` | the `guide` skill and its scripts: `guide-build.mjs` (docs → the generated module and images), `docs-stale.mjs` (the Stop hook) |
-| `seed/` | the host files `plugin add` seeds (`hostFiles`): the starter `docs/guide/` and its compiled module |
+| `skills/guide/` | the `guide` skill and its scripts: `guide-build.mjs` (docs → the generated data file and images), `docs-stale.mjs` (the Stop hook) |
+| `seed/` | the host files `plugin add` seeds (`hostFiles`): the starter `docs/guide/` and its compiled file |
 | `scaffold/` | the files an app is handed, each at its path in the app (below) |
 | `tests/` | the engine's tests, one folder per test project (`config`, `ui`) |
 
@@ -55,7 +55,7 @@ provider from `extensions['global-search.providers']` without either plugin impo
 Public is what `package.json` `exports` lists; every other module is private. A plugin has no
 kit-internal tier.
 
-- `./server`: `./src/server.ts`, `guideEngine(bundle)` (no routes); only the server assembly imports it
+- `./server`: `./src/server.ts`, `guideEngine(load)` (no routes); only the server assembly imports it
 - `./public`: `./src/public.ts`, what the scaffold's routes and tests call
 - `./ui`: `./src/ui/index.ts`, the engine's UI half (no pages); only the UI assembly imports it, and it ships in the main bundle
 - `./ui/public`: `./src/ui/public.ts`, the hooks and components the reader's pages call; lazy
@@ -64,12 +64,13 @@ kit-internal tier.
 
 ## How it works
 
-- **Content → module**: `node .claude/skills/guide/scripts/guide-build.mjs` validates
-  `docs/guide/` with the pure loader and writes `apps/web/src/host/guide/content.generated.ts` and
+- **Content → data**: `node .claude/skills/guide/scripts/guide-build.mjs` validates
+  `docs/guide/` with the pure loader and writes `apps/web/src/host/guide/guide.generated.json` and
   `apps/web/public/guide/images/`. The scaffold's `tests/config/generated.test.ts` fails the app's
-  gate while they are stale. Never hand-edit the module.
-- **The bundle enters once**: the server assembly (`apps/web/src/plugins/guide/server.ts`) imports
-  `@/host/guide/content.generated` and passes it to `guideEngine(bundle)` and to the routes. The
+  gate while they are stale. Never hand-edit the file. `plugin.json`
+  `content` names all three, so a change to them alone is gated as documents.
+- **The bundle enters once**: the server assembly (`apps/web/src/plugins/guide/server.ts`) hands
+  `guideEngine` and the routes one function that loads `@/host/guide/guide.generated.json` on first use. The
   engine never imports the app.
 - **Audience**: `content.ts` `guideViewFor(isAdmin, bundle)` is the ONLY way pages are read. The
   audience comes from `ctx.isAdmin` (the kit's admin-level check) or `scope.bypass`; a client

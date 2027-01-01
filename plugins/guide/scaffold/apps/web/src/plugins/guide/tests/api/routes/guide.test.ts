@@ -49,10 +49,10 @@ import { GUIDE_CRON, resetGuideIndexMemo, syncGuide } from '@rocketflare/plugin-
 import { buildFixture, FIXTURE_FILES } from '@rocketflare/plugin-guide/testing'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The assembly hands the engine the app's bundle: the fixture stands in for it.
-vi.mock('@/host/guide/content.generated', async () => {
+// The assembly loads the app's guide: the fixture stands in for it.
+vi.mock('@/host/guide/guide.generated.json', async () => {
   const { buildFixture: build } = await import('@rocketflare/plugin-guide/testing')
-  return { GUIDE_BUNDLE: build() }
+  return { default: build() }
 })
 
 const db = setupTestDatabase()

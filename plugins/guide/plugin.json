@@ -113,9 +113,14 @@
       "from": "seed/docs/guide"
     },
     {
-      "path": "apps/web/src/host/guide/content.generated.ts",
-      "from": "seed/host/content.generated.ts"
+      "path": "apps/web/src/host/guide/guide.generated.json",
+      "from": "seed/host/guide.generated.json"
     }
+  ],
+  "content": [
+    "docs/guide",
+    "apps/web/src/host/guide/guide.generated.json",
+    "apps/web/public/guide"
   ],
   "schema": {
     "tables": [],

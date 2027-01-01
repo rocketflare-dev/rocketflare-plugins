@@ -13,7 +13,7 @@ import { SEARCH_MAX_LIMIT } from '@rocketflare/kit-contracts/ai/embeddings'
 import type { AccessScope } from '@rocketflare/kit-sdk/access'
 import type { PluginBindings, PluginConfig, PluginContext } from '@rocketflare/kit-sdk/types'
 import { guideViewFor } from '../content'
-import type { GuideBundle } from '../contracts/index'
+import type { LoadGuide } from '../contracts/index'
 import { type GuidePassage, searchGuide } from './search'
 
 /**
@@ -59,8 +59,8 @@ export function guideHitWeight(p: Pick<GuidePassage, 'denseRank' | 'lexicalRank'
   return p.lexicalRank !== null ? 0.8 : 0.5
 }
 
-/** The provider, over the bundle the app's assembly handed the engine. */
-export const guideGlobalSearchProvider = (bundle: GuideBundle) =>
+/** The provider, over the guide the app's assembly handed the engine. */
+export const guideGlobalSearchProvider = (load: LoadGuide) =>
   ({
     id: 'guide:pages',
     label: 'User guide',
@@ -79,7 +79,7 @@ export const guideGlobalSearchProvider = (bundle: GuideBundle) =>
         limit: Math.min(pool, SEARCH_MAX_LIMIT),
         isAdmin: ctx.isAdmin,
         signal: input.signal,
-        view: guideViewFor(ctx.isAdmin, bundle),
+        view: guideViewFor(ctx.isAdmin, await load()),
       })
       input.reportSemantic?.(semantic)
       return passages.slice(0, pool).map(p => ({

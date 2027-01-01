@@ -9,8 +9,8 @@
 
 import { defineTool, type Tool } from '@rocketflare/kit-sdk/ai'
 import { z } from 'zod'
-import type { GuideView } from '../content'
-import { GUIDE_DEFAULT_TOP_K, GUIDE_MAX_TOP_K } from '../contracts/index'
+import { guideViewFor } from '../content'
+import { GUIDE_DEFAULT_TOP_K, GUIDE_MAX_TOP_K, type LoadGuide } from '../contracts/index'
 import { type GuideSearchCtx, searchGuide } from './search'
 
 export const SEARCH_GUIDE_TOOL = 'search_guide'
@@ -28,10 +28,8 @@ export const searchGuideInputSchema = z.object({
 
 export interface SearchGuideToolOptions {
   isAdmin: boolean
-  appName: string
-  label: string
-  /** The reader's view of the bundle (`guideViewFor`): what a hit is checked against. */
-  view: GuideView
+  /** Read when the tool is called: what a hit is checked against (`guideViewFor`). */
+  load: LoadGuide
   /** Each search's mode and passages: an answer says when it fell back to keywords, and cites. */
   onSearch?: (
     semantic: 'used' | 'unavailable',
@@ -55,9 +53,9 @@ export function renderPassages(
 export function searchGuideTool(ctx: GuideSearchCtx, options: SearchGuideToolOptions): Tool {
   return defineTool({
     name: SEARCH_GUIDE_TOOL,
-    label: `Searching the ${options.label}`,
+    label: 'Searching the user guide',
     description:
-      `Search the ${options.label} of ${options.appName} — the app's own explanation of how to ` +
+      "Search this app's user guide: the app's own explanation of how to " +
       'use it: its screens, workflows, settings and administration. Returns the most relevant ' +
       'passages, each tagged with its page path and heading for citation. Issue several focused ' +
       'queries to cover a question. Read-only.',
@@ -71,7 +69,7 @@ export function searchGuideTool(ctx: GuideSearchCtx, options: SearchGuideToolOpt
         query: input.query,
         limit: input.topK ?? GUIDE_DEFAULT_TOP_K,
         isAdmin: options.isAdmin,
-        view: options.view,
+        view: guideViewFor(options.isAdmin, await options.load()),
       })
       options.onSearch?.(semantic, passages)
       return renderPassages(passages)

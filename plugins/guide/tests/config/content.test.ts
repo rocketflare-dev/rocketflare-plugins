@@ -17,7 +17,7 @@ import {
   guideSvgProblems,
   parseFrontmatter,
   parseGuideExternalId,
-  renderGuideModule,
+  renderGuideFile,
   resolveGuideFacts,
   slugifyHeading,
   validateGuideConfig,
@@ -198,7 +198,7 @@ describe('the bundle', () => {
   })
 
   it('is deterministic, and its hash moves with any page', () => {
-    expect(renderGuideModule(buildFixture())).toBe(renderGuideModule(bundle))
+    expect(renderGuideFile(buildFixture())).toBe(renderGuideFile(bundle))
     const moved = buildFixture(replaceIn('start/reports.md', 'newest first', 'oldest first'))
     expect(moved.hash).not.toBe(bundle.hash)
   })

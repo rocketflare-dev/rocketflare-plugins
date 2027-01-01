@@ -22,7 +22,7 @@ verified: "2a22b5f"    # the commit this page was last checked against its sourc
 
 **Build it** after any change: `node .claude/skills/guide/scripts/guide-build.mjs`. It validates
 everything (config, frontmatter, facts, links, headings, images) and writes
-`apps/web/src/host/guide/content.generated.ts` and `apps/web/public/guide/images/`. Commit both
+`apps/web/src/host/guide/guide.generated.json` and `apps/web/public/guide/images/`. Commit both
 with the pages; a config test fails the gate while they are stale. Deployed, the server indexes
 each page section into the knowledge base (semantic search needs embeddings configured).
 

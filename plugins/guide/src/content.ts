@@ -1,6 +1,6 @@
 /**
  * The guide as the server reads it: THE audience rule over the bundle. The bundle itself is the
- * app's (`apps/web/src/host/guide/content.generated.ts`, a host file the developer owns, rebuilt
+ * app's (`apps/web/src/host/guide/guide.generated.json`, a host file the developer owns, rebuilt
  * by `guide-build.mjs`): the scaffold's assembly imports it and hands it to the engine, which
  * never imports the app.
  *
