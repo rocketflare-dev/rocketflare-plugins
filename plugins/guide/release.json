@@ -5,21 +5,21 @@
   "plugin": {
     "id": "guide",
     "name": "@rocketflare/plugin-guide",
-    "version": "4.0.1"
+    "version": "5.0.0"
   },
   "packages": {
     "plugin-guide": {
       "name": "@rocketflare/plugin-guide",
-      "version": "4.0.1",
-      "digest": "0dd3affb36f2729bb9243d6b229764712d07dd744ac89911f4d23c1bd4b67817",
+      "version": "5.0.0",
+      "digest": "5c3c39eafe908895a6c0eff756805210cbc341c2be84bcebe0c19be398a18024",
       "dependencies": {},
       "devDependencies": {},
       "files": {
         "CLAUDE.md": "1e2727aa678c5afc64bd861494a30ce22fde60585096a899092db3ecf4807d4f",
         "LICENSE": "44e64d93ef7e4ef4bfdf94aa773443f784791050e5bc0b794273f48782f9f0cb",
-        "README.md": "9d3b5c8d121945f27c328086adf06fe151c4945730d98b4d7f7e72ccc37c72be",
-        "package.json": "6d471ba258f8ad7383cf3071f9c02a455f2d2d01ee0430f2bf9e3022eee6d3de",
-        "plugin.json": "bf8133719e45a18b132f88c1a4ef072ecd19aa9a9a4266c1bcc78f0a85ae2186",
+        "README.md": "7eb4bad9827538609ba72997a14743f5c8cfe8fda4f95b5b91e04d59614cbe0e",
+        "package.json": "cd6f5f3f402a266de71bffc43932709ae3d3be8c21f5141322834fed3f40be49",
+        "plugin.json": "2e62e3e15d6b832609baddfa68f0836df72caa622b9e08cc406daa8124ef38b4",
         "scaffold/apps/web/src/plugins/guide/api/routes.ts": "a3dc0dc2fbed26d681e14d6bd543d49f1b653a208e39020ef8a27c7803bf7152",
         "scaffold/apps/web/src/plugins/guide/server.ts": "46b8ebb7069df13edea74bcd3e3e7afb84301178743eb4d5d29365f682ba0683",
         "scaffold/apps/web/src/plugins/guide/tests/api/routes/guide.test.ts": "87795868244ae3d8014ef60102e66885f02bdd3c0a41dce982223b8e4a067b7f",
