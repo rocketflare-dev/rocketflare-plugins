@@ -12,7 +12,7 @@ const { guideGlobalSearchProvider: providerOver, guideHitWeight } = await import
   '../../src/services/global-search'
 )
 const { buildFixture } = await import('../../src/testing/index')
-const guideGlobalSearchProvider = providerOver(buildFixture())
+const guideGlobalSearchProvider = providerOver(async () => buildFixture())
 
 const ctx = (isAdmin: boolean) =>
   ({

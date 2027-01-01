@@ -1,5 +1,5 @@
 /**
- * The gate's guard on the app's guide: `apps/web/src/host/guide/content.generated.ts` and
+ * The gate's guard on the app's guide: `apps/web/src/host/guide/guide.generated.json` and
  * `apps/web/public/guide/images/` must be what `guide-build.mjs` would write from `docs/guide/`
  * today. Scaffold, so it runs in the app's own gate (a plugin package's tests are opt-in there). Built in-process through the same loader the script uses, so the failure names the
  * problem (or the command to run), not just "they differ".
@@ -12,10 +12,10 @@ import {
   GUIDE_BUILD_COMMAND,
   GUIDE_CONFIG_FILE,
   GUIDE_CONTENT_DIR,
-  GUIDE_GENERATED_MODULE,
+  GUIDE_GENERATED_FILE,
   GUIDE_IMAGES_DIR,
   GUIDE_PUBLIC_IMAGES_DIR,
-  renderGuideModule,
+  renderGuideFile,
 } from '@rocketflare/plugin-guide/contracts'
 import { sha256 } from '@rocketflare/plugin-guide/testing'
 import { describe, expect, it } from 'vitest'
@@ -34,11 +34,11 @@ function walk(dir: string, base = dir): string[] {
     .sort()
 }
 
-describe('the generated guide module', () => {
+describe('the generated guide file', () => {
   const contentDir = path.join(ROOT, GUIDE_CONTENT_DIR)
   const imagesDir = path.join(contentDir, GUIDE_IMAGES_DIR)
 
-  it(`${GUIDE_CONTENT_DIR}/ builds, and ${GUIDE_GENERATED_MODULE} is current`, () => {
+  it(`${GUIDE_CONTENT_DIR}/ builds, and ${GUIDE_GENERATED_FILE} is current`, () => {
     expect(existsSync(contentDir), `${GUIDE_CONTENT_DIR}/ is missing — run /guide init`).toBe(true)
     const files = walk(contentDir)
       .filter(f => !f.startsWith(`${GUIDE_IMAGES_DIR}/`))
@@ -58,11 +58,11 @@ describe('the generated guide module', () => {
       'the guide has problems'
     ).toEqual([])
     if (!built.bundle) return
-    const moduleFile = path.join(ROOT, GUIDE_GENERATED_MODULE)
-    const current = existsSync(moduleFile) ? readFileSync(moduleFile, 'utf8') : ''
+    const generatedFile = path.join(ROOT, GUIDE_GENERATED_FILE)
+    const current = existsSync(generatedFile) ? readFileSync(generatedFile, 'utf8') : ''
     expect(
-      current === renderGuideModule(built.bundle),
-      `${GUIDE_GENERATED_MODULE} no longer matches ${GUIDE_CONTENT_DIR}/ — run \`${GUIDE_BUILD_COMMAND}\` and commit the result`
+      current === renderGuideFile(built.bundle),
+      `${GUIDE_GENERATED_FILE} no longer matches ${GUIDE_CONTENT_DIR}/ — run \`${GUIDE_BUILD_COMMAND}\` and commit the result`
     ).toBe(true)
   })
 

@@ -1,7 +1,7 @@
 /**
  * `guide` — the shared half (D31): an in-app user guide about the app itself. Markdown pages the
  * developer's coding agent writes under `docs/guide/` (kept in step with the code by a Claude Code
- * Stop hook and `/guide sync`), compiled by `guide-build.mjs` into `@/host/guide/content.generated`,
+ * Stop hook and `/guide sync`), compiled by `guide-build.mjs` into `@/host/guide/guide.generated.json`,
  * indexed as PLATFORM documents (readable by every organisation, always embedded), read at
  * `/guide`, searched semantically and asked through "Ask the Guide".
  *

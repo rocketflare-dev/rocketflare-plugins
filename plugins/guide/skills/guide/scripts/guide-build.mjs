@@ -9,8 +9,8 @@
  * heading, and never from a member page to an admin one), its headings and its images (SVGs
  * against an allow-list), and fails with one line per problem. Then writes:
  *
- * - `apps/web/src/host/guide/content.generated.ts` — the whole guide, deterministic (no timestamp),
- *   imported by the plugin as `@/host/guide/content.generated`;
+ * - `apps/web/src/host/guide/guide.generated.json` — the whole guide, deterministic (no timestamp),
+ *   which the app reads on first use;
  * - `apps/web/public/guide/images/` — a mirror of `docs/guide/images/` (served as static assets).
  *
  * Dependency-free, Node >= 24. Exit 0 ok · 1 problems found (or stale, with --check) · 2 usage.
@@ -99,17 +99,17 @@ async function main() {
     return 1
   }
   const bundle = built.bundle
-  const moduleText = content.renderGuideModule(bundle)
-  const moduleFile = path.join(root, content.GUIDE_GENERATED_MODULE)
+  const fileText = content.renderGuideFile(bundle)
+  const generatedFile = path.join(root, content.GUIDE_GENERATED_FILE)
   const publicDir = path.join(root, content.GUIDE_PUBLIC_IMAGES_DIR)
-  const current = existsSync(moduleFile) ? readFileSync(moduleFile, 'utf8') : null
-  const moduleStale = current !== moduleText
+  const current = existsSync(generatedFile) ? readFileSync(generatedFile, 'utf8') : null
+  const fileStale = current !== fileText
   const imagesStale = !sameTree(imagesDir, publicDir)
 
   if (check) {
-    if (moduleStale || imagesStale) {
+    if (fileStale || imagesStale) {
       const what = [
-        moduleStale && content.GUIDE_GENERATED_MODULE,
+        fileStale && content.GUIDE_GENERATED_FILE,
         imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`,
       ]
         .filter(Boolean)
@@ -126,9 +126,9 @@ async function main() {
     return 0
   }
 
-  if (moduleStale) {
-    mkdirSync(path.dirname(moduleFile), { recursive: true })
-    writeFileSync(moduleFile, moduleText)
+  if (fileStale) {
+    mkdirSync(path.dirname(generatedFile), { recursive: true })
+    writeFileSync(generatedFile, fileText)
   }
   if (imagesStale) {
     rmSync(publicDir, { recursive: true, force: true })
@@ -140,7 +140,7 @@ async function main() {
   if (!quiet) {
     const sections = bundle.pages.reduce((n, p) => n + p.sections.length, 0)
     const wrote = [
-      moduleStale && content.GUIDE_GENERATED_MODULE,
+      fileStale && content.GUIDE_GENERATED_FILE,
       imagesStale && `${content.GUIDE_PUBLIC_IMAGES_DIR}/`,
     ].filter(Boolean)
     console.log(

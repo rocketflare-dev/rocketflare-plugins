@@ -42,6 +42,7 @@ import {
   type GuideBundle,
   type GuideIndexState,
   guideExternalId,
+  type LoadGuide,
 } from '../contracts/index'
 
 /** Daily at 04:20 UTC — declared in `plugin.json` `crons`; the lazy check covers a fresh deploy. */
@@ -114,12 +115,12 @@ export async function syncGuide(
   return result
 }
 
-/** The `guide.sync` job's handler, over the bundle the app's assembly handed the engine. */
-export function guideSyncHandler(bundle: GuideBundle): JobHandler<typeof GUIDE_SYNC_JOB> {
+/** The `guide.sync` job's handler, over the guide the app's assembly handed the engine. */
+export function guideSyncHandler(load: LoadGuide): JobHandler<typeof GUIDE_SYNC_JOB> {
   return async (job: JobOf<typeof GUIDE_SYNC_JOB>, raw) => {
     const ctx = jobCtx(raw)
     ctx.logger.info({ reason: job.payload.reason }, 'guide.sync: starting')
-    await syncGuide(ctx, bundle)
+    await syncGuide(ctx, await load())
   }
 }
 

@@ -2,7 +2,7 @@
  * The reader service: everything `/api/guide` does, so its routes stay thin.
  *
  * Each `…As(ctx, bundle, …)` takes the request context WHOLE, and the bundle the app's assembly
- * imports (`@/host/guide/content.generated`), and derives the reader's audience from the context
+ * imports (`@/host/guide/guide.generated.json`), and derives the reader's audience from the context
  * (`ctx.isAdmin`, the kit's admin-level check) — the client never sends it, and a route rewritten
  * in an app cannot widen it. The order inside each is the one the routes had: the index check
  * first (it enqueues `guide.sync` when the bundle or the platform model moved, and never syncs
@@ -121,9 +121,7 @@ export async function askGuideAs(
     tools: toolCtx => [
       searchGuideTool(toolCtx, {
         isAdmin: ctx.isAdmin,
-        appName: bundle.config.appName,
-        label: bundle.config.label,
-        view,
+        load: async () => bundle,
         onSearch: (semantic, passages) => {
           searches++
           if (semantic === 'unavailable') lexical = true
