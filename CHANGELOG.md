@@ -9,6 +9,11 @@ release with no note is a permanent gap every copy has to step over.
 tagged `<id>-vX.Y.Z` (rocketflare-dev/rocketflare#181). Up to and including `3.14.0` every plugin
 shipped at one version under a plain `X.Y.Z` tag; those sections below cover every plugin at once.
 
+## guide 5.0.0 — 2027-01-01
+
+The compiled guide is a data file, `guide.generated.json`, that the app reads when someone first uses the guide. It was a code file that every start-up loaded.
+[Porting note](plugins/guide/docs/upgrades/5.0.0.md).
+
 ## echo 0.1.0 — 2026-12-30
 
 Post messages and cards from an app into Echo, the team chat, as an integration of the kit: on the app's events, each with an admin's switch, a delivery log and Replay; from the app's own code, with `echoFor(ctx)`; or by an agent, with the `echo_post` tool, which asks first.
